@@ -15,12 +15,19 @@ dependencies = [
   "pyyaml>=6",
   "pyproj>=3.6",
   "rasterio>=1.3",
+  # Signal volume and section files (coordinator, uavrt_sim/io): NetCDF-4 through xarray.
+  "xarray>=2024.1",
+  "h5netcdf>=1.3",
+  "h5py>=3.10",
   # ITU-R P.1812-8 reference implementation (task w1-3); not on PyPI, pinned to a reviewed commit.
   "Py1812 @ git+https://github.com/eeveetza/Py1812@6c9061dd022e93c84169059a016643926ce89964",
 ]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+
+[project.scripts]
+uavrt-sim = "uavrt_sim.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["uavrt_sim*"]

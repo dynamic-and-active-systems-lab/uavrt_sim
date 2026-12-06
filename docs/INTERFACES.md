@@ -251,6 +251,32 @@ theta_deg,phi_deg,gain_dbi
   to but not including 360, both evenly spaced. Any order.
 - Gain is total power gain (both polarizations) in dBi, in the antenna frame of section 2.
 
+### Signal volume and section files
+
+The hand-off between computing signal (task w2-1, `uavrt_sim/maps/`) and viewing it (task w2-3,
+`uavrt_sim/viz/`). Defined in code by `uavrt_sim/io/signal_files.py`, whose `validate_volume`
+and `validate_section` are the authority; `synthetic_volume` and `synthetic_section` make files
+with made-up values for building a viewer before real ones exist.
+
+- **Format:** NetCDF-4, CF-1.8 conventions, written with xarray's `h5netcdf` engine. ParaView,
+  QGIS and Panoply open these directly.
+- **Volume:** `received_power_dbm(tag, height_agl, north, east)`, the median received power at
+  the receiver input, on levels of constant drone-antenna height above the ground below it
+  (`height_agl_m`; terrain following, as surveys fly). Grid positions are `east_m` and `north_m`
+  from the site reference point, with `lat_deg` and `lon_deg` for each. `ground_amsl_m` is stored,
+  so views above the tag or above sea level are derived by interpolating each column within the
+  computed band, never extrapolated. Optional per-point components: `near_loss_db`,
+  `far_loss_db`, `blend_weight`, `rx_gain_direct_dbi`.
+- **Section:** the same quantities along one line, `(height_agl, along)`, plus the terrain profile
+  under it (`ground_amsl_m`, `clutter_height_m`, `elevation_source_index`), for cross-sections
+  that show why a curve looks as it does.
+- **Attributes on both:** the scenario and site files' full text, the code version, the creation
+  time, the elevation sources used, the noise floor, the site reference point. A file alone is
+  enough to tell what made it.
+- **Where runs go:** `data_dir()/runs/<scenario name>/<UTC time>/`, outside the repository.
+- **Attitude:** volumes and sections are computed with the drone level, heading north, unless the
+  file's attributes say otherwise.
+
 ### Pulse logs
 
 Output pulse logs use TagTracker's CSV format exactly, as described in the hub's
