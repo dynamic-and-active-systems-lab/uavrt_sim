@@ -157,8 +157,10 @@ Not checked by a script:
 
 2026-12-06. Michael's answers to "For Michael", for the comparison task (w2-2) to use:
 
-1. **Flights:** the scan is `Scan from 2025-11-25 08_42_21 AM.pdf`, pages 9 and 10, in
-   `FLIGHT_TESTING_DATA/2025-11-25-Cumbria-Processing/`; Michael is checking it.
+1. **Flights:** confirmed. Michael checked the launch point (54.327917, -2.970628) in Google
+   Earth: it is where the three altitude surveys were flown from. Source: the scan
+   `Scan from 2025-11-25 08_42_21 AM.pdf`, pages 9 and 10, in
+   `FLIGHT_TESTING_DATA/2025-11-25-Cumbria-Processing/`.
 2. **Tag positions:** probably measured by Jess with her phone's GPS. Michael's own positions came
    from his Garmin Instinct 1 watch. A 2.2 m disagreement is within the error he expects. Treat
    tag positions as good to a few meters, not better.
