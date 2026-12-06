@@ -1,0 +1,41 @@
+# Ponui Island, New Zealand: one sample kiwi tag for planning the March 2027 trip, as two tags at
+# the same spot, one with the whip upright and one lying flat, so a volume shows both cases.
+# Everything marked GUESS is a placeholder until the trip's tags and positions are known.
+name: ponui-planning
+seed: 20270301
+site: ../sites/ponui/site.yaml
+tags:
+  - id: kiwi-vertical
+    lat_deg: -36.875                # GUESS: a point inland on the island's forested ridge country,
+    lon_deg: 175.185                # about 30 m above sea level in the LINZ lidar; not a real burrow
+    height_agl_m: 0.3               # GUESS: whip upright on a walking kiwi's leg-mounted tag
+    frequency_hz: 150.123e6         # GUESS: a typical kiwi tag channel (as scenarios/example-ponui.yaml)
+    eirp_dbm: -20                   # GUESS
+    polarization: vertical
+    polarization_loss_max_db: 0     # vertical whip on a vertical drone antenna
+    pulse: {width_ms: 17, rise_ms: 1.0, frequency_offset_hz: 600}   # 17 ms measured at Ponui (DESIGN.md
+                                                                    # section 10); the rest GUESS
+  - id: kiwi-horizontal
+    lat_deg: -36.875                # the same spot
+    lon_deg: 175.185
+    height_agl_m: 0.05              # GUESS: a kiwi sitting in its burrow, whip lying flat
+    frequency_hz: 150.123e6
+    eirp_dbm: -20                   # GUESS
+    polarization: horizontal
+    polarization_loss_max_db: 10    # GUESS
+    pulse: {width_ms: 17, rise_ms: 1.0, frequency_offset_hz: 600}
+receiver:
+  type: hf_plus
+  noise_floor_dbm_per_hz: -160      # GUESS
+  cable_loss_db: 1.0                # GUESS
+  antenna:
+    pattern: half_wave_dipole       # PHW150C on its coax, textbook pattern (DESIGN.md section 10)
+    mount: hanging
+    height_below_drone_m: 4.6       # GUESS: the Cumbria drone's 15 ft cable
+propagation:
+  # The site's default elevation order: LINZ 1 m lidar, then GLO-30.
+  terrain_model: p1812
+  blend_start_m: 250
+  blend_end_m: 500
+  location_pct: 50
+  time_pct: 50
