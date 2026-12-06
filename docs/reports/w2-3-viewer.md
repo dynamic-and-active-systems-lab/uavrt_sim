@@ -119,7 +119,8 @@ Offline tests, all passing (492 in the whole suite, including the interface cont
 - `tests/test_viz_js.py`: the page's JavaScript `columnInterp`, run under node, matches the
   Python `column_interp` on 200 random columns (over 400 points inside their bands, the rest
   outside), so the page's slices and the tested Python agree. Skipped where node is not
-  installed. GitHub's Ubuntu runners have node, but I have not seen this test run there yet.
+  installed. It ran, not skipped, in both GitHub checks on this pull request (Python 3.10 and
+  3.12: 492 passed, none skipped).
 
 In a browser, by me, in Chrome through Claude in Chrome. The extension will not open `file://`
 pages, so the pages were served from a local server on 127.0.0.1. Each view was checked by
