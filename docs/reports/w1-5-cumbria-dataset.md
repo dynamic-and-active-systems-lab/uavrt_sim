@@ -152,3 +152,27 @@ Not checked by a script:
 6. **Optional bench test.** Feed the Mini at gain 21 a tone of -80, -70 and -60 dBm. Tag B's
    strongest pulses reached roughly -76 dBm, and the bench test stopped at -90 dBm, so nothing
    has measured whether it stays linear up there.
+
+## Coordinator's response
+
+2026-12-06. Michael's answers to "For Michael", for the comparison task (w2-2) to use:
+
+1. **Flights:** the scan is `Scan from 2025-11-25 08_42_21 AM.pdf`, pages 9 and 10, in
+   `FLIGHT_TESTING_DATA/2025-11-25-Cumbria-Processing/`; Michael is checking it.
+2. **Tag positions:** probably measured by Jess with her phone's GPS. Michael's own positions came
+   from his Garmin Instinct 1 watch. A 2.2 m disagreement is within the error he expects. Treat
+   tag positions as good to a few meters, not better.
+3. **The tags:** make, model and transmit power unknown. They were tucked under logs and rocks.
+   Antenna direction unknown; the scenario uses horizontal polarization (contract section 6,
+   rule 2), and transmit power is part of the per-tag offset the comparison fits.
+4. **Antenna and cable:** no calibrated measurements at 173 MHz. Possible later.
+5. **Elevations in `Tag42_Above_60m_PROCESS.m`:** likely picked from Google Earth at the tags'
+   positions. The Environment Agency lidar supersedes them.
+6. **Bench test of the Mini above -90 dBm:** not now; Michael is away from the bench. Until it is
+   done, the comparison should flag pulses stronger than -90 dBm at the receiver input as outside
+   the tested range rather than drop them.
+
+Decisions on "For the coordinator": item 1 fixed by the new `sites/cumbria-graythwaite/` site
+(#14); item 2 adopted, contract section 9 gap 3 closed; item 3's suffixes adopted; items 4 and 5
+go into the comparison task's brief, including a check of whether the burrow loss varies with
+angle.
