@@ -1,8 +1,8 @@
 # w1-1b-tiled-sources-and-data-folder: elevation sources made of many tiles, and the shared data folder
 
 **Status:** Done. **Date:** 2026-12-06. **Branch:** w1-1b-tiled-sources-and-data-folder.
-**Commit:** 4d16a3c (code), plus the commit adding this report. **Pull request:** see the branch's
-draft pull request.
+**Commit:** 4d16a3c (code), plus the commit adding this report. **Pull request:** https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/10 (draft).
+
 
 ## What was built
 
