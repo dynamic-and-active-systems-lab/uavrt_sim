@@ -1,0 +1,8 @@
+# Packages the Cumbria dataset scripts need. Python 3.10 or later.
+# Versions are the ones the dataset was built and checked with on 2026-12-06.
+numpy>=1.24          # tested with 2.5.5
+pyulog==1.4.0        # reads the PX4 flight logs (.ulg)
+pyyaml>=6            # checks.py reads tags.yaml
+# Only for the optional lidar and geoid check in checks.py (already project dependencies):
+# pyproj>=3.6
+# rasterio>=1.3

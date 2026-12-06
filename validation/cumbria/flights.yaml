@@ -1,0 +1,105 @@
+# The three Cumbria flights in this dataset: the same scan flown at 200, 300 and 400 ft
+# over two test tags, 2025-11-21, from one launch point. Written by
+# scripts/build_dataset.py; edit that script, not this file. Paths are relative to
+# FLIGHT_TESTING_DATA in Michael Shafer's OneDrive. Times are UTC.
+
+# Common to all three flights. Sources are given per item.
+common:
+  site: Graythwaite, west of Windermere, Cumbria, England  # notebook, 2025-11-21
+  date: 2025-11-21
+  aircraft: NAU VHF drone, CubePilot Cube Orange+ running PX4  # PX4 log header
+  gps: CubePilot Here3+ on CAN  # uavrt hub, aircraft/NAU_VHF_DRONE.md
+  receiver:
+    model: Airspy Mini
+    serial: '0x10A862DC344C5563'  # airspy_rx.log in each Pi log folder
+    location: inside the drone's RF shield, plugged into the Raspberry Pi  # uavrt hub, testing/2025-11-24-cumbria-mini-choke/README.md
+    command: /usr/bin/airspy_rx -f 173.705000 -a 3000000 -r /dev/stdout -h 21 -t 0  # MavlinkTagController.log
+    gain: sensitivity preset 21 of 0-21 (the '-h 21' option; the maximum)
+    center_frequency_hz: 173705000
+    sample_rate_hz: 3000000
+    processing: csdr-uavrt fir_decimate_cc 8 to 375 kHz, then airspy_channelize to 3750 Hz channels  # uavrt hub, docs/SOFTWARE_CONTEXT.md section 4
+  antenna:
+    model: Larsen (Pulse Electronics) PHW150C, end-fed half-wave for 144-174 MHz, no ground plane  # uavrt hub, aircraft/NAU_VHF_DRONE.md
+    whip: trimmed with a NanoVNA to about 173 MHz for Cumbria; exact frequency and length not recorded  # same
+    mounting: hangs below the aircraft on its coax  # same
+    cable: RG-316, 15 ft (about 4.6 m)  # uavrt hub, testing/2025-11-24-cumbria-mini-choke/README.md
+    choke: common-mode choke at the receiver's SMA connector, fitted on every flight from 2025-11-18 to 2025-11-24  # same
+    cable_loss_db: not measured for this cable at 173 MHz
+  detector:
+    software: uavrt_detection, built from a commit no later than 57668745 (2025-03-18); 'ros2enable: false' in the configs  # detector_<id>.config
+    pulse_width_s: 0.030  # 'tp' in detector_<id>.config (the detector's setting)
+    pulses_per_group: 3  # 'K'
+    false_alarm_probability: 0.01
+    ids: {40: 'tag A, 1.505 s interval', 41: 'tag A, 1.000 s interval', 42: 'tag B, 1.505 s interval', 43: 'tag B, 1.000 s interval'}
+  ground_station: TagTracker on a Herelink controller (writes the pulse logs)
+  pulse_log_reader: uavrt_postflight 4844f61, python/readpulsetable.py
+  noise_calibration_db: -59.81  # noise_dbm_per_hz = 10*log10(noise_psd) + this; uavrt hub tools/analysis/pulse_log_noise.py
+  launch_point_notebook: {lat_deg: 54.327917, lon_deg: -2.970628}  # notebook, 2025-11-21 entry 3
+
+flights:
+  - flight_id: cumbria-2025-11-21-200ft
+    notebook_entry: 3
+    survey_altitude: {ft: 200, m: 61.0, logged_median_above_takeoff_m: 61.0}
+    files:
+      pulse_log: 2025-11-21-Cumbria-Day5-Fri/HERELINK_LOGS/Pulse-2025-11-21-11-08-41-149.csv
+      px4_log: 2026-11-29-PX4_LOG_ARCHIVE/log_178_2025-11-21-04-22-18.ulg
+      pi_log_dir: 2025-11-21-Cumbria-Day5-Fri/DRONE_LOGS/Logs-Detectors-2025-11-19_20-37-58
+    utc:
+      armed: 2025-11-21T11:09:01.994Z
+      takeoff: 2025-11-21T11:09:03.230Z
+      landing: 2025-11-21T11:22:18.550Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: 54.3279781
+      lon_deg: -2.9706530
+      amsl_m: 127.70  # GPS height above mean sea level; see README
+    gps_in_flight: {eph_m: 0.68, epv_m: 0.88, satellites: 16, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 138642.50  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.66
+    px4_boot_to_utc_spread_s: 0.051
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    confirmed_pulses_in_log: {40: 490, 41: 65, 42: 520, 43: 36}
+    unconfirmed_pulses_in_detector_logs: 1542
+  - flight_id: cumbria-2025-11-21-300ft
+    notebook_entry: 4
+    survey_altitude: {ft: 300, m: 91.4, logged_median_above_takeoff_m: 91.4}
+    files:
+      pulse_log: 2025-11-21-Cumbria-Day5-Fri/HERELINK_LOGS/Pulse-2025-11-21-13-05-56-134.csv
+      px4_log: 2026-11-29-PX4_LOG_ARCHIVE/log_179_2025-11-21-06-21-06.ulg
+      pi_log_dir: 2025-11-21-Cumbria-Day5-Fri/DRONE_LOGS/Logs-Detectors-2025-11-19_21-08-15
+    utc:
+      armed: 2025-11-21T13:06:30.186Z
+      takeoff: 2025-11-21T13:06:31.430Z
+      landing: 2025-11-21T13:21:04.730Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: 54.3279769
+      lon_deg: -2.9706469
+      amsl_m: 125.89  # GPS height above mean sea level; see README
+    gps_in_flight: {eph_m: 0.58, epv_m: 0.90, satellites: 18, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 143860.45  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.53
+    px4_boot_to_utc_spread_s: 0.072
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    confirmed_pulses_in_log: {40: 541, 41: 70, 42: 576, 43: 40}
+    unconfirmed_pulses_in_detector_logs: 1704
+  - flight_id: cumbria-2025-11-21-400ft
+    notebook_entry: 5
+    survey_altitude: {ft: 400, m: 121.9, logged_median_above_takeoff_m: 121.9}
+    files:
+      pulse_log: 2025-11-21-Cumbria-Day5-Fri/HERELINK_LOGS/Pulse-2025-11-21-14-12-30-177.csv
+      px4_log: 2026-11-29-PX4_LOG_ARCHIVE/log_180_2025-11-21-07-27-06.ulg
+      pi_log_dir: 2025-11-21-Cumbria-Day5-Fri/DRONE_LOGS/Logs-Detectors-2025-11-19_21-33-39
+    utc:
+      armed: 2025-11-21T14:12:46.990Z
+      takeoff: 2025-11-21T14:12:48.220Z
+      landing: 2025-11-21T14:27:04.259Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: 54.3279797
+      lon_deg: -2.9706495
+      amsl_m: 127.15  # GPS height above mean sea level; see README
+    gps_in_flight: {eph_m: 0.83, epv_m: 1.13, satellites: 15, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 146329.40  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.55
+    px4_boot_to_utc_spread_s: 0.042
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    confirmed_pulses_in_log: {40: 559, 41: 102, 42: 561, 43: 22}
+    unconfirmed_pulses_in_detector_logs: 1695
