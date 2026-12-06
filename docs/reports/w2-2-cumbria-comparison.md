@@ -1,8 +1,8 @@
 # w2-2-cumbria-comparison: predicted against measured signal at Graythwaite
 
 **Status:** Done. **Date:** 2026-12-06. **Branch:** w2-2-cumbria-comparison.
-**Commit:** the commit that adds this report. **Pull request:** draft (link added below once
-opened).
+**Commit:** 62b76ef. **Pull request:**
+https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/18 (draft).
 
 ## Result
 
