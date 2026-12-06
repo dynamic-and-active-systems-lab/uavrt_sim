@@ -122,17 +122,20 @@ the meaning of each argument; this section adds only what a docstring cannot hol
 | `models/rng.py` | coordinator | done |
 | `models/scenario.py` | coordinator | done |
 | `models/blend.py` | coordinator | done |
-| `models/geometry.py` | task w1-1 | stub |
-| `models/terrain.py` | task w1-1 | stub |
-| `models/tworay.py` | task w1-2 | stub |
-| `models/terrain_model.py` | task w1-3 | stub |
+| `models/geometry.py` | task w1-1 | done |
+| `models/terrain.py` | task w1-1 | done |
+| `models/tworay.py` | task w1-2 | done |
+| `models/terrain_model.py` | task w1-3 | done |
 | `models/antenna.py` | task w1-4 | stub |
 | `models/link.py` | coordinator, wave 2 | stub |
 
 ### `terrain.terrain_profile`
 
 The profile runs from the tag (index 0) to the point on the ground below the drone (last index).
-That order matters: the terrain model treats index 0 as the transmitter.
+That order matters: the terrain model treats index 0 as the transmitter. Points are evenly
+spaced: the path is cut into ceil(length / spacing_m) equal steps, so a step is never longer
+than requested. A profile needs two distinct end points, so the caller must not ask for one when
+the drone is straight above the tag.
 
 ### `tworay.two_ray`
 
@@ -145,7 +148,8 @@ gain callables take **the elevation angle of the ray's direction as seen from th
   reflection point. Both are negative when the drone is above the tag.
 
 They return field amplitude gain (the square root of the power gain), linear. None means
-isotropic.
+isotropic. The loss can be +inf (a gain of zero on both rays, or exact cancellation); callers must
+accept that rather than treat it as an error.
 
 ### `antenna.antenna_axes_enu` and `antenna.gain_toward`
 
@@ -161,13 +165,37 @@ location variability is not added on top of the simulator's shadowing. `notes` m
 inputs exactly as passed to the underlying implementation (after any unit conversion), so a
 strange value can be reproduced against the reference code directly.
 
+The reference implementation refuses some inputs, and the wrapper raises `ValueError` for them
+rather than altering the reference: a terminal height below 1 m, a time percentage outside 1 to
+50, and a profile with fewer than 5 points. Section 6 says how the link module avoids each.
+
 ## 6. The link module (wave 2)
 
 `link.received_power` is where the pieces meet: it reads the scenario, builds the terrain
 profile, calls both models, converts the drone antenna's pattern into the amplitude-gain
 callables for two-ray, blends, and applies EIRP, polarization loss and cable loss. It returns a
-`LinkResult` with every component, for the maps and the truth log. It is written after the wave
-1 modules exist.
+`LinkResult` with every component, for the maps and the truth log.
+
+Rules it follows (decided 2026-12-06, from the wave 1 reports):
+
+1. **A tag below 1 m.** The terrain model is evaluated with the tag at 1 m, then corrected to the
+   real height with the two-ray model's height gain at the same drone position and ground:
+   `L_far(h_tag) = L_far(1 m) + L_tworay(h_tag) - L_tworay(1 m)`. The same approach as ITU-R
+   P.1546-6 Annex 5 section 9, extended below its 1 m limit. Known limitation, to be stated in
+   the paper: the two-ray model leaves out the surface wave, which holds the field up very close
+   to the ground, so this probably overstates the loss of a tag a few centimeters up.
+2. **Polarization at the tag** for the ground reflection comes from the tag's `polarization` in
+   the scenario. Tags lying on the ground, as at Cumbria, are `horizontal`. The mismatch with the
+   drone's vertical antenna is the separate `polarization_loss_max_db`. This is a simplification
+   (section 9, gap 5).
+3. **Surface elevation data.** Where a profile point's height comes from a source with
+   `surface: surface` (GLO-30), its clutter height is set to 0, because the surface already
+   includes the trees and buildings (ITU-R P.1812-8 section 3.2.2). Clutter heights apply only
+   on bare-earth points.
+4. **When not to call the terrain model.** Not where the blend weight is 0 (inside
+   `blend_start_m`), and never with the drone straight above the tag. Where it is called, the
+   profile spacing is reduced if needed to give at least 5 points.
+5. **Infinite loss** from the two-ray model passes through as a received power of -inf dBm.
 
 ## 7. File formats
 
@@ -175,8 +203,15 @@ callables for two-ray, blends, and applies EIRP, polarization loss and cable los
 
 YAML. Loaded by `scenario.load_scenario` and `scenario.load_site`, which reject unknown keys.
 `scenarios/example-ponui.yaml` and the files in `sites/` show every key. A scenario names its site
-file by a path relative to itself. Downloaded elevation tiles are cached in the site's folder,
-under `dem/`, which git ignores.
+file by a path relative to itself.
+
+**Large data lives outside the repository**, in one shared data folder: `$UAVRT_SIM_DATA` if set,
+else `~/uavrt_sim_data` (`scenario.data_dir()`). Each site has `data_dir()/<site name>/`
+(`SiteSpec.data_folder`) for its lidar files and cached downloads, so every checkout and worktree
+uses one copy. A `file` elevation source's `path` is relative to that folder and may be a glob
+pattern (`ea_lidar_dtm_1m/*.tif`), because national lidar comes as tiles. A site may also give its
+median refractivity from the ITU-R P.1812 maps (`refractivity:` in the site file); without it the
+ITU's global reference values apply.
 
 **Elevation data is chosen per run.** A site lists every elevation dataset available for it
 (`elevation_sources`: Copernicus GLO-30, national lidar files and so on, each with its height
@@ -232,10 +267,8 @@ per tag take them in the scenario's tag order.
 
 These are open. A task that runs into one says so in its report rather than deciding it.
 
-1. **Tag height below the terrain models' range.** ITU-R P.1812 is specified for antennas at
-   least about 1 m above ground, and a tag may be 5 cm up. Task w1-3 reports how the reference
-   implementation behaves below that and proposes a remedy (for example, evaluating at the
-   lowest valid height and correcting with the two-ray height gain). The coordinator decides.
+1. **Tag height below the terrain models' range.** Decided 2026-12-06: section 6, rule 1.
+   Remaining gap: no surface wave, so very low tags are probably predicted too weak.
 2. **The far model's antenna gain** uses only the direct line-of-sight direction, although the
    real signal arrives from several directions. Probably small with a broad pattern; to be
    checked once `link.py` exists.
@@ -246,7 +279,22 @@ These are open. A task that runs into one says so in its report rather than deci
    canopy top in forest. Profiles built from it put a forest tag on top of the trees and
    double-count clutter. Sites list bare-earth lidar first where it exists; elsewhere, task w1-1
    reports the size of the effect and the alternatives, and until the coordinator decides, results
-   for forested sites without lidar should be treated with suspicion.
+   for forested sites without lidar should be treated with suspicion. Measured by task w1-1: at
+   Ponui, GLO-30 is more than 10 m above the lidar ground on 12% of land points. Ponui has LINZ
+   lidar for the whole island; Cumbria's Environment Agency lidar is being fetched.
+5. **Polarization is a per-tag label, not a vector.** A horizontal whip radiates differently
+   polarized fields in different directions (along its axis and across it), and the drone's
+   antenna picks up only part of each. Section 6 rule 2 is the first-order version. A vector
+   treatment (the tag's dipole direction, the ray directions and the drone antenna's axis) is the
+   proper one, for a later phase.
+6. **Clutter right at the tag** does not reach ITU-R P.1812 (its equation 1d adds clutter only
+   at intermediate points), so the per-tag clutter override has no effect on the far model. A
+   terminal clutter loss, such as ITU-R P.2108 section 3.1, is the candidate fix, not yet
+   evaluated.
+7. **Refractivity** (the air's bending of radio waves) uses the ITU's global reference values
+   everywhere. Per-site values change the loss by up to 2 dB on deeply shadowed paths at Ponui and
+   much less elsewhere (task w1-3). Decided 2026-12-06 to add them as site settings; follow-up
+   task w1-3b.
 
 ## 10. Dependencies
 
