@@ -74,3 +74,7 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
   with terrain, measured flights on top, differences); paper figures from the same files; ParaView
   later if needed (the files are NetCDF, which it opens). Everything must run offline once a site
   is prefetched.
+- 2026-12-06: The validation flights were at Graythwaite, 12 km south of the Ambleside site first
+  set up (task w1-5). New site `cumbria-graythwaite` with its own lidar tiles; Ambleside kept for
+  the other Cumbria flights. Drone heights in comparisons are anchored to the elevation model at
+  the take-off point, not to GPS height (contract section 9, gap 3).

@@ -52,8 +52,9 @@ with a `main(argv)` that handles the `prefetch`, `volume`, `section` and `export
    one asked for), and one KMZ for Google Earth with the tags marked and each height as a layer
    with a legend in dBm. Exports are read from the volume file only, never recomputed.
 5. **Scenarios** for the two sites, using what is known: `cumbria-validation.yaml` (the
-   Cumbria tags, horizontal, positions from `validation/cumbria/tags.yaml` if task w1-5 has made
-   it, else placeholders clearly marked) and `ponui-planning.yaml` (one sample kiwi tag, vertical
+   two Graythwaite test tags on site `sites/cumbria-graythwaite/site.yaml`, horizontal,
+   positions from `validation/cumbria/tags.yaml`; the Environment Agency lidar for it is in
+   `~/uavrt_sim_data/cumbria-graythwaite/ea_lidar_dtm_1m/`) and `ponui-planning.yaml` (one sample kiwi tag, vertical
    and horizontal variants as two tags). Mark every guessed number as a guess in a comment.
 
 ## Measure and report
