@@ -43,7 +43,7 @@ Starts when w1-1 to w1-4 are done.
 
 | Task | Builds | Needs |
 |---|---|---|
-| coordinator | `models/link.py`: received power for one tag and one drone position | w1-1 to w1-4 |
+| coordinator | `models/link.py`: received power for one tag and one drone position | done with a stand-in antenna; real patterns when w1-4 merges |
 | w2-1 | Map generator: GeoTIFF, PNG and KMZ maps of predicted signal and detection range | `link.py` |
 | w2-2 | Cumbria comparison: predicted against measured signal, per tag and altitude | `link.py`, w1-5 |
 

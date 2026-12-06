@@ -127,7 +127,7 @@ the meaning of each argument; this section adds only what a docstring cannot hol
 | `models/tworay.py` | task w1-2 | done |
 | `models/terrain_model.py` | task w1-3 | done |
 | `models/antenna.py` | task w1-4 | stub |
-| `models/link.py` | coordinator, wave 2 | stub |
+| `models/link.py` | coordinator | done; real antenna patterns once task w1-4 merges |
 
 ### `terrain.terrain_profile`
 
@@ -174,7 +174,10 @@ rather than altering the reference: a terminal height below 1 m, a time percenta
 `link.received_power` is where the pieces meet: it reads the scenario, builds the terrain
 profile, calls both models, converts the drone antenna's pattern into the amplitude-gain
 callables for two-ray, blends, and applies EIRP, polarization loss and cable loss. It returns a
-`LinkResult` with every component, for the maps and the truth log.
+`LinkResult` with every component, for the maps and the truth log. For many evaluations at one
+site, build one `link.Link(scenario)` and call its `received_power(tag, drone, attitude)`: the
+elevation data is opened once. `drone` is the drone's reported position, with `amsl_m`; the
+antenna sits `receiver.antenna.height_below_drone_m` below it.
 
 Rules it follows (decided 2026-12-06, from the wave 1 reports):
 
@@ -196,6 +199,11 @@ Rules it follows (decided 2026-12-06, from the wave 1 reports):
    `blend_start_m`), and never with the drone straight above the tag. Where it is called, the
    profile spacing is reduced if needed to give at least 5 points.
 5. **Infinite loss** from the two-ray model passes through as a received power of -inf dBm.
+6. **The drone antenna below the tag's ground plane** (a tag on a ridge, the drone lower down,
+   close in): the two-ray model is evaluated with the drone at height 0 and the result says so in
+   `notes`. The flat-plane assumption does not hold there.
+7. **Polarization loss** is `polarization_loss_max_db`, applied in full, until the path-dependent
+   version in phase 5.
 
 ## 7. File formats
 
