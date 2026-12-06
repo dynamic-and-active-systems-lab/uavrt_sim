@@ -160,7 +160,10 @@ theta = 90 + e degrees: the null of a dipole is straight below the drone.
 
 ### `terrain_model.terrain_loss`
 
-One profile per call. Always pass `location_pct=50` from simulator code, so the model's own
+One profile per call. Pass the site's `refractivity_lapse_n_units_per_km` and
+`sea_level_refractivity_n_units` from `SiteSpec`; None uses the ITU's global reference values.
+Values outside the range of the ITU maps (dN 24.5 to 79.9 N-units/km, N0 294.2 to 389.2 N-units)
+raise `ValueError`. Always pass `location_pct=50` from simulator code, so the model's own
 location variability is not added on top of the simulator's shadowing. `notes` must record the
 inputs exactly as passed to the underlying implementation (after any unit conversion), so a
 strange value can be reproduced against the reference code directly.
@@ -204,6 +207,10 @@ Rules it follows (decided 2026-12-06, from the wave 1 reports):
    `notes`. The flat-plane assumption does not hold there.
 7. **Polarization loss** is `polarization_loss_max_db`, applied in full, until the path-dependent
    version in phase 5.
+8. **Ideal patterns have exact nulls.** With the half-wave dipole hanging straight down, the gain
+   straight below the drone is -inf dBi, so the received power with the drone directly over the
+   tag is -inf dBm. Maps and viewers must show such points as blank, not as an error. A real
+   antenna on its coax fills the null in; the NEC model (phase 5) will show how much.
 
 ## 7. File formats
 
@@ -217,7 +224,10 @@ file by a path relative to itself.
 else `~/uavrt_sim_data` (`scenario.data_dir()`). Each site has `data_dir()/<site name>/`
 (`SiteSpec.data_folder`) for its lidar files and cached downloads, so every checkout and worktree
 uses one copy. A `file` elevation source's `path` is relative to that folder and may be a glob
-pattern (`ea_lidar_dtm_1m/*.tif`), because national lidar comes as tiles. A site may also give its
+pattern (`ea_lidar_dtm_1m/*.tif`), because national lidar comes as tiles. Files are taken in
+order of path; files on one grid are mosaicked, the first file's posts winning where they
+overlap; files off that grid are looked up in turn. Match the extension exactly (`*.tif`, not
+`*.tif*`, which would also match sidecar files). A site may also give its
 median refractivity from the ITU-R P.1812 maps (`refractivity:` in the site file); without it the
 ITU's global reference values apply.
 
@@ -250,6 +260,11 @@ theta_deg,phi_deg,gain_dbi
 - One header row, then a full grid: every theta from 0 to 180 inclusive with every phi from 0 up
   to but not including 360, both evenly spaced. Any order.
 - Gain is total power gain (both polarizations) in dBi, in the antenna frame of section 2.
+  `-inf` marks an exact null and is allowed; NaN and +inf are not.
+- **Converting from NEC.** NEC models are usually drawn with +z up. A whip hanging along NEC's -z,
+  with NEC's +x toward the drone's nose, converts to this frame with theta -> 180 - theta and
+  phi -> 360 - phi (for the hanging mount, phi runs clockwise seen from above, like a compass
+  azimuth). A pattern that varies with phi comes out mirrored without the second step.
 
 ### Signal volume and section files
 
@@ -327,8 +342,8 @@ These are open. A task that runs into one says so in its report rather than deci
    evaluated.
 7. **Refractivity** (the air's bending of radio waves) uses the ITU's global reference values
    everywhere. Per-site values change the loss by up to 2 dB on deeply shadowed paths at Ponui and
-   much less elsewhere (task w1-3). Decided 2026-12-06 to add them as site settings; follow-up
-   task w1-3b.
+   much less elsewhere (task w1-3). Decided 2026-12-06: site settings, passed by the link module
+   (task w1-3b). Closed.
 
 ## 10. Dependencies
 

@@ -358,7 +358,8 @@ sources are stated in the scenario and the paper.
 ### Drone antenna
 
 Start with the PHW 150C monopole hung upside down below the drone. In phase 1 use the textbook
-pattern of a short monopole (a donut: strongest broadside, nulls off the ends of the wire). In
+pattern of a half-wave dipole (decided 2026-12-06: the whip plus the outside of its coax act
+roughly as one; a donut, strongest broadside, nulls off the ends of the wire, peak 2.15 dBi). In
 phase 5, replace it with a pattern computed by NEC.
 
 NEC (the Numerical Electromagnetics Code) is the standard open-source antenna simulator; `nec2c`
