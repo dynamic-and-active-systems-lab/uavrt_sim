@@ -37,15 +37,14 @@ Follow-ups from the wave 1 reports, each small:
 | w1-1b | `w1-1b-tiled-sources-and-data-folder.md` (`/w1-1b`) | Lidar sources made of many tiles; the shared data folder; Ponui and Cumbria lidar in place | the Cumbria tiles in `~/uavrt_sim_data/cumbria-ambleside/ea_lidar_dtm_1m/` (else it skips that measurement) |
 | w1-3b | `w1-3b-site-refractivity.md` (`/w1-3b`) | Each site's refractivity passed to the P.1812 wrapper | pull request #4 merged |
 
-## Wave 2: the first maps (phases 1 and 2)
+## Wave 2: signal volumes, viewing and the Cumbria check (phases 1 and 2)
 
-Starts when w1-1 to w1-4 are done.
-
-| Task | Builds | Needs |
-|---|---|---|
-| coordinator | `models/link.py`: received power for one tag and one drone position | done with a stand-in antenna; real patterns when w1-4 merges |
-| w2-1 | Map generator: GeoTIFF, PNG and KMZ maps of predicted signal and detection range | `link.py` |
-| w2-2 | Cumbria comparison: predicted against measured signal, per tag and altitude | `link.py`, w1-5 |
+| Task | Brief (command) | Builds | Needs |
+|---|---|---|---|
+| coordinator | `models/link.py`, `io/signal_files.py`, `cli.py` | received power for one tag and drone position; the volume and section file layout; the `uavrt-sim` command | done |
+| w2-1 | `w2-1-signal-volumes.md` (`/w2-1`) | volumes, cross-sections, offline prefetch, GeoTIFF and KMZ export, scenarios for Cumbria and Ponui | w1-4 merged (antenna patterns), w1-1b merged (tiled lidar) |
+| w2-3 | `w2-3-viewer.md` (`/w2-3`) | the offline browser viewer and paper figures | nothing: builds against synthetic files; can start now |
+| w2-2 | not written yet | Cumbria comparison: predicted against measured signal, per tag and altitude | w2-1, w1-5 |
 
 ## Later waves
 
@@ -70,3 +69,8 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
   them. Large site data moves to a shared folder outside the repository (`~/uavrt_sim_data`).
 - 2026-12-06: Correction: a tag near the ground gives no signal peaks and nulls with drone height
   (task w1-2). Vertical moves still help, through the reflection angle and the antenna pattern.
+- 2026-12-06: Viewing (Michael): an offline, single-file browser viewer (heat maps by height with a
+  choice of height reference, vertical slices, rotatable 3D isosurfaces, threshold, cross-sections
+  with terrain, measured flights on top, differences); paper figures from the same files; ParaView
+  later if needed (the files are NetCDF, which it opens). Everything must run offline once a site
+  is prefetched.
