@@ -3,8 +3,7 @@
 **Status:** Done. One measurement the brief asked for, the height step where England's lidar
 meets GLO-30 in Cumbria, could not be made because the Environment Agency's download service
 refused every request (see "For Michael"). **Date:** 2026-12-06. **Branch:** w1-1-geometry-and-terrain.
-**Commit:** 10d204f (code), plus the commit adding this report. **Pull request:** https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/5, the draft
-pull request for this branch.
+**Commit:** 10d204f (code), plus the commit adding this report. **Pull request:** https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/5 (draft).
 
 ## What was built
 
