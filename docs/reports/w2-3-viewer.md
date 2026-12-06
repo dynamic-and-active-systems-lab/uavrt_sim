@@ -1,8 +1,8 @@
 # w2-3-viewer: offline browser viewer and paper figures
 
 **Status:** Done. **Date:** 2026-12-06. **Branch:** w2-3-viewer.
-**Commit:** f1caa92 (the code; this report is the commit after it). **Pull request:** opened as a
-draft after this report was committed; the link is in the commit that follows.
+**Commit:** f1caa92 (the code; this report and the screenshots are the commits after it).
+**Pull request:** https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/17 (draft).
 
 ## What was built
 
