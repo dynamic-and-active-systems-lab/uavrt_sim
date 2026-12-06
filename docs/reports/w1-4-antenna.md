@@ -1,7 +1,7 @@
 # w1-4-antenna: antenna patterns, pattern files and mounting geometry
 
 **Status:** Done. **Date:** 2026-12-06. **Branch:** w1-4-antenna.
-**Commit:** 652f555 (code and tests; this report is the commit after it). **Pull request:** draft, link below once opened.
+**Commit:** 652f555 (code and tests; this report is the commit after it). **Pull request:** https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/9 (draft).
 
 ## What was built
 
