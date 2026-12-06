@@ -43,8 +43,8 @@ Follow-ups from the wave 1 reports, each small:
 |---|---|---|---|
 | coordinator | `models/link.py`, `io/signal_files.py`, `cli.py` | received power for one tag and drone position; the volume and section file layout; the `uavrt-sim` command | done |
 | w2-1 | `w2-1-signal-volumes.md` (`/w2-1`) | volumes, cross-sections, offline prefetch, GeoTIFF and KMZ export, scenarios for Cumbria and Ponui | w1-4 merged (antenna patterns), w1-1b merged (tiled lidar) |
-| w2-3 | `w2-3-viewer.md` (`/w2-3`) | the offline browser viewer and paper figures | nothing: builds against synthetic files; can start now |
-| w2-2 | not written yet | Cumbria comparison: predicted against measured signal, per tag and altitude | w2-1, w1-5 |
+| w2-3 | `w2-3-viewer.md` (`/w2-3`) | the offline browser viewer and paper figures | running |
+| w2-2 | `w2-2-cumbria-comparison.md` (`/w2-2`) | Cumbria comparison: predicted against measured signal at every pulse, per tag and altitude, with model variants | nothing more: w1-5's dataset, the Graythwaite site and its lidar are in place |
 
 ## Later waves
 
