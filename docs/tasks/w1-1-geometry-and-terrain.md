@@ -33,18 +33,36 @@ and `rasterio` for reading GeoTIFFs. If `rasterio` will not install cleanly on t
 1. `geometry.py`: geodetic to ENU and back (through earth-centered coordinates, exact, not a
    flat-earth approximation), geodesic distance and azimuth (pyproj `Geod`, WGS84), look angles,
    and the body-to-ENU rotation for PX4's attitude convention (contract section 2).
-2. `terrain.py`, elevation data: the default source is Copernicus GLO-30, a free global elevation
-   model published as cloud-optimized GeoTIFF tiles on AWS open data (no account needed). Find the
-   current bucket, tile naming and license from the official documentation, and record them in a
-   comment. Download only the tiles covering the site's bounds into `<site folder>/dem/`; skip
-   tiles already there. Above 50 degrees latitude the tiles' longitude spacing is coarser, so read
-   each tile's own georeferencing rather than assuming one arc-second. Also support
-   `dem.source: file`, a local GeoTIFF in any projection, for national lidar models.
-3. `Dem.elevation_amsl_m`: bilinear interpolation between grid posts; `ValueError` outside the
-   data.
-4. `terrain_profile`: points along the geodesic from the tag to the point below the drone, at the
-   given spacing (default: the data's resolution), both ends included, distances increasing from
-   0 at the tag.
+2. `terrain.py`, elevation sources. A site lists every elevation dataset it has
+   (`SiteSpec.elevation_sources`), and the caller picks which to use and in what priority order
+   (`docs/INTERFACES.md` section 7, "Elevation data is chosen per run"). Support both source types:
+   - `copernicus_glo30`: a free global elevation model published as cloud-optimized GeoTIFF tiles
+     on AWS open data (no account needed). Find the current bucket, tile naming and license from
+     the official documentation, and record them in a comment. Download only the tiles covering
+     the site's bounds into `<site folder>/dem/`; skip tiles already there. Above 50 degrees
+     latitude the tiles' longitude spacing is coarser, so read each tile's own georeferencing
+     rather than assuming one arc-second. GLO-30 is also what TagTracker and QGroundControl use
+     for terrain (as of TagTracker commit 3087d20, November 2026:
+     `src/Terrain/Providers/TerrainQueryCopernicus.cc`, fetched through Auterion's terrain service
+     and cached as tiles 0.01 degrees across with heights in whole meters). Use the same dataset
+     so heights above ground can match what the operator sees in TagTracker, but download it from
+     the original source, not through Auterion's service.
+   - `file`: a local GeoTIFF in any map projection, such as a national lidar terrain model:
+     England's Environment Agency 1 m data, New Zealand's LINZ 1 m data, or the US Geological
+     Survey's 3DEP 1 m data (coverage still incomplete). Fetched by hand for now; if the file is
+     missing, say exactly which file and where to get it.
+3. **Heights on one datum.** Convert every source's heights to EGM2008 using its
+   `vertical_datum` (`scenario.VERTICAL_DATUMS`: EGM2008, UK Ordnance Datum Newlyn, New Zealand
+   Vertical Datum 2016, US NAVD88). Use pyproj's published transformation grids, not a constant
+   offset, and say in your report which grids and how big the correction is at the two example
+   sites. Confirm each national product's datum from its own documentation. If a grid cannot be
+   obtained, raise a clear error for that datum rather than skipping the conversion.
+4. `Dem`: open the chosen sources in priority order. `elevation_amsl_m` takes each point from the
+   first source that covers it, bilinear between grid posts; `ValueError` where none does.
+   `source_name` reports which source each point used.
+5. `terrain_profile`: points along the geodesic from the tag to the point below the drone, at the
+   given spacing (default: the coarsest chosen source's resolution), both ends included,
+   distances increasing from 0 at the tag, with `elevation_source` filled in for every point.
 
 ## Things to find out and report
 
@@ -55,7 +73,8 @@ and `rasterio` for reading GeoTIFFs. If `rasterio` will not install cleanly on t
   reach), and list bare-earth alternatives with their licenses (FABDEM, national lidar terrain
   models such as England's Environment Agency 1 m data and New Zealand's LINZ data). Do not switch
   the default; the coordinator decides.
-- **Height datum** of each source you support, and how you convert to EGM2008 if it differs.
+- **Height steps where sources meet.** Where a lidar file ends and GLO-30 takes over, how big is
+  the jump in ground height at the Cumbria site, after datum conversion? Do not smooth it; report it.
 
 ## Tests
 
@@ -66,6 +85,8 @@ and `rasterio` for reading GeoTIFFs. If `rasterio` will not install cleanly on t
   horizon; roll right turns body right toward down.
 - Elevation: a small synthetic GeoTIFF built inside the test (a tilted plane) on which bilinear
   interpolation must be exact; out-of-coverage raises.
+- Priority: two overlapping synthetic sources at different heights; each point comes from the
+  first listed source that covers it, and `source_name` says so. Reversing the order reverses it.
 - One `network` test that downloads a real tile and checks the height of a well-surveyed summit
   against its published height, with a tolerance you justify.
 - Profile: ends exact, spacing as requested, distances strictly increasing.
