@@ -29,10 +29,11 @@ is dimensionless. This is the rule that prevents most integration bugs, so it ha
 | `_dbm` | decibels relative to 1 milliwatt | Powers. Never dBW. |
 | `_dbm_per_hz` | dBm in 1 Hz of bandwidth | Noise density. |
 | `_pct` | percent, 0 to 100 | Never a 0-to-1 fraction. |
+| `_iq2_per_hz` | receiver digital units: IQ sample units squared per hertz | Raw detector noise levels, before conversion to dBm/Hz. |
 | `_s_per_m` | siemens per meter | Ground conductivity. |
 
-Heights add a reference before the unit: `_amsl_m` (above mean sea level) or `_agl_m` (above
-ground level). A bare `height_m` is allowed only where the reference is defined right beside it
+Heights add a reference before the unit: `_amsl_m` (above mean sea level), `_agl_m` (above
+ground level) or `_above_takeoff_m` (above the take-off point, as flight logs record it). A bare `height_m` is allowed only where the reference is defined right beside it
 (clutter height, for example, is always above ground).
 
 ## 2. Frames, positions and angles
@@ -321,9 +322,11 @@ These are open. A task that runs into one says so in its report rather than deci
 2. **The far model's antenna gain** uses only the direct line-of-sight direction, although the
    real signal arrives from several directions. Probably small with a broad pattern; to be
    checked once `link.py` exists.
-3. **Drone height in real pulse logs** is relative to the take-off point, not above mean sea
-   level. Converting needs the take-off point's elevation. Task w1-5 records how it did this for
-   Cumbria.
+3. **Drone height in real pulse logs** is relative to the take-off point. Decided 2026-12-06 for
+   comparisons with the simulator: drone height above sea level = the elevation model's ground at
+   the take-off point (the same model the simulation uses) + the antenna's height on the landed
+   drone + `drone_above_takeoff_m`. That keeps drone and terrain on one datum and avoids the GPS's
+   absolute height error (4.7 to 6.5 m at Graythwaite, task w1-5). Closed.
 4. **Surface or bare-earth elevation.** Copernicus GLO-30 is a surface model, which reports the
    canopy top in forest. Profiles built from it put a forest tag on top of the trees and
    double-count clutter. Sites list bare-earth lidar first where it exists; elsewhere, task w1-1

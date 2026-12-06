@@ -1,6 +1,7 @@
-# Cumbria, near Ambleside: pine marten fieldwork, November 2025.
-# PLACEHOLDER VALUES. The reference point and bounds are approximate and must be replaced from
-# the surveyed tag positions (task w1-5). Ground and clutter are guesses until someone checks.
+# Cumbria, near Ambleside: pine marten fieldwork, November 2025 (for example the Day 8 flights of
+# 2025-11-24). NOT the validation flights: those were at Graythwaite, 12 km south, in
+# sites/cumbria-graythwaite/ (task w1-5). Reference point and bounds approximate; ground and
+# clutter are guesses until someone checks.
 name: cumbria-ambleside
 reference: {lat_deg: 54.43, lon_deg: -2.96}
 bounds: {south_deg: 54.40, north_deg: 54.46, west_deg: -3.01, east_deg: -2.91}
