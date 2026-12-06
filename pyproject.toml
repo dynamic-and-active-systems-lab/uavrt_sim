@@ -13,6 +13,8 @@ license = {text = "GPL-3.0-or-later"}
 dependencies = [
   "numpy>=1.24",
   "pyyaml>=6",
+  # ITU-R P.1812-8 reference implementation (task w1-3); not on PyPI, pinned to a reviewed commit.
+  "Py1812 @ git+https://github.com/eeveetza/Py1812@6c9061dd022e93c84169059a016643926ce89964",
 ]
 
 [project.optional-dependencies]
