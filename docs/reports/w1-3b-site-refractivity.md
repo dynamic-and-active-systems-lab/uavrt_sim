@@ -1,7 +1,7 @@
 # w1-3b-site-refractivity: each site's refractivity reaches the P.1812 wrapper
 
 **Status:** Done. **Date:** 2026-12-06. **Branch:** w1-3b-site-refractivity.
-**Commit:** see the pull request (code, tests and this report in one commit). **Pull request:** see below.
+**Commit:** e37bc30 (code and tests; this line follows in the next commit). **Pull request:** https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/8 (draft).
 
 ## What was built
 
