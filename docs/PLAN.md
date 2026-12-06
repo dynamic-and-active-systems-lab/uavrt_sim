@@ -57,3 +57,6 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
 - 2026-12-06: One branch, worktree and pull request per task; one report file per task instead of
   a shared comms file; tests run on GitHub for every pull request. Move to a Claude Code project
   when it is available on Michael's account; he is on the waitlist (Michael).
+- 2026-12-06: Elevation data is chosen per run. Each site lists its sources (GLO-30, which
+  TagTracker uses, plus national bare-earth lidar where it exists); each scenario or calling program
+  picks the priority order (Michael).

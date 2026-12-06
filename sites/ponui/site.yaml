@@ -3,7 +3,16 @@
 name: ponui
 reference: {lat_deg: -36.87, lon_deg: 175.19}
 bounds: {south_deg: -36.92, north_deg: -36.82, west_deg: 175.13, east_deg: 175.25}
-dem:
-  source: copernicus_glo30
+
+# Every elevation dataset available here. A scenario picks which to use, in priority order.
+# LINZ publishes 1 m lidar for much of New Zealand; add it here as a "file" source
+# (vertical_datum: nzvd2016, surface: bare_earth) once someone has checked it covers Ponui.
+elevation_sources:
+  - name: glo30
+    type: copernicus_glo30          # what TagTracker uses; treetops in forest
+    vertical_datum: egm2008
+    surface: surface
+default_elevation: [glo30]
+
 ground_type: medium_dry_ground
 clutter: {clutter_class: scrub, height_m: 4}

@@ -22,6 +22,7 @@ receiver:
     mount: hanging
     height_below_drone_m: 4.6
 propagation:
+  elevation: [glo30]                # priority order; leave out to use the site's default_elevation
   terrain_model: p1812
   blend_start_m: 250
   blend_end_m: 500

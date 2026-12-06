@@ -175,8 +175,17 @@ callables for two-ray, blends, and applies EIRP, polarization loss and cable los
 
 YAML. Loaded by `scenario.load_scenario` and `scenario.load_site`, which reject unknown keys.
 `scenarios/example-ponui.yaml` and the files in `sites/` show every key. A scenario names its site
-file by a path relative to itself. Elevation tiles are cached in the site's folder, under `dem/`,
-which git ignores.
+file by a path relative to itself. Downloaded elevation tiles are cached in the site's folder,
+under `dem/`, which git ignores.
+
+**Elevation data is chosen per run.** A site lists every elevation dataset available for it
+(`elevation_sources`: Copernicus GLO-30, national lidar files and so on, each with its height
+datum and whether it is a surface or bare-earth model) and a `default_elevation` priority order.
+A scenario may choose its own order with `propagation.elevation`, and code can do the same with
+`scenario.with_elevation(scenario, names)`, for example to compare GLO-30 (what TagTracker shows
+the operator) against lidar. `scenario.elevation_order(scenario)` gives the order in effect. Each
+point takes its height from the first chosen source that covers it, and terrain profiles record
+which source each point came from.
 
 The `pulse`, `timing` and `fading` sections are carried through unread for now; later waves
 define their keys here before using them.
@@ -233,10 +242,11 @@ These are open. A task that runs into one says so in its report rather than deci
 3. **Drone height in real pulse logs** is relative to the take-off point, not above mean sea
    level. Converting needs the take-off point's elevation. Task w1-5 records how it did this for
    Cumbria.
-4. **Surface or bare-earth elevation.** The default elevation data (Copernicus GLO-30) is a
-   surface model, which reports the canopy top in forest. Profiles built from it put a forest tag
-   on top of the trees and double-count clutter. Task w1-1 reports the size of the effect and the
-   alternatives; until the coordinator decides, sites in forest should be treated with suspicion.
+4. **Surface or bare-earth elevation.** Copernicus GLO-30 is a surface model, which reports the
+   canopy top in forest. Profiles built from it put a forest tag on top of the trees and
+   double-count clutter. Sites list bare-earth lidar first where it exists; elsewhere, task w1-1
+   reports the size of the effect and the alternatives, and until the coordinator decides, results
+   for forested sites without lidar should be treated with suspicion.
 
 ## 10. Dependencies
 
