@@ -1,0 +1,39 @@
+# Baseline scenario for the comparison of predicted and measured signal at Graythwaite
+# (task w2-2-cumbria-comparison). One tag per test tag in validation/cumbria/tags.yaml.
+name: cumbria-graythwaite-comparison
+seed: 0                                # unused: no shadowing or fading in this comparison
+site: ../../../sites/cumbria-graythwaite/site.yaml
+tags:
+  - id: A
+    lat_deg: 54.326601                 # tags.yaml, from the field notebook
+    lon_deg: -2.9684094
+    height_agl_m: 0.05                 # the brief's baseline; not measured (tags.yaml)
+    frequency_hz: 173705000            # nominal; tags.yaml
+    eirp_dbm: 0                        # placeholder; absorbed by the fitted per-tag offset
+    polarization: horizontal           # lying on the ground (contract section 6, rule 2)
+    polarization_loss_max_db: 0        # a constant; absorbed by the offset
+  - id: B
+    lat_deg: 54.327254
+    lon_deg: -2.966997
+    height_agl_m: 0.05
+    frequency_hz: 173874000
+    eirp_dbm: 0
+    polarization: horizontal
+    polarization_loss_max_db: 0
+receiver:
+  type: airspy_mini
+  noise_floor_dbm_per_hz: -158         # about the flights' median logged noise; not used here
+  cable_loss_db: 0                     # absorbed by the offset
+  antenna:
+    pattern: half_wave_dipole          # the PHW150C is an end-fed half-wave
+    mount: hanging
+    # 15 ft (4.57 m) of RG-316 to the feed, plus a quarter wavelength (0.43 m at 173.8 MHz) to
+    # the middle of the half-wave element, where the point-antenna model puts it. The whip's
+    # exact length was not recorded (validation/cumbria/README.md).
+    height_below_drone_m: 5.0
+propagation:
+  terrain_model: p1812
+  blend_start_m: 250
+  blend_end_m: 500
+  location_pct: 50
+  time_pct: 50

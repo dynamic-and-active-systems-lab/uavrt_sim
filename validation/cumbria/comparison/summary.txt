@@ -1,0 +1,38 @@
+pulses 3247, in fit 3136
+take-off ground (baseline elevation): {'cumbria-2025-11-21-200ft': 121.17996999002304, 'cumbria-2025-11-21-300ft': 121.18650931466071, 'cumbria-2025-11-21-400ft': 121.19348582445284}
+take-off ground (glo30_only): {'cumbria-2025-11-21-200ft': 118.38404495229399, 'cumbria-2025-11-21-300ft': 118.37192013421422, 'cumbria-2025-11-21-400ft': 118.37922928305044}
+baseline           A    n=1562 offset= -42.97 MAD=  9.04 p10-p90= 33.36 rms= 12.86 angle-offset range= 19.54 far-near median=23.29 p10=14.64 p90=30.36
+baseline           B    n=1574 offset= -35.32 MAD=  5.54 p10-p90= 25.80 rms=  9.94 angle-offset range= 12.58 far-near median=23.29 p10=14.64 p90=30.36
+baseline           both n=3136 offset=        MAD=  7.26 p10-p90= 29.60 rms= 11.48 angle-offset range=       far-near median=23.29 p10=14.64 p90=30.36
+glo30_only         A    n=1562 offset= -46.07 MAD=  4.49 p10-p90= 18.30 rms= 11.36 angle-offset range=  8.00 far-near median=2.30 p10=-0.61 p90=4.50
+glo30_only         B    n=1574 offset= -36.72 MAD=  4.07 p10-p90= 16.85 rms= 12.10 angle-offset range= 10.77 far-near median=2.30 p10=-0.61 p90=4.50
+glo30_only         both n=3136 offset=        MAD=  4.27 p10-p90= 17.51 rms= 11.74 angle-offset range=       far-near median=2.30 p10=-0.61 p90=4.50
+vertical_pol       A    n=1562 offset= -61.25 MAD=  7.92 p10-p90= 29.49 rms= 11.21 angle-offset range= 14.51 far-near median=21.20 p10=9.70 p90=27.99
+vertical_pol       B    n=1574 offset= -53.78 MAD=  4.92 p10-p90= 22.87 rms=  8.91 angle-offset range= 16.34 far-near median=21.20 p10=9.70 p90=27.99
+vertical_pol       both n=3136 offset=        MAD=  6.37 p10-p90= 26.31 rms= 10.12 angle-offset range=       far-near median=21.20 p10=9.70 p90=27.99
+tag_0.3m           A    n=1562 offset= -54.99 MAD=  9.02 p10-p90= 33.11 rms= 12.74 angle-offset range= 19.30 far-near median=23.28 p10=14.64 p90=30.36
+tag_0.3m           B    n=1574 offset= -47.37 MAD=  5.54 p10-p90= 25.48 rms=  9.88 angle-offset range= 13.59 far-near median=23.28 p10=14.64 p90=30.36
+tag_0.3m           both n=3136 offset=        MAD=  7.26 p10-p90= 29.49 rms= 11.39 angle-offset range=       far-near median=23.28 p10=14.64 p90=30.36
+tag_1m             A    n=1562 offset= -61.53 MAD=  9.16 p10-p90= 31.63 rms= 12.00 angle-offset range= 18.39 far-near median=23.28 p10=14.63 p90=30.36
+tag_1m             B    n=1574 offset= -54.59 MAD=  5.93 p10-p90= 26.39 rms= 10.50 angle-offset range= 29.55 far-near median=23.28 p10=14.63 p90=30.36
+tag_1m             both n=3136 offset=        MAD=  7.59 p10-p90= 29.39 rms= 11.27 angle-offset range=       far-near median=23.28 p10=14.63 p90=30.36
+medium_dry_ground  A    n=1562 offset= -44.70 MAD=  8.99 p10-p90= 33.17 rms= 12.78 angle-offset range= 19.35 far-near median=23.18 p10=14.58 p90=30.27
+medium_dry_ground  B    n=1574 offset= -36.99 MAD=  5.53 p10-p90= 25.63 rms=  9.87 angle-offset range= 12.82 far-near median=23.18 p10=14.58 p90=30.27
+medium_dry_ground  both n=3136 offset=        MAD=  7.21 p10-p90= 29.45 rms= 11.41 angle-offset range=       far-near median=23.18 p10=14.58 p90=30.27
+isotropic_rx       A    n=1562 offset= -42.06 MAD=  9.48 p10-p90= 34.95 rms= 13.48 angle-offset range= 28.78 far-near median=23.29 p10=14.64 p90=30.36
+isotropic_rx       B    n=1574 offset= -34.73 MAD=  5.66 p10-p90= 26.28 rms= 10.37 angle-offset range= 13.25 far-near median=23.29 p10=14.64 p90=30.36
+isotropic_rx       both n=3136 offset=        MAD=  7.50 p10-p90= 31.08 rms= 12.02 angle-offset range=       far-near median=23.29 p10=14.64 p90=30.36
+extra_no_clutter   A    n=1562 offset= -47.79 MAD=  4.26 p10-p90= 16.25 rms=  6.65 angle-offset range=  3.57 far-near median=2.74 p10=-1.68 p90=5.06
+extra_no_clutter   B    n=1574 offset= -37.92 MAD=  3.75 p10-p90= 15.07 rms=  6.58 angle-offset range= 12.58 far-near median=2.74 p10=-1.68 p90=5.06
+extra_no_clutter   both n=3136 offset=        MAD=  3.97 p10-p90= 15.71 rms=  6.61 angle-offset range=       far-near median=2.74 p10=-1.68 p90=5.06
+extra_near_only    A    n=1562 offset= -48.30 MAD=  4.06 p10-p90= 15.76 rms=  6.64 angle-offset range=  4.06 far-near median= p10= p90=
+extra_near_only    B    n=1574 offset= -38.27 MAD=  3.82 p10-p90= 15.20 rms=  6.61 angle-offset range= 12.58 far-near median= p10= p90=
+extra_near_only    both n=3136 offset=        MAD=  3.92 p10-p90= 15.38 rms=  6.63 angle-offset range=       far-near median= p10= p90=
+position search tag A_all (n 1562): recorded MAD 9.04 p10-p90 33.36; best MAD 8.36 p10-p90 30.92 at east -4 north +3 m
+position search tag A_close (n 179): recorded MAD 4.13 p10-p90 15.08; best MAD 4.07 p10-p90 15.00 at east +1 north -1 m
+position search tag B_all (n 1574): recorded MAD 5.54 p10-p90 25.80; best MAD 5.42 p10-p90 25.19 at east +3 north +4 m
+position search tag B_close (n 290): recorded MAD 4.53 p10-p90 19.43; best MAD 4.49 p10-p90 19.48 at east +4 north -3 m
+wide position search (up to 40 m) tag A_all (n 1562): recorded MAD 9.04 p10-p90 33.36; best MAD 7.03 p10-p90 27.33 at east -5 north +20 m
+wide position search (up to 40 m) tag A_close (n 179): recorded MAD 4.13 p10-p90 15.08; best MAD 3.96 p10-p90 14.60 at east +25 north -30 m
+wide position search (up to 40 m) tag B_all (n 1574): recorded MAD 5.54 p10-p90 25.80; best MAD 4.81 p10-p90 21.28 at east +25 north +30 m
+wide position search (up to 40 m) tag B_close (n 290): recorded MAD 4.53 p10-p90 19.43; best MAD 4.12 p10-p90 19.51 at east +35 north -10 m
