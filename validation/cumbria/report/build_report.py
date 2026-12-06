@@ -58,6 +58,8 @@ log = logging.getLogger("report")
 PREDICTIONS = HERE / "predictions.csv.gz"
 TERRAIN = HERE / "terrain.npz"
 PROFILES = HERE / "profiles.json"
+META = HERE / "meta.json"
+TERRAIN_STEP_M = 5.0  # map grid for the figures only
 
 # Variants evaluated with the current link model. Each changes one thing from task w2-2's
 # baseline scenario (validation/cumbria/comparison/scenario.yaml).
@@ -128,7 +130,7 @@ def rerun() -> None:
             cols[f"{name}__{k}"] = v
         if name == "full_forest":
             cols.update(geo)
-            cols["takeoff_ground_json"] = np.array([json.dumps(ground)] * n, dtype=object)
+            META.write_text(json.dumps({"takeoff_ground_amsl_m": ground}, indent=1))
         log.info("%s done", name)
 
     _write_predictions(pulses, cols)
@@ -137,17 +139,19 @@ def rerun() -> None:
 
 
 def _write_predictions(pulses, cols) -> None:
+    import csv
+
     keys = list(cols)
-    with gzip.open(PREDICTIONS, "wt") as f:
-        f.write(",".join(["flight_id", "utc_unix_s", "tag", "lat_deg", "lon_deg", "above_takeoff_m"] + keys) + "\n")
+
+    def fmt(v):
+        return f"{v:.4f}" if np.isfinite(v) else ("" if np.isnan(v) else str(v))
+
+    with gzip.open(PREDICTIONS, "wt", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["flight_id", "utc_unix_s", "tag", "lat_deg", "lon_deg", "above_takeoff_m"] + keys)
         for i in range(len(pulses)):
-            row = [pulses.flight_id[i], f"{pulses.utc_unix_s[i]:.3f}", pulses.tag[i], f"{pulses.lat_deg[i]:.7f}",
-                   f"{pulses.lon_deg[i]:.7f}", f"{pulses.above_takeoff_m[i]:.2f}"]
-            for k in keys:
-                v = cols[k][i]
-                row.append(f'"{v}"' if isinstance(v, str) and "," in v else
-                           (v if isinstance(v, str) else (f"{v:.4f}" if np.isfinite(v) else ("" if np.isnan(v) else str(v)))))
-            f.write(",".join(row) + "\n")
+            w.writerow([pulses.flight_id[i], f"{pulses.utc_unix_s[i]:.3f}", pulses.tag[i], f"{pulses.lat_deg[i]:.7f}",
+                        f"{pulses.lon_deg[i]:.7f}", f"{pulses.above_takeoff_m[i]:.2f}"] + [fmt(cols[k][i]) for k in keys])
 
 
 def _write_terrain(dem, pulses, base) -> None:
@@ -159,8 +163,8 @@ def _write_terrain(dem, pulses, base) -> None:
 
     e, nn, _ = geometry.geodetic_to_enu(pulses.lat_deg, pulses.lon_deg, np.zeros(len(pulses)), GeoPoint(lat0, lon0, 0.0))
     pad = 150.0
-    east = np.arange(math.floor((e.min() - pad) / 10) * 10, e.max() + pad, 10.0)
-    north = np.arange(math.floor((nn.min() - pad) / 10) * 10, nn.max() + pad, 10.0)
+    east = np.arange(math.floor((e.min() - pad) / 10) * 10, e.max() + pad, TERRAIN_STEP_M)
+    north = np.arange(math.floor((nn.min() - pad) / 10) * 10, nn.max() + pad, TERRAIN_STEP_M)
     E, N = np.meshgrid(east, north)
     lat, lon, _ = geometry.enu_to_geodetic(E.ravel(), N.ravel(), np.zeros(E.size), GeoPoint(lat0, lon0, 0.0))
     z = np.asarray(dem.elevation_amsl_m(np.asarray(lat), np.asarray(lon)), float).reshape(E.shape)
@@ -227,7 +231,7 @@ class Data:
             self.var[name] = {k: col(f"{name}__{k}") for k in COMPONENTS}
             self.labels[name], self.notes[name] = label, note
         self.geo = {k: col(k) for k in GEOMETRY}
-        self.takeoff_ground = json.loads(rows[0]["takeoff_ground_json"])
+        self.takeoff_ground = json.loads(META.read_text())["takeoff_ground_amsl_m"] if META.exists() else None
 
     def _load_level(self):
         import csv
@@ -356,9 +360,10 @@ def fig_site(d) -> str:
         t = np.load(TERRAIN)
         e, n, z = t["east_m"], t["north_m"], t["ground_amsl_m"]
         ls = LightSource(azdeg=315, altdeg=45)
-        shade = ls.hillshade(z, vert_exag=2.0, dx=10.0, dy=10.0)
-        ax.imshow(shade, extent=(e[0] - 5, e[-1] + 5, n[0] - 5, n[-1] + 5), origin="lower", cmap="gray",
-                  vmin=0, vmax=1.3, zorder=0)
+        step = float(e[1] - e[0])
+        shade = ls.hillshade(z, vert_exag=1.5, dx=step, dy=step)
+        ax.imshow(shade, extent=(e[0] - step / 2, e[-1] + step / 2, n[0] - step / 2, n[-1] + step / 2), origin="lower",
+                  cmap="gray", vmin=-0.2, vmax=1.4, zorder=0, interpolation="bilinear")
         cs = ax.contour(e, n, z, levels=np.arange(np.floor(np.nanmin(z) / 20) * 20, np.nanmax(z), 20),
                         colors="#8a8a8a", linewidths=0.4, zorder=1)
         ax.clabel(cs, fontsize=6, fmt="%d m")
@@ -375,6 +380,9 @@ def fig_site(d) -> str:
     ax.plot(*en["takeoff"], marker="^", ms=8, color="#008a17", mec=INK, mew=0.6, zorder=5)
     ax.annotate("take-off", en["takeoff"], xytext=(6, 4), textcoords="offset points", fontsize=8)
     ax.set_aspect("equal")
+    if TERRAIN.exists():
+        ax.set_xlim(e[0], e[-1])
+        ax.set_ylim(n[0], n[-1])
     ax.set_xlabel("east of the site reference point (m)")
     ax.set_ylabel("north (m)")
     ax.grid(False)
@@ -413,7 +421,7 @@ def fig_measured_map(d) -> str:
     for ax, tag in zip(axes, ("A", "B")):
         s = d.sel(tag)
         order = np.argsort(d.measured[s])
-        sc = ax.scatter(en["east"][s][order], en["north"][s][order], c=d.measured[s][order], s=4, cmap=SIGNAL,
+        sc = ax.scatter(en["east"][s][order], en["north"][s][order], c=d.measured[s][order], s=5, cmap="viridis",
                         vmin=lo, vmax=hi, lw=0)
         te, tn = en["tags"][tag]
         ax.plot(te, tn, "*", ms=12, color="#ec4647", mec=INK, mew=0.6)
@@ -552,7 +560,7 @@ def fig_per_flight(d) -> str:
     axes[0].set_ylabel("dB")
     fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=STYLE[n]["color"], alpha=0.45 if n.startswith("lvl") else 0.9,
                                       hatch="///" if n.startswith("lvl") else None, label=d.labels[n]) for n in names],
-               loc="lower center", ncol=2, fontsize=7.2, bbox_to_anchor=(0.5, -0.16))
+               loc="upper center", ncol=2, fontsize=7.2, bbox_to_anchor=(0.5, -0.04))
     return _png(fig)
 
 
@@ -574,13 +582,12 @@ def fig_scatter(d) -> str:
             st = compare.spread(d.var[n]["residual"][s])
             ax.text(0.03, 0.97, f"MAD {st['mad_db']:.1f} dB\nRMS {st['rms_db']:.1f} dB", transform=ax.transAxes,
                     va="top", fontsize=7.5, color=INK)
-            ax.set_title(f"Tag {tag} — {SHORT[n]}", fontsize=8)
-            if i == 1:
-                ax.set_xlabel("model, after the tag's offset (dBm/Hz)")
+            ax.set_title(f"{tag} · {SHORT[n]}", fontsize=8)
             if j == 0:
                 ax.set_ylabel("measured (dBm/Hz)")
+    fig.supxlabel("model, after the tag's offset (dBm/Hz)", fontsize=8.5)
     cb = fig.colorbar(sc, ax=axes, shrink=0.8, pad=0.02)
-    cb.set_label("ground distance (m; 800 m and beyond)")
+    cb.set_label("ground distance (m)")
     return _png(fig)
 
 
@@ -597,7 +604,7 @@ def fig_hist(d) -> str:
         ax.set_title(f"Tag {tag}")
         ax.set_xlabel("measured − model (dB)")
     axes[0].set_ylabel("fraction of pulses per dB")
-    fig.legend(handles=_model_handles(d, names), loc="lower center", ncol=2, fontsize=7.2, bbox_to_anchor=(0.5, -0.2))
+    fig.legend(handles=_model_handles(d, names), loc="upper center", ncol=2, fontsize=7.2, bbox_to_anchor=(0.5, -0.04))
     return _png(fig)
 
 
@@ -650,7 +657,7 @@ def fig_far_near(d) -> str:
     ax.set_ylabel("terrain-model loss − two-ray loss (dB)")
     ax.set_title("Where the two models disagree (both tags; points are pulses, lines medians)")
     ax.set_xlim(240, 850)
-    ax.legend(fontsize=7.5, loc="upper left")
+    ax.legend(fontsize=7.5, loc="center right")
     return _png(fig)
 
 
@@ -695,18 +702,16 @@ def fig_slope(d) -> str | None:
     ax.axhline(0, color=INK_2, lw=0.8)
     ax.set_xlabel("ground distance (m)")
     ax.set_ylabel("sloped − level two-ray (dB)")
+    ax.set_ylim(-4, 10)
     ax.set_title("Change from the level plane")
     ax.set_xlim(0, 800)
     ax = axes[2]
-    for n in ("lvl_two_ray", "two_ray"):
-        c = d.var[n]["clamped"]
-        x, m, _, _ = _binned(dist[s], c[s] * 100.0, DIST_EDGES, min_n=5)
-        ax.plot(x, m, lw=1.6, marker="o", ms=2.5, **STYLE[n], label=d.labels[n])
-    ax.set_xlabel("ground distance (m)")
-    ax.set_ylabel("% of pulses clamped to height 0")
-    ax.set_title("Drone antenna below the plane")
-    ax.set_xlim(0, 800)
-    ax.legend(fontsize=6.8)
+    ax.scatter(slope[s], diff[s], s=2.5, color="#257de0", alpha=0.4, lw=0)
+    ax.axhline(0, color=INK_2, lw=0.8)
+    ax.set_xlabel("plane slope (°)")
+    ax.set_ylabel("sloped − level two-ray (dB)")
+    ax.set_ylim(-4, 10)
+    ax.set_title("Change against slope")
     fig.tight_layout()
     return _png(fig)
 
@@ -958,6 +963,11 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
       f"There, P.1812's loss exceeds the two-ray loss by a median {gap_ff:.1f} dB"
       + (f"; with the clutter removed the gap is {gap_fb:.1f} dB" if gap_fb is not None else "")
       + ". The site file's clutter, forest 15 m high on every lidar point, was a guess.</li>")
+    if "full_bare" in d.var:
+        P(f"<li><b>Without the clutter, the full model does as well as the two-ray model:</b> MAD "
+          f"{S[('full_bare', 'A')]['mad_db']:.1f} dB (tag A) and {S[('full_bare', 'B')]['mad_db']:.1f} dB (tag B), with "
+          f"P.1812 a median {gap_fb:.1f} dB from the two-ray model where both apply. At these distances (under "
+          f"{np.nanmax(dist[d.fit]):.0f} m) P.1812 over bare ground adds little to the two-ray loss.</li>")
     P(f"<li><b>Tag B is heard more strongly than predicted when the drone is steeply above it.</b> Tag B minus "
       f"tag A is {bma[-1]:.1f} dB at 60–90° below the drone against {np.nanmedian(bma[:-1]):.1f} dB (median) at "
       f"shallower angles. No model setting tried explains it; it most likely comes from the tag in its burrow.</li>")
@@ -977,7 +987,8 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
     P(table(["Flight", "Height above take-off", "Pulses, tag A", "Pulses, tag B"],
             [(fl, f"{FLIGHT_M[fl]:.1f} m", per[("A", fl)], per[("B", fl)]) for fl in FLIGHTS], "num"))
     P(_figure(figs["site"], "Figure 1. The site.", "Flight tracks of the three flights (one dot per pulse) over a "
-      "shaded relief of the 1 m Environment Agency lidar, resampled to 10 m, with 20 m contours. Stars: the tags at "
+      "shaded relief of the 1 m Environment Agency lidar, sampled every 5 m, with 20 m contours. The three flights "
+      "followed the same horizontal pattern, so the 400 ft track hides the others. Stars: the tags at "
       "their notebook positions. Dotted and dashed circles: 250 m and 500 m from each tag, where the near model hands "
       "over to the terrain model."))
     P(_figure(figs["measured_map"], "Figure 2. Measured signal.", "Each pulse at the drone's position, colored by "
@@ -1082,11 +1093,12 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
 
     # 6 ------------------------------------------------------------------------------------------
     P("<h2>The three heights</h2>")
-    P(f"<p>Doubling the height from 61 to 122 m changes the measured signal less than free space would suggest, "
-      f"because the reflected ray's contribution grows with height while the range grows. The question is whether "
+    P(f"<p>Doubling the height from 61 to 122 m changes the measured signal less than the longer range alone "
+      f"would suggest. In the two-ray model the reason is the ground reflection: with the tag on the ground, the "
+      f"reflected ray adds more as the drone climbs, offsetting part of the extra range. The question is whether "
       f"each model reproduces the change. For the two-ray model the median residual per flight is "
-      f"{', '.join(f'{v:+.1f}' for v in fl_meds['A'])} dB for tag A and "
-      f"{', '.join(f'{v:+.1f}' for v in fl_meds['B'])} dB for tag B (200, 300, 400 ft).</p>")
+      f"{', '.join(f'{v + 0.0:+.1f}'.replace('-0.0', '+0.0') for v in fl_meds['A'])} dB for tag A and "
+      f"{', '.join(f'{v + 0.0:+.1f}'.replace('-0.0', '+0.0') for v in fl_meds['B'])} dB for tag B (200, 300, 400 ft).</p>")
     P(_figure(figs["altitude"], "Figure 5. Signal against distance, by flight height.",
               "Points: measured median and quartiles per distance bin for each flight. Lines: the model for the same "
               "pulses. One row per model; if a model gets the height dependence right, each colored line runs through "
@@ -1109,13 +1121,23 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
     P("<h2>Where the two models disagree</h2>")
     P("<p>The blend hides any disagreement between near and far models by averaging them. Plotting the two losses "
       "against each other where both are evaluated shows it directly.</p>")
+    if gap_fb is not None and "lvl_full_forest" in d.var:
+        gl = d.var["lvl_full_forest"]["far_db"] - d.var["lvl_full_forest"]["near_db"]
+        gap_lvl = float(np.median(gl[d.fit & np.isfinite(gl) & (dist > 250)]))
+        P(f"<p>Without clutter, P.1812 and the two-ray model agree to a median {gap_fb:.1f} dB beyond 250 m. With "
+          f"the 15 m forest layer the gap is {gap_ff:.1f} dB, and it depends on how finely the profile is sampled: "
+          f"task w2-2's run, with profile points every 31 m, gave {gap_lvl:.1f} dB. Between the two runs the near "
+          f"model's plane also changed, by a median of about 1 dB (section 11), so most of that change is in P.1812. "
+          f"A result that moves by {gap_ff - gap_lvl:.0f} dB with the sampling is a sign that a uniform 15 m layer "
+          f"reaching to within a few meters of a tag on the ground is not a fair description of this site. The site's "
+          f"clutter setting is the open question this comparison leaves.</p>")
     P(_figure(figs["far_near"], "Figure 9. Terrain-model loss minus two-ray loss, beyond 250 m.",
               "With the site's 15 m forest clutter, P.1812 adds tens of dB the measurements do not show (figure 3)."))
     if figs.get("profiles"):
         P(_figure(figs["profiles"], "Figure 10. The terrain under four paths.",
                   "Brown: lidar ground. Green: the 15 m clutter layer as configured. Line: the direct path from the tag "
-                  "(star) to the drone antenna (triangle). With the clutter, the path passes through the canopy near "
-                  "the tag at almost every pulse, and P.1812 charges clutter loss for it."))
+                  "(star) to the drone antenna (triangle). With the layer in place the path starts inside it at "
+                  "every pulse, since the tag is on the ground."))
 
     # 9 ------------------------------------------------------------------------------------------
     P("<h2>Angle, and the burrows</h2>")
@@ -1135,13 +1157,22 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
 
     if figs.get("slope"):
         P("<h2>Level against sloped ground plane</h2>")
-        P("<p>Pull request #19 tilts the near model's plane to the terrain. At Graythwaite the ground falls from "
-          "the take-off point toward the tags, so the level plane put many drone positions low relative to the "
-          "plane, and some below it.</p>")
+        sl = d.var["two_ray"]["slope_deg"][d.fit]
+        dd = (d.var["two_ray"]["power_dbm"] - d.var["lvl_two_ray"]["power_dbm"])[d.fit]
+        p5, p50, p95 = np.nanpercentile(sl, [5, 50, 95])
+        q5, q50, q95 = np.nanpercentile(dd, [5, 50, 95])
+        nclamp = int(d.var["two_ray"]["clamped"][d.fit].sum()), int(d.var["lvl_two_ray"]["clamped"][d.fit].sum())
+        P(f"<p>Pull request #19 tilts the near model's plane to the terrain. Under these flights the slopes are "
+          f"gentle: median {p50:+.1f}°, 90% between {p5:+.1f}° and {p95:+.1f}° (negative: the ground falls from the "
+          f"tag toward the drone). The tilt raises the two-ray prediction by a median {q50:+.1f} dB (5th to 95th "
+          f"percentile {q5:+.1f} to {q95:+.1f} dB), mostly on the steeper paths. Pulses with the antenna below the "
+          f"plane: {nclamp[0]} with the sloped plane, {nclamp[1]} with the level one; the drone was far enough up "
+          f"that the 50 dB steps found in the signal volumes (task w2-1, at 10 m above the ground) do not arise "
+          f"here. The residual spread changes little (section 7).</p>")
         P(_figure(figs["slope"], "Figure 13. What the sloped plane changes.",
                   "Left: the fitted slope under each fitted pulse's path. Middle: two-ray power with the sloped plane "
-                  "minus with the level plane, colored by slope. Right: share of pulses where the antenna fell below "
-                  "the plane and was placed at height 0."))
+                  "minus with the level plane, against distance, colored by slope (red uphill toward the drone, blue "
+                  "downhill). Right: the same difference against slope."))
 
     # 12 -----------------------------------------------------------------------------------------
     P("<h2>Other model settings</h2>")
