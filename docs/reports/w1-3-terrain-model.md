@@ -2,7 +2,7 @@
 
 **Status:** Done (ITM not wrapped, as the brief allows). **Date:** 2026-12-06.
 **Branch:** w1-3-terrain-model. **Commit:** 74e3560 (code and tests; this report follows in the
-next commit). **Pull request:** opened as a draft from this branch.
+next commit). **Pull request:** https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/4 (draft).
 
 ## What was built
 
