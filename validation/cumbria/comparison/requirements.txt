@@ -1,0 +1,2 @@
+# Packages the comparison needs beyond the project's own dependencies (pyproject.toml).
+matplotlib>=3.8   # figures; pre-approved for task w2-2
