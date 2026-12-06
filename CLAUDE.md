@@ -38,12 +38,14 @@ cd ~/Developer/uavrt_sim
 git fetch origin
 git worktree add ~/Developer/uavrt_sim_worktrees/<task id> -b <task id> origin/main
 cd ~/Developer/uavrt_sim_worktrees/<task id>
-python3 -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e '.[test]'
 python -m pytest -m "not network"
 ```
 
-If that worktree already exists, an earlier run of your task made it: continue there instead.
+Use Python 3.10 or later. On Michael's Mac plain `python3` is Apple's 3.9, so use `python3.12`
+(Homebrew) as above. If that worktree already exists, an earlier run of your task made it:
+continue there instead.
 Give the venv its own folder per worktree, as above. Sharing one would make your tests import
 another checkout's code.
 

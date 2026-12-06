@@ -275,8 +275,16 @@ The plan uses two established models and blends them:
 - **Two-ray** (the direct path plus one ground reflection) for short range. Textbook physics with
   no fitted constants. The reflection uses the Fresnel coefficient for the polarization in use and
   the ground's electrical properties (permittivity and conductivity), with defaults from ITU-R
-  P.527, the ITU's standard values for ground types. The tag's low height matters a great deal
-  here: it sets where the signal's peaks and nulls fall as the drone climbs.
+  P.527, the ITU's standard values for ground types. Correction (2026-12-06, from task w1-2):
+  for a tag within about 30 cm of the ground there are no peaks and nulls with drone height at
+  any height the drone flies; the first null for a 5 cm tag at 100 m range is about 2 km up. The
+  signal instead changes smoothly with the angle of the ground reflection, rising as the drone
+  climbs or closes. Vertical moves still help separate transmit power from distance, through that
+  angle and through the drone antenna's pattern (which has a null straight down), so the
+  estimator depends on an accurate antenna model rather than on interference peaks. Polarization
+  matters more than ground type: horizontal polarization runs 7 to 33 dB below free space in
+  typical survey geometry, vertical within about 13 dB of it, and tags lying on the ground (as at
+  Cumbria) are horizontal.
 - **A terrain model for longer range**, either NTIA's ITM (the official implementation of the
   Longley-Rice model, open-source C++ from the agency that wrote it, with a point-to-point mode
   that takes a terrain profile) or ITU-R P.1812 (the ITU's model for terrain-specific paths from

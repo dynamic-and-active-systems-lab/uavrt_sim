@@ -23,15 +23,19 @@ Michael's review time is the real limit, so three or four at a time is the sugge
 
 | Task | Brief (command) | Builds | Owns | Status |
 |---|---|---|---|---|
-| w1-1 | `w1-1-geometry-and-terrain.md` (`/w1-1`) | Geometry; elevation sources, cache and terrain profiles | `models/geometry.py`, `models/terrain.py`, their tests | running |
-| w1-2 | `w1-2-two-ray.md` (`/w1-2`) | Two-ray model with ITU-R P.527 ground constants | `models/tworay.py`, its tests | running |
-| w1-3 | `w1-3-terrain-model.md` (`/w1-3`) | Wrapper for ITU-R P.1812 (and NTIA ITM if quick), checked against the ITU's test data | `models/terrain_model.py`, its tests | running |
+| w1-1 | `w1-1-geometry-and-terrain.md` (`/w1-1`) | Geometry; elevation sources, cache and terrain profiles | `models/geometry.py`, `models/terrain.py`, their tests | merged (#5) |
+| w1-2 | `w1-2-two-ray.md` (`/w1-2`) | Two-ray model with ITU-R P.527 ground constants | `models/tworay.py`, its tests | merged (#3) |
+| w1-3 | `w1-3-terrain-model.md` (`/w1-3`) | Wrapper for ITU-R P.1812 (and NTIA ITM if quick), checked against the ITU's test data | `models/terrain_model.py`, its tests | approved, pull request #4 |
 | w1-4 | `w1-4-antenna.md` (`/w1-4`) | Antenna patterns, pattern files, mounting geometry | `models/antenna.py`, its tests | not started |
 | w1-5 | `w1-5-cumbria-dataset.md` (`/w1-5`) | A clean dataset from the Cumbria flights over tags at known positions | `validation/cumbria/` | not started |
 | w1-6 | `w1-6-external-source-pr.md` (`/w1-6`) | The pull request to Don Gagne's controller adding an external simulator source; answers the open plumbing questions | a branch in `~/Developer/uavrt/MavlinkTagController2` | not started |
 
-Suggested first three: w1-1, w1-2, w1-3. They are the critical path to the first maps. w1-6 has
-the longest wait after it is done (Don's review), so start it early if there is capacity.
+Follow-ups from the wave 1 reports, each small:
+
+| Task | Brief (command) | Builds | Needs |
+|---|---|---|---|
+| w1-1b | `w1-1b-tiled-sources-and-data-folder.md` (`/w1-1b`) | Lidar sources made of many tiles; the shared data folder; Ponui and Cumbria lidar in place | the Cumbria tiles in `~/uavrt_sim_data/cumbria-ambleside/ea_lidar_dtm_1m/` (else it skips that measurement) |
+| w1-3b | `w1-3b-site-refractivity.md` (`/w1-3b`) | Each site's refractivity passed to the P.1812 wrapper | pull request #4 merged |
 
 ## Wave 2: the first maps (phases 1 and 2)
 
@@ -60,3 +64,9 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
 - 2026-12-06: Elevation data is chosen per run. Each site lists its sources (GLO-30, which
   TagTracker uses, plus national bare-earth lidar where it exists); each scenario or calling program
   picks the priority order (Michael).
+- 2026-12-06: Wave 1 decisions (Michael): tags below 1 m use P.1812 at 1 m corrected by the two-ray
+  height gain; tag polarization from the scenario (Cumbria tags lay on the ground: horizontal);
+  per-site refractivity; ground constants from the ITU-R P.527-6 equations as task w1-2 mapped
+  them. Large site data moves to a shared folder outside the repository (`~/uavrt_sim_data`).
+- 2026-12-06: Correction: a tag near the ground gives no signal peaks and nulls with drone height
+  (task w1-2). Vertical moves still help, through the reflection angle and the antenna pattern.
