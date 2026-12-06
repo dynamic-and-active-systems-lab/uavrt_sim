@@ -1,0 +1,114 @@
+== 1. Clock alignment and positions (pulses.csv against the PX4 log)
+cumbria-2025-11-21-200ft: 1010 pulses; horizontal distance to the PX4 track, airborne: median 0.67, 5th 0.04, 95th 1.65, max abs 4.96 m
+   offset fitted to each half of the flight: 138642.64 s and 138642.46 s; PX4 boot-to-UTC spread 0.051 s
+   first pulse 16.3 s before take-off
+cumbria-2025-11-21-300ft: 1117 pulses; horizontal distance to the PX4 track, airborne: median 0.56, 5th 0.02, 95th 1.85, max abs 2.90 m
+   offset fitted to each half of the flight: 143860.52 s and 143860.35 s; PX4 boot-to-UTC spread 0.072 s
+   first pulse 29.5 s before take-off
+cumbria-2025-11-21-400ft: 1120 pulses; horizontal distance to the PX4 track, airborne: median 0.58, 5th 0.02, 95th 2.31, max abs 5.57 m
+   offset fitted to each half of the flight: 146329.39 s and 146329.64 s; PX4 boot-to-UTC spread 0.042 s
+   first pulse 9.8 s before take-off
+
+== 2. Height
+cumbria-2025-11-21-200ft: take-off 127.70 m; drone_amsl_m minus PX4 global altitude: median -0.00, 5th -0.16, 95th 0.02, max abs 0.56 m
+   GPS altitude field equals its ellipsoid-height field on every sample: True
+cumbria-2025-11-21-300ft: take-off 125.89 m; drone_amsl_m minus PX4 global altitude: median -0.00, 5th -0.31, 95th 0.02, max abs 0.92 m
+   GPS altitude field equals its ellipsoid-height field on every sample: True
+cumbria-2025-11-21-400ft: take-off 127.15 m; drone_amsl_m minus PX4 global altitude: median -0.00, 5th -0.09, 95th 0.24, max abs 1.70 m
+   GPS altitude field equals its ellipsoid-height field on every sample: True
+Take-off heights [127.7, 125.89, 127.15] m: spread 1.81 m, for take-off points 0.42 m apart at most
+
+== 3. Attitude (logged against the PX4 log's attitude quaternion)
+cumbria-2025-11-21-200ft roll: logged minus PX4 median -0.01, 5th -0.37, 95th 0.37, max abs 8.77 deg
+cumbria-2025-11-21-200ft pitch: logged minus PX4 median 0.00, 5th -0.96, 95th 0.95, max abs 8.75 deg
+cumbria-2025-11-21-200ft yaw: logged minus PX4 median 0.00, 5th -0.38, 95th 0.29, max abs 21.03 deg; logged range -178.2 to 170.9
+cumbria-2025-11-21-300ft roll: logged minus PX4 median 0.00, 5th -0.46, 95th 0.39, max abs 6.36 deg
+cumbria-2025-11-21-300ft pitch: logged minus PX4 median -0.00, 5th -0.85, 95th 0.73, max abs 10.60 deg
+cumbria-2025-11-21-300ft yaw: logged minus PX4 median -0.00, 5th -0.51, 95th 0.36, max abs 16.86 deg; logged range -169.4 to 153.2
+cumbria-2025-11-21-400ft roll: logged minus PX4 median 0.00, 5th -0.39, 95th 0.35, max abs 11.47 deg
+cumbria-2025-11-21-400ft pitch: logged minus PX4 median 0.00, 5th -0.91, 95th 0.89, max abs 8.45 deg
+cumbria-2025-11-21-400ft yaw: logged minus PX4 median 0.00, 5th -0.24, 95th 0.30, max abs 20.73 deg; logged range -168.8 to 179.3
+
+== 4. Detector columns against its formula
+STFT window implied by every pulse in pulses.csv: median 113.00, 5th 112.99, 95th 113.01, max abs 115.35 samples
+   so the frequency bin is 33.2 Hz wide (Fs / n_w)
+Infinite SNR: pulses.csv 0, secondary 0, unconfirmed 1848 of 4941
+
+== 5. Secondary detectors (ids 41 and 43, set for a 1.000 s interval)
+id 41: 237 confirmed pulses; 69 are a primary-detector pulse (median SNR 23.3 dB), 168 are not (median SNR 0.6 dB)
+   the 168 that are not: median 0.51 s from the nearest primary pulse
+id 43: 98 confirmed pulses; 27 are a primary-detector pulse (median SNR 20.0 dB), 71 are not (median SNR 2.3 dB)
+   the 71 that are not: median 0.49 s from the nearest primary pulse
+Confirmed rows in the drone's detector logs that the ground station did not log:
+   cumbria-2025-11-21-200ft id 40: 510 confirmed, 20 not logged; of those 17 lie 2-5 ms from a logged pulse (the same pulse found twice), 3 do not
+   cumbria-2025-11-21-200ft id 41: 75 confirmed, 10 not logged; of those 0 lie 2-5 ms from a logged pulse (the same pulse found twice), 10 do not
+   cumbria-2025-11-21-200ft id 42: 543 confirmed, 23 not logged; of those 21 lie 2-5 ms from a logged pulse (the same pulse found twice), 2 do not
+   cumbria-2025-11-21-200ft id 43: 39 confirmed, 3 not logged; of those 1 lie 2-5 ms from a logged pulse (the same pulse found twice), 2 do not
+   cumbria-2025-11-21-300ft id 40: 564 confirmed, 23 not logged; of those 21 lie 2-5 ms from a logged pulse (the same pulse found twice), 2 do not
+   cumbria-2025-11-21-300ft id 41: 78 confirmed, 8 not logged; of those 0 lie 2-5 ms from a logged pulse (the same pulse found twice), 8 do not
+   cumbria-2025-11-21-300ft id 42: 603 confirmed, 27 not logged; of those 25 lie 2-5 ms from a logged pulse (the same pulse found twice), 2 do not
+   cumbria-2025-11-21-300ft id 43: 45 confirmed, 5 not logged; of those 0 lie 2-5 ms from a logged pulse (the same pulse found twice), 5 do not
+   cumbria-2025-11-21-400ft id 40: 582 confirmed, 23 not logged; of those 22 lie 2-5 ms from a logged pulse (the same pulse found twice), 1 do not
+   cumbria-2025-11-21-400ft id 41: 111 confirmed, 9 not logged; of those 2 lie 2-5 ms from a logged pulse (the same pulse found twice), 7 do not
+   cumbria-2025-11-21-400ft id 42: 585 confirmed, 24 not logged; of those 22 lie 2-5 ms from a logged pulse (the same pulse found twice), 2 do not
+   cumbria-2025-11-21-400ft id 43: 27 confirmed, 5 not logged; of those 0 lie 2-5 ms from a logged pulse (the same pulse found twice), 5 do not
+unconfirmed id 40: 54 rows, 1 repeats, 2 at a confirmed pulse's time, 16 without PX4 position
+unconfirmed id 41: 2262 rows, 49 repeats, 37 at a confirmed pulse's time, 11 without PX4 position
+unconfirmed id 42: 33 rows, 0 repeats, 0 at a confirmed pulse's time, 12 without PX4 position
+unconfirmed id 43: 2592 rows, 92 repeats, 13 at a confirmed pulse's time, 45 without PX4 position
+
+== 6. Receiver saturation
+Signal density = snr_db + noise_dbm_per_hz. Pulse power at the receiver input is roughly that plus 15.2 dB (one 33.2 Hz bin); approximate, see README.
+tag A, 200 ft: 453 pulses at survey height; noise median -158.5 dBm/Hz
+   5 strongest: SNR [51.2, 50.2, 51.1, 50.7, 50.6] dB; signal [-110.4, -111.1, -112.3, -112.4, -112.9] dBm/Hz; noise [-161.6, -161.2, -163.5, -163.1, -163.5] dBm/Hz; horizontal distance [30, 30, 148, 87, 92] m; est. input power max -95.2 dBm
+tag A, 300 ft: 456 pulses at survey height; noise median -158.4 dBm/Hz
+   5 strongest: SNR [51.6, 51.3, 49.7, 49.9, 49.4] dB; signal [-108.9, -111.0, -111.0, -111.4, -111.9] dBm/Hz; noise [-160.5, -162.3, -160.8, -161.3, -161.3] dBm/Hz; horizontal distance [90, 33, 88, 88, 144] m; est. input power max -93.7 dBm
+tag A, 400 ft: 459 pulses at survey height; noise median -160.2 dBm/Hz
+   5 strongest: SNR [50.8, 51.0, 50.0, 49.0, 48.3] dB; signal [-111.0, -111.5, -112.5, -113.3, -113.4] dBm/Hz; noise [-161.8, -162.4, -162.6, -162.3, -161.8] dBm/Hz; horizontal distance [145, 34, 87, 129, 136] m; est. input power max -95.8 dBm
+tag B, 200 ft: 458 pulses at survey height; noise median -157.1 dBm/Hz
+   5 strongest: SNR [69.4, 69.7, 67.5, 65.5, 66.0] dB; signal [-90.8, -91.2, -93.4, -94.7, -94.9] dBm/Hz; noise [-160.2, -160.9, -160.9, -160.2, -160.9] dBm/Hz; horizontal distance [18, 26, 44, 16, 35] m; est. input power max -75.6 dBm
+tag B, 300 ft: 457 pulses at survey height; noise median -157.1 dBm/Hz
+   5 strongest: SNR [67.3, 64.4, 64.4, 63.1, 62.5] dB; signal [-91.5, -94.5, -94.7, -95.7, -96.6] dBm/Hz; noise [-158.8, -158.8, -159.1, -158.8, -159.1] dBm/Hz; horizontal distance [30, 39, 22, 48, 16] m; est. input power max -76.3 dBm
+tag B, 400 ft: 457 pulses at survey height; noise median -158.5 dBm/Hz
+   5 strongest: SNR [64.3, 63.6, 63.3, 61.2, 59.2] dB; signal [-96.8, -97.5, -97.8, -99.2, -100.6] dBm/Hz; noise [-161.1, -161.1, -161.1, -160.4, -159.8] dBm/Hz; horizontal distance [43, 25, 34, 52, 27] m; est. input power max -81.6 dBm
+Same depression angle, three altitudes: median signal (dBm/Hz) and median range. Free space predicts the 200-to-400 ft drop from the range ratio alone; compression at 200 ft would make the measured drop smaller.
+   tag A, 60-90 deg: n [4, 9, 15], range [67, 97, 130] m, signal [-114.8, -122.3, -121.2]; drop 200->400 ft 6.4 dB, free space 5.7 dB
+   tag A, 45-60 deg: n [8, 14, 28], range [77, 122, 156] m, signal [-116.3, -117.1, -120.0]; drop 200->400 ft 3.7 dB, free space 6.1 dB
+   tag A, 30-45 deg: n [23, 46, 63], range [109, 161, 204] m, signal [-120.3, -122.1, -123.4]; drop 200->400 ft 3.1 dB, free space 5.5 dB
+   tag A, 20-30 deg: n [42, 78, 122], range [160, 230, 297] m, signal [-125.6, -126.3, -128.0]; drop 200->400 ft 2.4 dB, free space 5.4 dB
+   tag A, 10-20 deg: n [162, 269, 231], range [272, 402, 461] m, signal [-131.9, -134.0, -133.9]; drop 200->400 ft 2.0 dB, free space 4.6 dB
+   tag B, 60-90 deg: n [8, 18, 26], range [66, 99, 130] m, signal [-94.9, -100.7, -102.2]; drop 200->400 ft 7.3 dB, free space 5.9 dB
+   tag B, 45-60 deg: n [15, 29, 41], range [77, 119, 153] m, signal [-102.9, -108.9, -110.5]; drop 200->400 ft 7.6 dB, free space 6.0 dB
+   tag B, 30-45 deg: n [35, 62, 92], range [103, 164, 204] m, signal [-109.4, -112.4, -116.1]; drop 200->400 ft 6.7 dB, free space 5.9 dB
+   tag B, 20-30 deg: n [62, 89, 166], range [156, 224, 298] m, signal [-113.5, -117.5, -118.4]; drop 200->400 ft 4.9 dB, free space 5.6 dB
+   tag B, 10-20 deg: n [219, 259, 132], range [270, 350, 407] m, signal [-122.2, -123.0, -124.7]; drop 200->400 ft 2.5 dB, free space 3.5 dB
+Tag B minus tag A, median signal at the same depression angle and height (dB):
+   60-90 deg: 200/300/400 ft [19.8, 21.6, 18.9]
+   45-60 deg: 200/300/400 ft [13.4, 8.2, 9.4]
+   30-45 deg: 200/300/400 ft [10.9, 9.7, 7.3]
+   20-30 deg: 200/300/400 ft [12.1, 8.8, 9.5]
+   10-20 deg: 200/300/400 ft [9.7, 11.0, 9.2]
+
+== 7. Tags
+tag A: logged frequency 173703158 to 173703241 Hz; median interval between consecutive pulses 1.505 s
+   211 m from the cumbria-2025-11-21-200ft take-off point
+   211 m from the cumbria-2025-11-21-300ft take-off point
+   211 m from the cumbria-2025-11-21-400ft take-off point
+tag B: logged frequency 173873285 to 173873385 Hz; median interval between consecutive pulses 1.505 s
+   250 m from the cumbria-2025-11-21-200ft take-off point
+   250 m from the cumbria-2025-11-21-300ft take-off point
+   250 m from the cumbria-2025-11-21-400ft take-off point
+tag A: nearest pulse position 25.7 m away; the southernmost pulse is 25.4 m north of the tag
+tag B: nearest pulse position 14.2 m away; the southernmost pulse is 47.3 m south of the tag
+tags A and B are 117 m apart; tag B's two recorded positions are 2.2 m apart
+notebook launch point is 7.0 m from the PX4 take-off point (200 ft flight)
+
+== 8. Lidar and geoid cross-check (optional)
+geoid above the WGS84 ellipsoid at the site (PROJ grids): EGM2008 53.25 m, OSGM15 (ODN) 52.67 m, EGM96 52.82 m
+   so an EGM2008 height = ODN height - 0.58 m, and = EGM96 height - 0.43 m
+cumbria-2025-11-21-200ft take-off: lidar ground 121.77 m ODN = 121.19 m EGM2008 (5x5 m: 121.14 to 121.77 ODN); GPS home 127.70 m, 6.51 m above the lidar ground
+cumbria-2025-11-21-300ft take-off: lidar ground 121.77 m ODN = 121.19 m EGM2008 (5x5 m: 121.14 to 121.77 ODN); GPS home 125.89 m, 4.70 m above the lidar ground
+cumbria-2025-11-21-400ft take-off: lidar ground 121.77 m ODN = 121.19 m EGM2008 (5x5 m: 121.14 to 121.77 ODN); GPS home 127.15 m, 5.96 m above the lidar ground
+tag A: lidar ground 121.06 m ODN (5x5 m: 119.68 to 122.41)
+tag B: lidar ground 123.31 m ODN (5x5 m: 122.80 to 123.65)
+   if the GPS heights were above the ellipsoid, not sea level, the take-off would be 72.6 to 74.5 m EGM2008, 46.7 to 48.6 m below the lidar ground

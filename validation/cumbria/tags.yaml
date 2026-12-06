@@ -1,0 +1,77 @@
+# The two test tags flown over on 2025-11-21 near Graythwaite, Cumbria. Hand-written; every value
+# says where it came from. "Notebook" is Michael Shafer's field notebook, scanned in
+# FLIGHT_TESTING_DATA/2025-11-25-Cumbria-Processing/Scan from 2025-11-25 08_42_21 AM.pdf.
+#
+# Each tag was heard by two detectors on its frequency: the primary one, set for the tag's
+# 1.505 s pulse interval, and a secondary one set for 1.000 s. The secondary detectors' extra
+# detections are mostly noise (see README.md); pulses.csv holds the primary detectors only.
+
+tags:
+  - name: A
+    field_name: TestTagA                     # MapLog.xlsx, sheet NameFreqs
+    detector_ids: {primary: 40, secondary: 41}
+    nominal_frequency_hz: 173705000          # notebook ("Tag 173.705"); MapLog.xlsx
+    logged_frequency_hz: {min: 173703158, max: 173703241}  # the detector's per-pulse estimates
+                                                           # in pulses.csv; checks.py prints them
+    pulse_interval_s: 1.505                  # detector setting 'tip'; the logged pulses agree
+                                             # (median interval between consecutive pulses)
+    pulse_width_s: 0.030                     # detector setting 'tp', not measured
+    position:
+      lat_deg: 54.326601                     # notebook, 2025-11-21: "Tag 173.705 @ 54.326601,
+      lon_deg: -2.9684094                    # -2.9684094"
+      also_recorded:
+        - {source: "MapLog.xlsx, Record, 2025-11-21 order 2", lat_deg: 54.326601, lon_deg: -2.968409}
+        - {source: "Tag42_Above_60m_PROCESS.m (the PI's script beside the logs)", lat_deg: 54.326601, lon_deg: -2.9684094}
+      how_measured: >-
+        Not recorded. The notebook says only "Jess has positions" (entry 1, 2025-11-21): Jess,
+        a member of the field team, recorded them. The instrument (phone, handheld GPS) is not
+        written down anywhere in the files.
+      accuracy: >-
+        Unknown. If it was a consumer GPS reading under trees, errors of several meters would be
+        normal; that is an assumption, not a measurement. The coordinates are given to 6 or 7
+        decimal places (about 0.1 m), which is more precision than any such instrument has.
+    height_above_ground_m: 0                 # assumed: placed on the ground under a root ball
+    height_note: >-
+      Not measured. The tag was tucked under a tree's root ball, so it may sit in a hollow below
+      the surrounding ground rather than on it.
+    burrow: Under tree root ball             # notebook: "Under Tree Root Ball"
+    orientation: not recorded                # the whip's direction matters (horizontal or not)
+    transmit_power: not recorded
+    make_and_model: not recorded
+
+  - name: B
+    field_name: TestTagB                     # MapLog.xlsx, sheet NameFreqs
+    detector_ids: {primary: 42, secondary: 43}
+    nominal_frequency_hz: 173874000          # notebook ("Tag 173.874"); MapLog.xlsx
+    logged_frequency_hz: {min: 173873285, max: 173873385}
+    pulse_interval_s: 1.505                  # detector setting 'tip'; the logged pulses agree
+    pulse_width_s: 0.030                     # detector setting 'tp', not measured
+    position:
+      lat_deg: 54.327254                     # notebook, 2025-11-21: "Tag 173.874 @ 54.327254,
+      lon_deg: -2.966997                     # -2.966997"
+      also_recorded:
+        - {source: "MapLog.xlsx, Record, 2025-11-21 order 3", lat_deg: 54.327234, lon_deg: -2.966992}
+        - {source: "Tag42_Above_60m_PROCESS.m (the PI's script beside the logs)", lat_deg: 54.327254, lon_deg: -2.966997}
+      disagreement: >-
+        MapLog.xlsx puts tag B 2.3 m south of the notebook (latitude 54.327234 against 54.327254).
+        The notebook is the original record and the PI's own script uses it, so it is used here;
+        the MapLog value looks like a transcription slip of one digit.
+      how_measured: >-
+        Not recorded; recorded by Jess, as for tag A.
+      accuracy: >-
+        Unknown, as for tag A. Indirect evidence: the field-review prototype (uavrt hub,
+        docs/FIELD_REVIEW.md section 6a) put the strongest signal from this tag 30, 22 and 41 m
+        northeast of this position on these three flights, 3 to 7 m lower. That offset mixes
+        position error with terrain and antenna effects, so it does not measure the error.
+    height_above_ground_m: 0                 # assumed: placed on the ground under rocks
+    height_note: >-
+      Not measured. The tag was tucked under rocks, so it may sit below the surrounding ground.
+    burrow: Under rocks                      # notebook: "Under rocks"
+    orientation: not recorded
+    transmit_power: not recorded
+    make_and_model: not recorded
+
+# Ground height at the tags is not given here: it is the terrain model's job. For reference,
+# README.md compares the Environment Agency's 1 m lidar at the tags and the take-off point with
+# the PI's own notes (388 ft at the tags, 415-416 ft at launch, in Tag42_Above_60m_PROCESS.m),
+# which disagree by about 8 m.
