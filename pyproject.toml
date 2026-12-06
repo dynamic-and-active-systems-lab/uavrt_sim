@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uavrt_sim"
+version = "0.0.1"
+description = "Radio propagation simulator for UAV-RT wildlife radio telemetry"
+requires-python = ">=3.10"
+license = {text = "GPL-3.0-or-later"}
+# A task may add only the packages its brief pre-approves, to this list, and names them in its
+# report. Anything else goes through the coordinator.
+dependencies = [
+  "numpy>=1.24",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["uavrt_sim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "network: needs internet access (deselect with -m 'not network')",
+  "reference: compares against published reference data",
+]

@@ -1,0 +1,9 @@
+# Ponui Island, New Zealand: kiwi fieldwork, March 2027.
+# PLACEHOLDER VALUES. Reference point and bounds are approximate. Ground and clutter are guesses.
+name: ponui
+reference: {lat_deg: -36.87, lon_deg: 175.19}
+bounds: {south_deg: -36.92, north_deg: -36.82, west_deg: 175.13, east_deg: 175.25}
+dem:
+  source: copernicus_glo30
+ground_type: medium_dry_ground
+clutter: {clutter_class: scrub, height_m: 4}

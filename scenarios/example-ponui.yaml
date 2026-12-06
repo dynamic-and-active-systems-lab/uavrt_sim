@@ -1,0 +1,32 @@
+# Example scenario, to show the format. Every number is a placeholder, not a recommendation.
+name: example-ponui
+seed: 12345
+site: ../sites/ponui/site.yaml
+tags:
+  - id: kiwi-1
+    lat_deg: -36.870
+    lon_deg: 175.190
+    height_agl_m: 0.05
+    frequency_hz: 150.123e6
+    eirp_dbm: -20
+    polarization: vertical
+    polarization_loss_max_db: 10
+    pulse: {width_ms: 17, rise_ms: 1.0, frequency_offset_hz: 600}
+    timing: {interval_ms: 2000, interval_error_ms: 3, jitter: {type: uniform, low_ms: 0, high_ms: 120}}
+receiver:
+  type: hf_plus
+  noise_floor_dbm_per_hz: -160
+  cable_loss_db: 1.0
+  antenna:
+    pattern: half_wave_dipole
+    mount: hanging
+    height_below_drone_m: 4.6
+propagation:
+  terrain_model: p1812
+  blend_start_m: 250
+  blend_end_m: 500
+  location_pct: 50
+  time_pct: 50
+fading:
+  k_factor_db: {min: 3, max: 12}
+  shadowing_sigma_db: {min: 4, max: 8}

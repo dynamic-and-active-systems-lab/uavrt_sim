@@ -1,0 +1,59 @@
+# Plan
+
+Owned by the coordinator. Which tasks exist, what each depends on, and where each stands.
+The phases are defined in `DESIGN.md` section 12; this file breaks them into tasks that can run
+at the same time.
+
+**Starting a task:** open Claude Code in `~/Developer/uavrt_sim` and say
+`Do the task in docs/tasks/<task id>.md`. The task makes its own worktree and branch, and finishes
+by pushing the branch and opening a draft pull request with its report
+(`docs/reports/<task id>.md`). The coordinator reviews the report and the pull request; Michael
+merges.
+
+**Status** runs: not started, running, pull request open, changes asked, merged.
+
+**Later:** when Claude Code projects reach Michael's account, this plan moves into a project. Each
+task becomes a thread, the briefs and `CLAUDE.md` stay as they are, and the project's own
+coordinator takes over the job the chat session does now.
+
+## Wave 1: the separate pieces (phase 1, plus two side streams)
+
+Each task owns its own files and needs nothing from the others. Any number can run at once;
+Michael's review time is the real limit, so three or four at a time is the suggestion.
+
+| Task | Brief | Builds | Owns | Status |
+|---|---|---|---|---|
+| w1-1 | `w1-1-geometry-and-terrain.md` | Geometry; elevation download, cache and terrain profiles | `models/geometry.py`, `models/terrain.py`, their tests | not started |
+| w1-2 | `w1-2-two-ray.md` | Two-ray model with ITU-R P.527 ground constants | `models/tworay.py`, its tests | not started |
+| w1-3 | `w1-3-terrain-model.md` | Wrapper for ITU-R P.1812 (and NTIA ITM if quick), checked against the ITU's test data | `models/terrain_model.py`, its tests | not started |
+| w1-4 | `w1-4-antenna.md` | Antenna patterns, pattern files, mounting geometry | `models/antenna.py`, its tests | not started |
+| w1-5 | `w1-5-cumbria-dataset.md` | A clean dataset from the Cumbria flights over tags at known positions | `validation/cumbria/` | not started |
+| w1-6 | `w1-6-external-source-pr.md` | The pull request to Don Gagne's controller adding an external simulator source; answers the open plumbing questions | a branch in `~/Developer/uavrt/MavlinkTagController2` | not started |
+
+Suggested first three: w1-1, w1-2, w1-3. They are the critical path to the first maps. w1-6 has
+the longest wait after it is done (Don's review), so start it early if there is capacity.
+
+## Wave 2: the first maps (phases 1 and 2)
+
+Starts when w1-1 to w1-4 are done.
+
+| Task | Builds | Needs |
+|---|---|---|
+| coordinator | `models/link.py`: received power for one tag and one drone position | w1-1 to w1-4 |
+| w2-1 | Map generator: GeoTIFF, PNG and KMZ maps of predicted signal and detection range | `link.py` |
+| w2-2 | Cumbria comparison: predicted against measured signal, per tag and altitude | `link.py`, w1-5 |
+
+## Later waves
+
+Fading and the fast simulator (phase 3), the SITL injector (phase 4) and realism (phase 5),
+broken into tasks when wave 2 is done. Two pieces are separate enough to start any time someone
+is free: the NEC model of the hanging antenna, and the cable-swing model.
+
+## Decisions log
+
+- 2026-12-05: Model first, maps first (Michael). Plumbing and SITL after the physics.
+- 2026-12-05: Parallel tasks against a written interface contract, with the chat session as
+  coordinator (Michael).
+- 2026-12-06: One branch, worktree and pull request per task; one report file per task instead of
+  a shared comms file; tests run on GitHub for every pull request. Move to a Claude Code project
+  when it is available on Michael's account; he is on the waitlist (Michael).

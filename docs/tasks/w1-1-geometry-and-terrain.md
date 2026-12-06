@@ -1,0 +1,87 @@
+---
+description: "Task w1-1: geometry and terrain (coordinates, geodesics, elevation download and cache, terrain profiles)"
+---
+
+You are task w1-1 (task id `w1-1-geometry-and-terrain`) in `~/Developer/uavrt_sim`. Before anything else, make
+your own worktree and branch, `w1-1-geometry-and-terrain`, as `CLAUDE.md` describes under "Your branch and
+folder", and work only there. Then read these, in order:
+
+1. `CLAUDE.md`: how this repository is worked on, and the rules every task follows.
+2. `docs/INTERFACES.md`: the contract. Sections 1, 2, 4, 5, 10 and 11 apply to you directly.
+3. `uavrt_sim/models/geometry.py`, `uavrt_sim/models/terrain.py` (your stubs),
+   `uavrt_sim/models/types.py` and `uavrt_sim/models/scenario.py`.
+4. `DESIGN.md` section 8, "Terrain and clutter data".
+5. `~/Developer/uavrt/docs/WRITING_RULES.md`, for your report and comments.
+
+## What this task is
+
+Implement the two stubs you own so that the rest of the simulator can turn positions into
+distances, angles and terrain profiles. Every other propagation module depends on these being
+right, so correctness and clear tests matter more than speed.
+
+**You own** (besides your report, `docs/reports/w1-1-geometry-and-terrain.md`):
+`uavrt_sim/models/geometry.py`, `uavrt_sim/models/terrain.py`, `tests/test_geometry.py`,
+`tests/test_terrain.py`, `tests/data/geometry/`, `tests/data/terrain/`. Nothing else. Keep the
+signatures in the stubs exactly as they are.
+
+**Pre-approved packages:** `pyproj` (use its `Geod` for geodesics rather than writing your own),
+and `rasterio` for reading GeoTIFFs. If `rasterio` will not install cleanly on this Mac, use
+`tifffile` plus `pyproj` instead and say so.
+
+## Build
+
+1. `geometry.py`: geodetic to ENU and back (through earth-centered coordinates, exact, not a
+   flat-earth approximation), geodesic distance and azimuth (pyproj `Geod`, WGS84), look angles,
+   and the body-to-ENU rotation for PX4's attitude convention (contract section 2).
+2. `terrain.py`, elevation data: the default source is Copernicus GLO-30, a free global elevation
+   model published as cloud-optimized GeoTIFF tiles on AWS open data (no account needed). Find the
+   current bucket, tile naming and license from the official documentation, and record them in a
+   comment. Download only the tiles covering the site's bounds into `<site folder>/dem/`; skip
+   tiles already there. Above 50 degrees latitude the tiles' longitude spacing is coarser, so read
+   each tile's own georeferencing rather than assuming one arc-second. Also support
+   `dem.source: file`, a local GeoTIFF in any projection, for national lidar models.
+3. `Dem.elevation_amsl_m`: bilinear interpolation between grid posts; `ValueError` outside the
+   data.
+4. `terrain_profile`: points along the geodesic from the tag to the point below the drone, at the
+   given spacing (default: the data's resolution), both ends included, distances increasing from
+   0 at the tag.
+
+## Things to find out and report
+
+- **Surface or bare-earth model.** Copernicus GLO-30 is a surface model: in forest it gives the
+  height of the canopy, not the ground. That would make a tag in forest appear to sit on top of
+  the trees, and it double-counts the clutter the terrain model adds separately. Measure how big
+  the effect is at the two example sites if you can (compare with any bare-earth source you can
+  reach), and list bare-earth alternatives with their licenses (FABDEM, national lidar terrain
+  models such as England's Environment Agency 1 m data and New Zealand's LINZ data). Do not switch
+  the default; the coordinator decides.
+- **Height datum** of each source you support, and how you convert to EGM2008 if it differs.
+
+## Tests
+
+- Round trips: geodetic to ENU and back to within a millimeter, over a 20 km box.
+- Geodesics against published reference values (for example Karney's GeodTest data, or
+  Vincenty's 1975 worked examples), stating which.
+- Rotation: yaw 90 degrees turns body forward into east; pitch up raises body forward above the
+  horizon; roll right turns body right toward down.
+- Elevation: a small synthetic GeoTIFF built inside the test (a tilted plane) on which bilinear
+  interpolation must be exact; out-of-coverage raises.
+- One `network` test that downloads a real tile and checks the height of a well-surveyed summit
+  against its published height, with a tolerance you justify.
+- Profile: ends exact, spacing as requested, distances strictly increasing.
+
+## Done when
+
+All tests pass (`python -m pytest -m "not network"` offline, and your network test with the
+internet), the contract test passes, and you have written your report.
+
+## Report
+
+Write `docs/reports/w1-1-geometry-and-terrain.md` in the format in `docs/reports/README.md`, then commit, push
+and open a draft pull request as `CLAUDE.md` describes under "Finishing". Include
+the surface-model findings, the datum findings, the packages you installed, and the time to build
+a 1,000-point profile.
+
+## Out of scope
+
+Clutter maps from satellite data, anything about propagation, any file outside the ones you own.
