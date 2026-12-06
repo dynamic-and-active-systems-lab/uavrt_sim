@@ -4,8 +4,8 @@ Owned by the coordinator. Which tasks exist, what each depends on, and where eac
 The phases are defined in `DESIGN.md` section 12; this file breaks them into tasks that can run
 at the same time.
 
-**Starting a task:** open Claude Code in `~/Developer/uavrt_sim` and say
-`Do the task in docs/tasks/<task id>.md`. The task makes its own worktree and branch, and finishes
+**Starting a task:** open Claude Code in `~/Developer/uavrt_sim` and type the task's short command
+(`/w1-1` to `/w1-6`), or say `Do the task in docs/tasks/<task id>.md`. The task makes its own worktree and branch, and finishes
 by pushing the branch and opening a draft pull request with its report
 (`docs/reports/<task id>.md`). The coordinator reviews the report and the pull request; Michael
 merges.
@@ -21,14 +21,14 @@ coordinator takes over the job the chat session does now.
 Each task owns its own files and needs nothing from the others. Any number can run at once;
 Michael's review time is the real limit, so three or four at a time is the suggestion.
 
-| Task | Brief | Builds | Owns | Status |
+| Task | Brief (command) | Builds | Owns | Status |
 |---|---|---|---|---|
-| w1-1 | `w1-1-geometry-and-terrain.md` | Geometry; elevation download, cache and terrain profiles | `models/geometry.py`, `models/terrain.py`, their tests | not started |
-| w1-2 | `w1-2-two-ray.md` | Two-ray model with ITU-R P.527 ground constants | `models/tworay.py`, its tests | not started |
-| w1-3 | `w1-3-terrain-model.md` | Wrapper for ITU-R P.1812 (and NTIA ITM if quick), checked against the ITU's test data | `models/terrain_model.py`, its tests | not started |
-| w1-4 | `w1-4-antenna.md` | Antenna patterns, pattern files, mounting geometry | `models/antenna.py`, its tests | not started |
-| w1-5 | `w1-5-cumbria-dataset.md` | A clean dataset from the Cumbria flights over tags at known positions | `validation/cumbria/` | not started |
-| w1-6 | `w1-6-external-source-pr.md` | The pull request to Don Gagne's controller adding an external simulator source; answers the open plumbing questions | a branch in `~/Developer/uavrt/MavlinkTagController2` | not started |
+| w1-1 | `w1-1-geometry-and-terrain.md` (`/w1-1`) | Geometry; elevation sources, cache and terrain profiles | `models/geometry.py`, `models/terrain.py`, their tests | running |
+| w1-2 | `w1-2-two-ray.md` (`/w1-2`) | Two-ray model with ITU-R P.527 ground constants | `models/tworay.py`, its tests | running |
+| w1-3 | `w1-3-terrain-model.md` (`/w1-3`) | Wrapper for ITU-R P.1812 (and NTIA ITM if quick), checked against the ITU's test data | `models/terrain_model.py`, its tests | running |
+| w1-4 | `w1-4-antenna.md` (`/w1-4`) | Antenna patterns, pattern files, mounting geometry | `models/antenna.py`, its tests | not started |
+| w1-5 | `w1-5-cumbria-dataset.md` (`/w1-5`) | A clean dataset from the Cumbria flights over tags at known positions | `validation/cumbria/` | not started |
+| w1-6 | `w1-6-external-source-pr.md` (`/w1-6`) | The pull request to Don Gagne's controller adding an external simulator source; answers the open plumbing questions | a branch in `~/Developer/uavrt/MavlinkTagController2` | not started |
 
 Suggested first three: w1-1, w1-2, w1-3. They are the critical path to the first maps. w1-6 has
 the longest wait after it is done (Don's review), so start it early if there is capacity.
