@@ -40,6 +40,11 @@ and `rasterio` for reading GeoTIFFs. If `rasterio` will not install cleanly on t
    tiles already there. Above 50 degrees latitude the tiles' longitude spacing is coarser, so read
    each tile's own georeferencing rather than assuming one arc-second. Also support
    `dem.source: file`, a local GeoTIFF in any projection, for national lidar models.
+   Copernicus GLO-30 is also what TagTracker and QGroundControl use for terrain (as of TagTracker
+   commit 3087d20, November 2026: `src/Terrain/Providers/TerrainQueryCopernicus.cc`, fetched
+   through Auterion's terrain service and cached as tiles 0.01 degrees across with heights in
+   whole meters). Use the same dataset so heights above ground agree with what the operator sees
+   in TagTracker, but download it from the original source, not through Auterion's service.
 3. `Dem.elevation_amsl_m`: bilinear interpolation between grid posts; `ValueError` outside the
    data.
 4. `terrain_profile`: points along the geodesic from the tag to the point below the drone, at the

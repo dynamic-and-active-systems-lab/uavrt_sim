@@ -304,7 +304,8 @@ otherwise their statistical variability and the simulator's shadowing both apply
 ### Terrain and clutter data
 
 Phase 1 downloads elevation for the site and caches it with the site definition. Copernicus
-GLO-30 (30 m, global) is the usual choice; England's Environment Agency publishes 1 m lidar
+GLO-30 (30 m, global) is the usual choice, and is also what TagTracker and QGroundControl use, so
+heights above ground match what the operator sees; England's Environment Agency publishes 1 m lidar
 elevation for much of the country, which matters for the Cumbria validation (section 13).
 
 Clutter (vegetation and buildings) starts as one type and height set by hand per site, with an
