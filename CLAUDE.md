@@ -19,8 +19,10 @@ workflow. It reviews every task's report and pull request and decides what happe
 Michael merges.
 
 A **task** is one Claude Code run. Michael starts it by opening Claude Code in
-`~/Developer/uavrt_sim` and saying `Do the task in docs/tasks/<task id>.md`. Each task starts
-with no memory of any other conversation. The task id is the brief's file name without `.md`.
+`~/Developer/uavrt_sim` and typing its short command, such as `/w1-2`, or by saying
+`Do the task in docs/tasks/<task id>.md`. Each task starts with no memory of any other
+conversation. The task id is the brief's file name without `.md`. The brief in `docs/tasks/` is
+the only copy of the instructions; the command in `.claude/commands/` just points at it.
 
 This setup is meant to move into a Claude Code project (one coordinator conversation that starts
 parallel threads, each on its own branch) when that feature reaches Michael's account. The rules
