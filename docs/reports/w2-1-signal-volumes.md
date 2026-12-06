@@ -1,8 +1,8 @@
 # w2-1-signal-volumes: signal volumes, cross-sections, offline prefetch and map export
 
 **Status:** Done. **Date:** 2026-12-06. **Branch:** w2-1-signal-volumes.
-**Commit:** 7e31087 (the code; this report is the commit after it). **Pull request:** see the
-branch's draft pull request (opened with this report as its body).
+**Commit:** 7e31087 (the code; this report is the commit after it). **Pull request:**
+https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/16 (draft).
 
 ## What was built
 
