@@ -4,7 +4,7 @@
 **Commit:** `808e270` on branch `external-iq-source` in `~/Developer/uavrt/MavlinkTagController2`,
 based on Don's `main` at `37082ff` (fetched 2026-12-06; nothing newer on his GitHub).
 **Pull request:** the one to Don is not opened; Michael opens it, text below. The report's own
-draft pull request in `uavrt_sim` is opened by this task.
+draft pull request in `uavrt_sim`: https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/11.
 
 ## What was built
 
