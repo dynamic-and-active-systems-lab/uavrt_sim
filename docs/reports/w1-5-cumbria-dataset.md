@@ -1,8 +1,8 @@
 # w1-5-cumbria-dataset: Cumbria validation dataset
 
 **Status:** Done. **Date:** 2026-12-06. **Branch:** w1-5-cumbria-dataset.
-**Commit:** d1260f0 (the dataset; this report is the commit after it). **Pull request:** see
-the branch's draft pull request.
+**Commit:** d1260f0 (the dataset; this report is the commit after it). **Pull request:**
+https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/13 (draft).
 
 ## What was built
 
