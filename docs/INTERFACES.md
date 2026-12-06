@@ -47,9 +47,10 @@ converts it and says how in its report.
 
 **Height above ground** is measured from the ground directly below the point, from the
 elevation data, unless a function says otherwise. One exception matters: in the two-ray model the
-ground is a flat plane at the tag's ground height, so the drone's height in a two-ray call is
-`drone_amsl_m - ground_amsl_m at the tag`, not its height above the ground under the drone. The
-link module (section 6) does that conversion; the two-ray module never sees terrain.
+ground is a plane through the tag's ground point, tilted to the terrain's slope along the path
+(section 6, rule 6), so the heights in a two-ray call are measured perpendicular to that plane, not
+above the ground under the drone. The link module (section 6) does that conversion; the two-ray
+module never sees terrain.
 
 **Local frame:** east-north-up (ENU), meters, with its origin at a `GeoPoint`, normally the
 site's reference point.
@@ -201,11 +202,20 @@ Rules it follows (decided 2026-12-06, from the wave 1 reports):
    on bare-earth points.
 4. **When not to call the terrain model.** Not where the blend weight is 0 (inside
    `blend_start_m`), and never with the drone straight above the tag. Where it is called, the
-   profile spacing is reduced if needed to give at least 5 points.
+   profile spacing is 10 m (`link.PROFILE_SPACING_M`), whatever the elevation source, reduced if
+   needed to give at least 5 points. (Until December 2026 it was the coarsest source's
+   resolution, which undersampled 1 m lidar; report of task w2-1.)
 5. **Infinite loss** from the two-ray model passes through as a received power of -inf dBm.
-6. **The drone antenna below the tag's ground plane** (a tag on a ridge, the drone lower down,
-   close in): the two-ray model is evaluated with the drone at height 0 and the result says so in
-   `notes`. The flat-plane assumption does not hold there.
+6. **The near model's ground plane follows the slope.** The plane passes through the tag's ground
+   point and is tilted, along the path, to the least-squares slope of the terrain profile between
+   tag and drone (a line through the tag's ground point fitted to the profile, profile spacing as
+   in rule 4). Tag and drone heights and their separation are measured in that plane's frame, and
+   each ray's elevation angle is converted back to a world angle for the drone antenna's gain.
+   The slope used is in `notes["near_plane_slope_deg"]`, positive uphill toward the drone. Within
+   1 m of straight overhead the plane is level. If the drone is still below the tilted plane (a
+   ridge or hollow the fit misses), it is placed at height 0 and `notes` says so. Before
+   December 2026 the plane was level, which put up to 60% of drone positions within 250 m below
+   it on sloping ground at 10 m above the ground (report of task w2-1).
 7. **Polarization loss** is `polarization_loss_max_db`, applied in full, until the path-dependent
    version in phase 5.
 8. **Ideal patterns have exact nulls.** With the half-wave dipole hanging straight down, the gain
