@@ -1,7 +1,7 @@
 # w1-2-two-ray: two-ray model
 
 **Status:** Done. **Date:** 2026-12-06. **Branch:** w1-2-two-ray.
-**Commit:** 13bfa3f (code and tests; this report is the commit after it). **Pull request:** draft, linked from the branch.
+**Commit:** 13bfa3f (code and tests; this report is the commit after it). **Pull request:** https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/3 (draft).
 
 ## What was built
 
