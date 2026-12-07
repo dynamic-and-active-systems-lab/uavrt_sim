@@ -236,7 +236,10 @@ Rules it follows (decided 2026-12-06, from the wave 1 reports):
    being the elevation of the drone seen from the tag. So the loss is largest at low angles and
    saturates at `A_m`. Defaults: gamma 0.04 dB/m (P.833-10 Table 1, 105.9 MHz, horizontal) and
    `A_m = 1.37 f^0.42` dB, f in MHz (P.833-10 equation (2), St. Petersburg forest-parks,
-   105.9 to 2117.5 MHz). These are starting points, to be fitted on the Cumbria surveys. The
+   105.9 to 2117.5 MHz). Fitted on the Cumbria surveys (task w2-6, 2026-12-07), no cover improved
+   the fit or survived the test on the range line, and the defaults made it worse. So a tag gets a
+   `cover` only where a measurement at that site supports one; otherwise none, and the level of
+   any cover loss is treated as part of the uncertainty in the tag's EIRP. The
    loss applies to the whole received signal, both rays and both models alike
    (`models/cover.py`, `LinkResult.tag_cover_loss_db`). The older per-tag `clutter` key is read
    but used by no model.
@@ -370,7 +373,10 @@ These are open. A task that runs into one says so in its report rather than deci
    polarized fields in different directions (along its axis and across it), and the drone's
    antenna picks up only part of each. Section 6 rule 2 is the first-order version. A vector
    treatment (the tag's dipole direction, the ray directions and the drone antenna's axis) is the
-   proper one, for a later phase.
+   proper one, for a later phase. Evidence (task w2-6): at 60 to 83 degrees above Cumbria tag B,
+   the drone heard it 11 dB more strongly from the north than from the south, which no
+   elevation-only model can give; the whip's orientation or shielding on one side are the
+   candidates.
 6. **Clutter right at the tag** does not reach ITU-R P.1812 (its equation 1d adds clutter only
    at intermediate points). Decided 2026-12-07: a loss of its own, ITU-R P.833-10's terminal in
    vegetation, along the direct path (section 6, rule 9). Closed; the values are open until
