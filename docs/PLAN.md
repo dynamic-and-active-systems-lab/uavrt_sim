@@ -46,6 +46,7 @@ Follow-ups from the wave 1 reports, each small:
 | w2-3 | `w2-3-viewer.md` (`/w2-3`) | the offline browser viewer and paper figures | running |
 | w2-2 | `w2-2-cumbria-comparison.md` (`/w2-2`) | Cumbria comparison: predicted against measured signal at every pulse, per tag and altitude, with model variants | nothing more: w1-5's dataset, the Graythwaite site and its lidar are in place |
 | w2-4 | `w2-4-cumbria-range-flights.md` (`/w2-4`) | the 2025-11-21 range test and long-range flight added to the Cumbria dataset, with 1 Hz drone tracks and the lidar tiles they need | nothing: the dataset and its build are merged |
+| w2-5 | `w2-5-found-tag-datasets.md` (`/w2-5`) | validation datasets from three tags found on the ground after drone searches: Ponui kiwi under a bush (2025-03-20) and in a burrow (2025-03-23), and a dropped collar on a steep Cumbria slope (2025-11-20) | nothing: the Cumbria dataset is the pattern |
 
 ## Later waves
 
@@ -82,3 +83,8 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
 - 2026-12-07: The 2025-11-21 range test (09:35) and long-range flight (15:32), left out of the first
   dataset, are to be used too (Michael): they are the only measurements beyond 650 m. Task w2-4
   adds them; the coordinator then extends the site's lidar and reruns the validation report.
+- 2026-12-07: Clutter (Michael, after the validation report): the drone mostly sees the tag over
+  open paths; the canopy at the tag acts as a local loss, not as clutter along the path. So: no
+  P.1812 clutter along the path by default, and a separate loss at the tag, possibly depending on
+  the angle, as a scenario setting, fitted on the Cumbria surveys and checked on the range line.
+  Three found-tag datasets (task w2-5) follow as further validation, including a steep slope.
