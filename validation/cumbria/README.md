@@ -342,10 +342,11 @@ judge saturation.
   transmitter 2 km away behind terrain would be.
 
 The change came after 14:26:43 UTC, the last 1.505 s pulse of the 400 ft survey, and before
-15:33:34, the first pulse of the long-range flight. Why it changed is not recorded. Many wildlife
-tags switch to another pulse rate once they have lain still for some hours (a "mortality"
-mode), and these had lain still since before 09:35; that is a guess, not checked, because the
-tags' make is not recorded either.
+15:33:34, the first pulse of the long-range flight. It is the tags' mortality mode. The
+notebook of 2025-11-17 (p3R: "Should be 1505 ms/pulse normal and 1000 ms/pulse"; p3L:
+"Mortality"; found by task w2-5) gives the two rates, and Michael recalls that the tags switch to
+the 1 s rate after lying still for some time; these had lain still since before
+09:35. The tags' make is not known.
 
 So on this flight the primary detectors, the ones set for the tag's real interval, are 41 and
 43, and `pulses.csv` holds their pulses with `tag_id` 41 and 43. The 7 ms difference between

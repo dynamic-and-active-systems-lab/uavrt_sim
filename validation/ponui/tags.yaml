@@ -9,6 +9,9 @@ tags:
     what: a VHF transmitter on a kiwi, the notebook's "CH 19"
     notebook_list: "19 Hakopa 160.31"  # p9L, 2025-03-20: the birds to look for that day
     bird: "not Hakopa: 'It was a different bird w/ CH 19 tag -> bird Meriam' (the name is hard to read)"  # p8R
+    bird_note: >-
+      Michael, 2026-12-07: the individuals were mixed up that day, but the frequency was right, so
+      the radio data are those of the bird that was found.
     detector_ids: {primary: 12, secondary: 13}
     frequency_hz:
       nominal: 160310000  # p9L, and the detectors' tagFreqMHz
@@ -17,7 +20,7 @@ tags:
       measured: 1.290  # the primary detector's train period, 1.2902 to 1.2917 s on the three flights (checks.py section 4)
       detector_settings: [1.333, 2.000]  # 12 and 13; 1.290 s is inside 12's +-0.060 s allowance
     pulse_width_s: unknown  # the detectors were set for 0.020 s
-    make_and_transmit_power: not recorded
+    make_and_transmit_power: not known (Michael, 2026-12-07)
     found:
       lat_deg: -36.887851
       lon_deg: 175.184943
@@ -30,7 +33,7 @@ tags:
         uavrt_postflight's field-review validation (CLAUDE.md, 2026-09-04), case 1, the same
         coordinates from the same notebook. It notes the value was first supplied with a digit
         wrong; this one is the corrected value.
-      how_measured: not recorded (phone, handheld GPS or watch is not said)
+      how_measured: GPS on Michael's watch (Michael, 2026-12-07); the same watch gave the Cumbria test tags' positions
       when: >-
         not recorded. The notebook entry comes after the last flight of the day, which landed at
         23:44:09 UTC on 2025-03-19 (12:44 NZDT on 2025-03-20), so the bird was found after it.
@@ -57,7 +60,7 @@ tags:
       measured: 1.289  # train periods 1.2859 to 1.2910 s on the three flights (checks.py section 4)
       detector_settings: [1.333, 2.000]  # 24 and 25
     pulse_width_s: unknown  # the detectors were set for 0.020 s
-    make_and_transmit_power: not recorded
+    make_and_transmit_power: not known (Michael, 2026-12-07)
     found:
       lat_deg: -36.886383
       lon_deg: 175.178570
@@ -65,9 +68,9 @@ tags:
         notebook p13L: "Planned refined plan, got good map. Walking to try to localize 11:32 pm.
         Tracked Mauri to 36.886383 175.178570"
       agrees_with: uavrt_postflight's field-review validation (CLAUDE.md, 2026-09-04), case 2
-      how_measured: not recorded
+      how_measured: GPS on Michael's watch (Michael, 2026-12-07); the same watch gave the Cumbria test tags' positions
       when: >-
-        "11:32 pm" as written, which can only be 11:32 am NZDT (22:32 UTC on 2025-03-22): the
+        11:32 am NZDT; Michael confirmed on 2026-12-07 that the notebook's "pm" is a typo. "11:32 pm" as written, which can only be 11:32 am NZDT (22:32 UTC on 2025-03-22): the
         walk began about 9 minutes after the last flight landed at 22:22:59 UTC. The third digit
         could be read as 2. The time the bird was reached is not written.
       under: in a burrow  # Michael, task brief w2-5; the notebook does not say

@@ -25,23 +25,25 @@ tags:
     make: >-
       not recorded for this collar. The notebook names Lotek for another collar that week (p4L,
       "1 kHz lower than quoted by Lotek").
-    transmit_power: not recorded
+    transmit_power: not known (Michael, 2026-12-07)
     found:
       lat_deg: 54.274651
       lon_deg: -2.963797
       source: >-
         notebook p7R, 2025-11-20: "1) Planned Scan for Hazel. Will also listen to Doris. / 11:06am
         / Found tag @ 54.274651 -2.963797 / found after rate change when ..." (the rest is too
-        faint to read)
+        faint to read). Michael, 2026-12-07: he found the collar with a handheld receiver and
+        marked it with his GPS; it lay under leaf litter, so he could not see it, and the line is a
+        note that he found it when he bumped it and its pulse rate changed.
       other_records:
         - {source: "MapLog, sheet Record, 2025-11-20 order 3, 'Hazel Position'", lat_deg: 54.274651, lon_deg: -2.963847, offset: 3.3 m west}
         - {source: "notebook p7R, 2025-11-19 'For tomorrow': 'Hazel's dropped collar 54.27464, -2.9636'", lat_deg: 54.27464, lon_deg: -2.9636, offset: 12.9 m east}
-      how_measured: not recorded (phone, handheld GPS or watch is not said)
+      how_measured: GPS on Michael's watch (Michael, 2026-12-07); the same watch gave the Cumbria test tags' positions; the collar was found with a handheld receiver (Michael, 2026-12-07)
       when: >-
         after the flight, which was in the air from 11:19:58 to 11:34:45 UTC (local time is UTC).
         The entry's "11:06am" comes before "Found tag" and before the flight began, so it is
         probably when the scan was planned; the time of finding is not written.
-      under: on the ground on a steep slope; any cover is not recorded  # Michael, task brief w2-5
+      under: leaf litter, on the ground on a steep slope  # Michael, task brief w2-5 and 2026-12-07
       height_above_ground_m: 0  # assumed; a shed collar lying on the ground
       slope: >-
         27.5 degrees, falling to the southeast (129 degrees), from Copernicus GLO-30 over its
@@ -54,5 +56,5 @@ tags:
       pulsing at its mortality rate the whole flight (which wildlife collars typically switch to
       after lying still for some hours; this collar's trigger time is not recorded), and the day
       before it was recorded 12.9 m from where it was found. The notebook's
-      "found after rate change" suggests the rate changed back when the collar was handled at
-      the finding, after the flight; that is a reading of a half-legible line, not checked.
+      "found after rate change" records that Michael found it when he bumped it and its pulse
+      rate changed (Michael, 2026-12-07), after the flight.
