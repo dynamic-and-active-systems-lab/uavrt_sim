@@ -1,0 +1,64 @@
+# The Cumbria dropped-tag flight: a search on 2025-11-20 for a pine marten's collar that had
+# fallen off (Hazel's), found on the ground afterwards. Written by scripts/build_dataset.py;
+# edit that script or config.py, not this file. Paths are relative to FLIGHT_TESTING_DATA in
+# Michael Shafer's OneDrive. Times are UTC (also local time in England in November).
+
+common:
+  site: south of Graythwaite, west of Windermere, Cumbria, England, about 5.9 km south of the 2025-11-21 test tags  # notebook launch point
+  aircraft: NAU VHF drone, CubePilot Cube Orange+ running PX4  # the same aircraft as validation/cumbria; no PX4 log of this flight
+  gps: CubePilot Here3+ on CAN  # uavrt hub, aircraft/NAU_VHF_DRONE.md
+  receiver:
+    model: Airspy Mini
+    gain: sensitivity preset 21 of 0-21 (the '-h 21' option; the maximum)  # controller log
+    location: inside the drone's RF shield, plugged into the Raspberry Pi  # uavrt hub, testing/2025-11-24-cumbria-mini-choke/README.md
+    choke: common-mode choke at the receiver's SMA connector, fitted on every flight from 2025-11-18 to 2025-11-24  # same
+    sample_rate_hz: 3000000
+    processing: csdr-uavrt fir_decimate_cc 8 to 375 kHz, then airspy_channelize to 3750 Hz channels  # uavrt hub, docs/SOFTWARE_CONTEXT.md section 4
+  antenna:
+    model: Larsen (Pulse Electronics) PHW150C, end-fed half-wave for 144-174 MHz, no ground plane  # uavrt hub, aircraft/NAU_VHF_DRONE.md
+    whip: trimmed with a NanoVNA to about 173 MHz for Cumbria; exact frequency and length not recorded  # same
+    mounting: hangs below the aircraft on its coax  # same
+    cable: RG-316, 15 ft (about 4.6 m)  # uavrt hub, testing/2025-11-24-cumbria-mini-choke/README.md
+    changes_from_the_2025-11-21_flights: none recorded  # notebook, 2025-11-20 and 21
+  detector:
+    software: "uavrt_detection; 'ros2enable: false' in the configs; exact build not recorded"  # detector_<id>.config
+  ground_station: TagTracker on a Herelink controller (writes the pulse logs)
+  pulse_log_format: "'# 7' header, 21 fields, the same as the 2025-11-21 logs"
+  pulse_log_reader: uavrt_postflight 4844f61, python/readpulsetable.py
+  noise_calibration_db: -59.81  # noise_dbm_per_hz = 10*log10(noise_psd) + this; uavrt hub tools/analysis/pulse_log_noise.py
+
+flights:
+  - flight_id: cumbria-2025-11-20-dropped-collar
+    kind: search
+    local_date: 2025-11-20
+    tag: hazel
+    tag_position_known: true
+    notebook: {ref: "p7R, entry for 2025-11-20, flight 1", quote: "Tracking Hazel's shed collar. Launch @ 54.274550, -2.965251. Hazel Bearing @ 60. Can't pick up Henry. 1) Planned Scan for Hazel. Will also listen to Doris. 11:06am. Found tag @ 54.274651 -2.963797. found after rate change when [illegible]"}
+    heights_above_takeoff_m: {median_airborne: 59.9, min: 0.0, max: 61.3}  # logged with the pulses; airborne = more than 5 m from take-off height
+    files:
+      pulse_log: 2025-11-20-Cumbria-Day4-Thur/HERELINK_LOGS/01-Pulse-2025-11-20-11-19-23-114.csv
+      px4_log: null  # none exists for this flight; see README
+      pi_log_dir: 2025-11-20-Cumbria-Day4-Thur/DRONE_LOGS/01-Logs-Detectors-2025-11-19_16-29-29
+    utc:  # no PX4 log: from the logged heights, on the session-start clock
+      first_logged_above_1m: 2025-11-20T11:19:57.907Z
+      last_logged_above_1m: 2025-11-20T11:34:43.737Z
+    takeoff_point:
+      lat_deg: 54.2745395  # median of the 2 positions logged on the climb, below 5 m; none was logged on the ground
+      lon_deg: -2.9652230
+      amsl_m: null  # no PX4 log; drone_amsl_m is empty for this flight
+    launch_point_notebook: {lat_deg: 54.274550, lon_deg: -2.965251}
+    pi_clock_to_utc_offset_s: 67793.20  # add to the Pi's time stamps; from the session-start names, about +-1 s (README)
+    logged_track_longest_gap_s: 6.73  # between take-off and landing
+    receiver: {command: 'airspy_rx -f 173.398000 -a 3000000 -r /dev/stdout -h 21 -t 0', serial: '0x10A862DC344C5563'}  # from the Pi log folder
+    detectors:  # from detector_<id>.config
+      15: {role: primary, tag_freq_mhz: 173.398000, interpulse_s: 1.000000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.030000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+      14: {role: secondary, tag_freq_mhz: 173.398000, interpulse_s: 1.505000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.030000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+    confirmed_pulses_in_log: {15: 868, 14: 10}
+    other_detectors_in_log_left_out: {16: 3, 17: 4}  # another tag; README
+    unconfirmed_pulses_in_detector_logs: 648
+
+not_included:
+  - pulse_log: 04-, 06- and 07-Pulse-2025-11-20-*.csv
+    why: "the day's later flights, for Doris, who was not found that day (notebook p8L and p8R)"
+  - pulse_log: 03-Pulse-2025-11-20-12-43-40-442.csv
+    why: "empty file (0 bytes)"

@@ -1,0 +1,9 @@
+# Packages the found-tag dataset scripts need. Python 3.10 or later. The same as
+# validation/cumbria/requirements.txt; versions are the ones the dataset was built with on
+# 2026-12-07.
+numpy>=1.24          # tested with 2.5.5
+pyulog==1.4.0        # reads the PX4 flight logs (.ulg)
+pyyaml>=6            # only to read flights.yaml and tags.yaml back
+pyproj>=3.6          # checks.py: geodesics and grid coordinates (already a project dependency)
+# Only for the elevation look-ups in checks.py (already a project dependency):
+# rasterio>=1.3

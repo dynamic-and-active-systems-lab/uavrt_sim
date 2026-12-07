@@ -1,0 +1,268 @@
+Ponui found-tag dataset: cross-checks (scripts/checks.py)
+
+====================================================================================================
+1. Which files belong together, and the clock
+====================================================================================================
+ponui-2025-03-20-flight-2:
+   pulse-log name 2025-03-19 21:11:08 UTC; Pi folder name 2025-03-19 03:13:23 (Pi clock); first pulse 20.6 s after the folder name
+   PX4 log armed 2025-03-19 21:11:19 UTC, 11 s after the pulse-log name
+   dataset's offset 64661.38 s: the primary detector's logged positions a median 0.37 m from the PX4 track, 95% within 1.64 m (214 pulses more than 5 m from take-off height); refitted on each half of those pulses: 64661.30 and 64661.39 s
+   session-start lag (names' difference minus the dataset's offset): 3.96 s
+ponui-2025-03-20-flight-3:
+   pulse-log name 2025-03-19 23:13:47 UTC; Pi folder name 2025-03-19 03:44:48 (Pi clock); first pulse 20.6 s after the folder name
+   PX4 log armed 2025-03-19 23:13:57 UTC, 10 s after the pulse-log name
+   dataset's offset 70135.74 s: the primary detector's logged positions a median 0.38 m from the PX4 track, 95% within 1.10 m (246 pulses more than 5 m from take-off height); refitted on each half of those pulses: 70135.68 and 70135.74 s
+   session-start lag (names' difference minus the dataset's offset): 4.13 s
+ponui-2025-03-20-flight-4:
+   pulse-log name 2025-03-19 23:34:26 UTC; Pi folder name 2025-03-19 04:05:27 (Pi clock); first pulse 5.9 s after the folder name
+   PX4 log armed 2025-03-19 23:35:12 UTC, 46 s after the pulse-log name
+   dataset's offset 70135.73 s: the primary detector's logged positions a median 0.35 m from the PX4 track, 95% within 1.15 m (234 pulses more than 5 m from take-off height); refitted on each half of those pulses: 70135.81 and 70135.73 s
+   session-start lag (names' difference minus the dataset's offset): 4.16 s
+ponui-2025-03-23-flight-1:
+   pulse-log name 2025-03-22 21:22:49 UTC; Pi folder name 2025-03-22 04:17:55 (Pi clock); first pulse 46.7 s after the folder name
+   PX4 log armed 2025-03-22 21:22:54 UTC, 5 s after the pulse-log name
+   dataset's offset 61488.08 s: the primary detector's logged positions a median 0.60 m from the PX4 track, 95% within 1.71 m (86 pulses more than 5 m from take-off height); refitted on each half of those pulses: 61487.96 and 61487.89 s
+   session-start lag (names' difference minus the dataset's offset): 6.07 s
+ponui-2025-03-23-flight-2:
+   pulse-log name 2025-03-22 21:39:27 UTC; Pi folder name 2025-03-22 04:34:33 (Pi clock); first pulse 51.5 s after the folder name
+   PX4 log armed 2025-03-22 21:39:35 UTC, 8 s after the pulse-log name
+   dataset's offset 61487.83 s: the primary detector's logged positions a median 0.42 m from the PX4 track, 95% within 1.66 m (264 pulses more than 5 m from take-off height); refitted on each half of those pulses: 61487.86 and 61487.94 s
+   session-start lag (names' difference minus the dataset's offset): 6.95 s
+ponui-2025-03-23-flight-3:
+   pulse-log name 2025-03-22 22:09:11 UTC; Pi folder name 2025-03-22 05:02:04 (Pi clock); first pulse 78.5 s after the folder name
+   PX4 log armed 2025-03-22 22:09:20 UTC, 10 s after the pulse-log name
+   dataset's offset 61620.30 s: the primary detector's logged positions a median 0.28 m from the PX4 track, 95% within 1.24 m (262 pulses more than 5 m from take-off height); refitted on each half of those pulses: 61620.36 and 61620.27 s
+   session-start lag (names' difference minus the dataset's offset): 6.87 s
+   ponui-2025-03-20-flight-3 and ponui-2025-03-20-flight-4: offsets 0.01 s apart; one boot of the Pi, so the same clock: an independent check of the fit
+   ponui-2025-03-23-flight-1 and ponui-2025-03-23-flight-2: offsets 0.25 s apart; one boot of the Pi, so the same clock: an independent check of the fit
+Other PX4 log, log_89_2025-3-20-09-52-42.ulg:
+   521 s long; GPS messages with UTC: 506; armed: True; left the ground: True
+   UTC 2025-03-19 20:43:54 to 2025-03-19 20:52:36
+Other PX4 log, log_92_2025-3-20-12-34-50.ulg:
+   11 s long; GPS messages with UTC: 11; armed: True; left the ground: False
+   UTC 2025-03-19 23:34:35 to 2025-03-19 23:34:46
+
+====================================================================================================
+2. Heights and attitude against the PX4 log
+====================================================================================================
+ponui-2025-03-20-flight-2: drone_amsl_m - PX4 altitude median -0.03 m (5-95% -1.09 to 0.13); logged - PX4 attitude median roll -0.07, pitch -0.04, yaw -0.04 deg; 90% within 1.4, 2.6, 1.9 deg
+   take-off point -36.8858136, 175.1834664, 105.35 m above mean sea level (GPS); notebook launch 4 m away
+   LINZ 1 m DEM ground (NZVD2016) at the take-off point, tile BA33_10000_0504: 98.54 m; GPS take-off height minus that: 6.81 m
+   GPS receiver's 'alt' equals 'alt_ellipsoid' on every sample: True
+ponui-2025-03-20-flight-3: drone_amsl_m - PX4 altitude median 0.00 m (5-95% -0.18 to 0.20); logged - PX4 attitude median roll -0.02, pitch 0.02, yaw -0.00 deg; 90% within 0.9, 1.8, 0.8 deg
+   take-off point -36.8883433, 175.1850610, 79.61 m above mean sea level (GPS); notebook launch 6 m away
+   LINZ 1 m DEM ground (NZVD2016) at the take-off point, tile BA33_10000_0504: 76.21 m; GPS take-off height minus that: 3.40 m
+   GPS receiver's 'alt' equals 'alt_ellipsoid' on every sample: True
+ponui-2025-03-20-flight-4: drone_amsl_m - PX4 altitude median 0.01 m (5-95% -0.20 to 0.37); logged - PX4 attitude median roll -0.01, pitch 0.01, yaw -0.00 deg; 90% within 1.5, 2.4, 1.5 deg
+   take-off point -36.8883584, 175.1850315, 81.92 m above mean sea level (GPS); notebook launch 8 m away
+   LINZ 1 m DEM ground (NZVD2016) at the take-off point, tile BA33_10000_0504: 76.16 m; GPS take-off height minus that: 5.76 m
+   GPS receiver's 'alt' equals 'alt_ellipsoid' on every sample: True
+   after landing, 1 m from the take-off point: PX4 height above take-off -1.72 m (the height estimate's drift over the flight, if it landed on level ground)
+ponui-2025-03-23-flight-1: drone_amsl_m - PX4 altitude median -0.00 m (5-95% -0.01 to 0.02); logged - PX4 attitude median roll -0.01, pitch -0.00, yaw -0.01 deg; 90% within 0.3, 0.5, 0.2 deg
+   take-off point -36.8887368, 175.1797030, 78.89 m above mean sea level (GPS); notebook launch 8 m away
+   LINZ 1 m DEM ground (NZVD2016) at the take-off point, tile BA33_10000_0503: 66.75 m; GPS take-off height minus that: 12.14 m
+   GPS receiver's 'alt' equals 'alt_ellipsoid' on every sample: True
+   after landing, 1 m from the take-off point: PX4 height above take-off -0.04 m (the height estimate's drift over the flight, if it landed on level ground)
+ponui-2025-03-23-flight-2: drone_amsl_m - PX4 altitude median 0.03 m (5-95% -0.14 to 0.16); logged - PX4 attitude median roll 0.01, pitch 0.01, yaw 0.02 deg; 90% within 0.7, 1.7, 0.6 deg
+   take-off point -36.8887408, 175.1797019, 75.82 m above mean sea level (GPS); notebook launch 8 m away
+   LINZ 1 m DEM ground (NZVD2016) at the take-off point, tile BA33_10000_0503: 66.75 m; GPS take-off height minus that: 9.07 m
+   GPS receiver's 'alt' equals 'alt_ellipsoid' on every sample: True
+   after landing, 0 m from the take-off point: PX4 height above take-off -6.79 m (the height estimate's drift over the flight, if it landed on level ground)
+ponui-2025-03-23-flight-3: drone_amsl_m - PX4 altitude median -0.00 m (5-95% -0.12 to 0.13); logged - PX4 attitude median roll 0.01, pitch -0.00, yaw 0.01 deg; 90% within 0.9, 1.3, 0.6 deg
+   take-off point -36.8887437, 175.1797005, 67.42 m above mean sea level (GPS); notebook launch 8 m away
+   LINZ 1 m DEM ground (NZVD2016) at the take-off point, tile BA33_10000_0503: 66.75 m; GPS take-off height minus that: 0.67 m
+   GPS receiver's 'alt' equals 'alt_ellipsoid' on every sample: True
+   after landing, 5 m from the take-off point: PX4 height above take-off -1.06 m (the height estimate's drift over the flight, if it landed on level ground)
+   ponui-2025-03-20-flight-2: Copernicus GLO-30 surface (EGM2008, includes vegetation) at take-off 99.6 m
+   ponui-2025-03-20-flight-3: Copernicus GLO-30 surface (EGM2008, includes vegetation) at take-off 74.0 m
+   ponui-2025-03-20-flight-4: Copernicus GLO-30 surface (EGM2008, includes vegetation) at take-off 74.0 m
+   ponui-2025-03-23-flight-1: Copernicus GLO-30 surface (EGM2008, includes vegetation) at take-off 65.1 m
+   ponui-2025-03-23-flight-2: Copernicus GLO-30 surface (EGM2008, includes vegetation) at take-off 65.1 m
+   ponui-2025-03-23-flight-3: Copernicus GLO-30 surface (EGM2008, includes vegetation) at take-off 65.1 m
+
+====================================================================================================
+3. The detector's own formula: noise_psd = stft_score * dt^2 / T / (1 + 10^(snr/10))
+====================================================================================================
+window implied by the logged columns, pulses with stft_score >= 1e-4 (1766 of 1782): median 75.00 samples, 5-95% 74.99 to 75.01
+   detector pulse width 0.020 s -> 75-sample window, bin 50.0 Hz, one bin = 17.0 dB above a density
+
+====================================================================================================
+4. Pulse intervals: which detector heard the tag's real interval
+====================================================================================================
+ponui-2025-03-20-flight-2 detector 12 (set for 1.333 s): 314 confirmed, median SNR 26.9 dB, 93% of spacings within 0.1 s of the setting, median spacing 1.2900 s, train period 1.2902 s
+ponui-2025-03-20-flight-2 detector 13 (set for 2.000 s): 12 confirmed, median SNR 4.1 dB, 64% of spacings within 0.1 s of the setting, median spacing 1.9660 s, train period 1.9443 s
+ponui-2025-03-20-flight-3 detector 12 (set for 1.333 s): 346 confirmed, median SNR 27.6 dB, 97% of spacings within 0.1 s of the setting, median spacing 1.2870 s, train period 1.2905 s
+ponui-2025-03-20-flight-3 detector 13 (set for 2.000 s): 20 confirmed, median SNR 4.1 dB, 74% of spacings within 0.1 s of the setting, median spacing 1.9860 s, train period 1.9678 s
+ponui-2025-03-20-flight-4 detector 12 (set for 1.333 s): 363 confirmed, median SNR 32.7 dB, 97% of spacings within 0.1 s of the setting, median spacing 1.2900 s, train period 1.2917 s
+ponui-2025-03-20-flight-4 detector 13 (set for 2.000 s): 6 confirmed, median SNR 3.6 dB, 80% of spacings within 0.1 s of the setting, median spacing 2.0060 s, train period 2.0058 s
+ponui-2025-03-23-flight-1 detector 24 (set for 1.333 s): 86 confirmed, median SNR 14.0 dB, 95% of spacings within 0.1 s of the setting, median spacing 1.2910 s, train period 1.2910 s
+ponui-2025-03-23-flight-1 detector 25 (set for 2.000 s): 2 confirmed, median SNR 0.6 dB, 0% of spacings within 0.1 s of the setting, median spacing 1.8950 s, train period -
+ponui-2025-03-23-flight-2 detector 24 (set for 1.333 s): 293 confirmed, median SNR 16.1 dB, 92% of spacings within 0.1 s of the setting, median spacing 1.2900 s, train period 1.2899 s
+ponui-2025-03-23-flight-2 detector 25 (set for 2.000 s): 16 confirmed, median SNR -0.2 dB, 80% of spacings within 0.1 s of the setting, median spacing 1.9760 s, train period 1.9748 s
+ponui-2025-03-23-flight-3 detector 24 (set for 1.333 s): 380 confirmed, median SNR 15.8 dB, 92% of spacings within 0.1 s of the setting, median spacing 1.2870 s, train period 1.2859 s
+ponui-2025-03-23-flight-3 detector 25 (set for 2.000 s): 14 confirmed, median SNR 3.1 dB, 69% of spacings within 0.1 s of the setting, median spacing 2.0570 s, train period 2.0521 s
+ponui-2025-03-20-flight-2 secondary: 12 pulses, 1 the primary's heard again (median SNR 24.8), 11 not (median SNR 4.1)
+ponui-2025-03-20-flight-3 secondary: 20 pulses, 5 the primary's heard again (median SNR 15.8), 15 not (median SNR 3.0)
+ponui-2025-03-20-flight-4 secondary: 6 pulses, 1 the primary's heard again (median SNR 21.0), 5 not (median SNR 1.5)
+ponui-2025-03-23-flight-1 secondary: 2 pulses, 1 the primary's heard again (median SNR 5.3), 1 not (median SNR -4.0)
+ponui-2025-03-23-flight-2 secondary: 16 pulses, 6 the primary's heard again (median SNR 16.9), 10 not (median SNR -2.5)
+ponui-2025-03-23-flight-3 secondary: 14 pulses, 4 the primary's heard again (median SNR 23.1), 10 not (median SNR 1.5)
+
+====================================================================================================
+5. Receiver, detector settings and noise, per flight
+====================================================================================================
+ponui-2025-03-20-flight-2: airspy_rx -f 160.310000 -a 3000000 -r /dev/stdout -h 20 -t 0; serial 0x10A862DC344C5563; controller log ['MavLinkController.txt']; channelizer buffer resets 0
+   detector 12: channelCenterFreqMHz 160.310000, tagFreqMHz 160.310000, Fs 3750, tp 0.020000, tip 1.333000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   detector 13: channelCenterFreqMHz 160.310000, tagFreqMHz 160.310000, Fs 3750, tp 0.020000, tip 2.000000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   primary detector's noise, dBm/Hz: median -145.3 in the air (267 pulses), -168.4 on the ground (47)
+ponui-2025-03-20-flight-3: airspy_rx -f 160.310000 -a 3000000 -r /dev/stdout -h 20 -t 0; serial 0x10A862DC344C5563; controller log ['MavLinkController.txt']; channelizer buffer resets 0
+   detector 12: channelCenterFreqMHz 160.310000, tagFreqMHz 160.310000, Fs 3750, tp 0.020000, tip 1.333000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   detector 13: channelCenterFreqMHz 160.310000, tagFreqMHz 160.310000, Fs 3750, tp 0.020000, tip 2.000000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   primary detector's noise, dBm/Hz: median -145.4 in the air (346 pulses), - on the ground (0)
+ponui-2025-03-20-flight-4: airspy_rx -f 160.310000 -a 3000000 -r /dev/stdout -h 20 -t 0; serial 0x10A862DC344C5563; controller log ['MavLinkController.txt']; channelizer buffer resets 0
+   detector 12: channelCenterFreqMHz 160.310000, tagFreqMHz 160.310000, Fs 3750, tp 0.020000, tip 1.333000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   detector 13: channelCenterFreqMHz 160.310000, tagFreqMHz 160.310000, Fs 3750, tp 0.020000, tip 2.000000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   primary detector's noise, dBm/Hz: median -145.4 in the air (311 pulses), -161.4 on the ground (51)
+ponui-2025-03-23-flight-1: airspy_rx -f 160.171600 -a 3000000 -r /dev/stdout -h 20 -t 0; serial 0x10A862DC344C5563; controller log ['MavLinkController.txt']; channelizer buffer resets 1
+   detector 24: channelCenterFreqMHz 160.171600, tagFreqMHz 160.171600, Fs 3750, tp 0.020000, tip 1.333000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   detector 25: channelCenterFreqMHz 160.171600, tagFreqMHz 160.171600, Fs 3750, tp 0.020000, tip 2.000000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   primary detector's noise, dBm/Hz: median -146.3 in the air (86 pulses), - on the ground (0)
+ponui-2025-03-23-flight-2: airspy_rx -f 160.171600 -a 3000000 -r /dev/stdout -h 20 -t 0; serial 0x10A862DC344C5563; controller log ['MavLinkController.txt']; channelizer buffer resets 0
+   detector 24: channelCenterFreqMHz 160.171600, tagFreqMHz 160.171600, Fs 3750, tp 0.020000, tip 1.333000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   detector 25: channelCenterFreqMHz 160.171600, tagFreqMHz 160.171600, Fs 3750, tp 0.020000, tip 2.000000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   primary detector's noise, dBm/Hz: median -145.6 in the air (293 pulses), - on the ground (0)
+ponui-2025-03-23-flight-3: airspy_rx -f 160.171600 -a 3000000 -r /dev/stdout -h 20 -t 0; serial 0x10A862DC344C5563; controller log ['MavLinkController.txt']; channelizer buffer resets 0
+   detector 24: channelCenterFreqMHz 160.171600, tagFreqMHz 160.171600, Fs 3750, tp 0.020000, tip 1.333000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   detector 25: channelCenterFreqMHz 160.171600, tagFreqMHz 160.171600, Fs 3750, tp 0.020000, tip 2.000000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   primary detector's noise, dBm/Hz: median -145.3 in the air (380 pulses), - on the ground (0)
+ponui-2025-03-20-flight-2 pulse log: header starts '# 7, tag_id, frequency_hz, start_time_se', [21] fields per record (count: {21: 326})
+ponui-2025-03-20-flight-3 pulse log: header starts '# 7, tag_id, frequency_hz, start_time_se', [21] fields per record (count: {21: 366})
+ponui-2025-03-20-flight-4 pulse log: header starts '# 7, tag_id, frequency_hz, start_time_se', [21] fields per record (count: {21: 369})
+ponui-2025-03-23-flight-1 pulse log: header starts '# 7, tag_id, frequency_hz, start_time_se', [21] fields per record (count: {21: 88})
+ponui-2025-03-23-flight-2 pulse log: header starts '# 7, tag_id, frequency_hz, start_time_se', [21] fields per record (count: {21: 309})
+ponui-2025-03-23-flight-3 pulse log: header starts '# 7, tag_id, frequency_hz, start_time_se', [21] fields per record (count: {21: 394})
+
+====================================================================================================
+6. Each flight against the found position
+====================================================================================================
+ponui-2025-03-20-flight-2 (tag position NOT known during the flight):
+   launch (notebook) 265 m NNW of the found position; airborne 708 s; track 66 to 326 m from it, closest 66 m (at -41.1 m above take-off)
+   height above take-off in the air: median -13.4 m, -47.8 to 30.1 m
+   ten strongest pulses (signal density): 128 to 189 m from the found position, median 147 m; their mean position 144 m N of it
+   heard pulses: 109 to 326 m from the found position
+ponui-2025-03-20-flight-3 (tag position known during the flight):
+   launch (notebook) 60 m SSE of the found position; airborne 600 s; track 40 to 247 m from it, closest 40 m (at -9.7 m above take-off)
+   height above take-off in the air: median 1.0 m, -22.0 to 30.1 m
+   ten strongest pulses (signal density): 40 to 47 m from the found position, median 41 m; their mean position 40 m NE of it
+   heard pulses: 40 to 245 m from the found position
+ponui-2025-03-20-flight-4 (tag position known during the flight):
+   launch (notebook) 60 m SSE of the found position; airborne 534 s; track 2 to 109 m from it, closest 2 m (at 29.8 m above take-off)
+   height above take-off in the air: median -1.1 m, -19.1 to 30.2 m
+   ten strongest pulses (signal density): 8 to 26 m from the found position, median 22 m; their mean position 14 m NNE of it
+   heard pulses: 7 to 108 m from the found position
+ponui-2025-03-23-flight-1 (tag position known during the flight):
+   launch (notebook) 287 m SSE of the found position; airborne 463 s; track 108 to 631 m from it, closest 108 m (at 35.4 m above take-off)
+   height above take-off in the air: median 59.2 m, -0.2 to 75.1 m
+   ten strongest pulses (signal density): 108 to 222 m from the found position, median 155 m; their mean position 147 m ESE of it
+   heard pulses: 108 to 253 m from the found position
+ponui-2025-03-23-flight-2 (tag position known during the flight):
+   launch (notebook) 287 m SSE of the found position; airborne 1032 s; track 6 to 318 m from it, closest 6 m (at 8.4 m above take-off)
+   height above take-off in the air: median 39.6 m, -6.8 to 59.6 m
+   ten strongest pulses (signal density): 36 to 77 m from the found position, median 39 m; their mean position 47 m SSE of it
+   heard pulses: 6 to 267 m from the found position
+ponui-2025-03-23-flight-3 (tag position known during the flight):
+   launch (notebook) 287 m SSE of the found position; airborne 816 s; track 2 to 281 m from it, closest 2 m (at 1.4 m above take-off)
+   height above take-off in the air: median 1.6 m, -15.9 to 30.2 m
+   ten strongest pulses (signal density): 18 to 52 m from the found position, median 30 m; their mean position 19 m SSE of it
+   heard pulses: 2 to 281 m from the found position
+
+====================================================================================================
+7. Pulses heard against ground distance from the found position
+====================================================================================================
+Expected = seconds the drone spent in the band in the air (by PX4's land detector, or more than 5 m above take-off without a PX4 log), from tracks.csv, over the primary detector's train period. Heard = the primary detector's pulses in the air, binned by their own logged position.
+ponui-2025-03-20-flight-2 (train period 1.2902 s; farthest heard 326 m):
+   50-75 m: 0/10 (0%); 75-100 m: 0/15 (0%); 100-150 m: 28/75 (37%); 150-200 m: 85/99 (86%); 200-250 m: 84/122 (69%); 250-300 m: 50/166 (30%); 300-400 m: 20/62 (32%)
+ponui-2025-03-20-flight-3 (train period 1.2905 s; farthest heard 245 m):
+   25-50 m: 12/12 (97%); 50-75 m: 61/137 (44%); 75-100 m: 49/54 (90%); 100-150 m: 99/111 (89%); 150-200 m: 95/105 (90%); 200-250 m: 30/45 (67%)
+ponui-2025-03-20-flight-4 (train period 1.2917 s; farthest heard 108 m):
+   0-25 m: 32/36 (88%); 25-50 m: 65/77 (85%); 50-75 m: 122/165 (74%); 75-100 m: 72/96 (75%); 100-150 m: 20/39 (51%)
+ponui-2025-03-23-flight-1 (train period 1.2910 s; farthest heard 253 m):
+   100-150 m: 32/33 (98%); 150-200 m: 28/43 (66%); 200-250 m: 23/47 (49%); 250-300 m: 3/117 (3%); 300-400 m: 0/40 (0%)
+ponui-2025-03-23-flight-2 (train period 1.2899 s; farthest heard 267 m):
+   0-25 m: 7/12 (56%); 25-50 m: 41/47 (87%); 50-75 m: 55/58 (95%); 75-100 m: 45/98 (46%); 100-150 m: 43/84 (51%); 150-200 m: 35/98 (36%); 200-250 m: 26/98 (27%); 250-300 m: 41/267 (15%); 300-400 m: 0/39 (0%)
+ponui-2025-03-23-flight-3 (train period 1.2859 s; farthest heard 281 m):
+   0-25 m: 12/12 (103%); 25-50 m: 46/54 (86%); 50-75 m: 59/65 (90%); 75-100 m: 61/65 (93%); 100-150 m: 142/219 (65%); 150-200 m: 12/33 (36%); 200-250 m: 2/18 (11%); 250-300 m: 46/169 (27%)
+
+====================================================================================================
+8. The strongest pulses: saturation
+====================================================================================================
+Pulse power at the receiver input is roughly signal density + 17.0 dB (one 75-sample bin), approximate as in validation/cumbria/README.md.
+ponui-2025-03-20-flight-2: strongest SNR 41.5 dB; strongest signal density -103.8 dBm/Hz (about -87 dBm at the input); five strongest 128 to 162 m from the found position, at -8, -19, -21, -18, -11 m above take-off; their noise -145.3 to -141.1 dBm/Hz against the flight's airborne median -145.3; pulses above -90 dBm at the input: 8
+   ten strongest signal densities, dBm/Hz: -103.8, -104.4, -104.4, -105.5, -105.5, -105.7, -106.4, -106.8, -107.2, -107.3
+ponui-2025-03-20-flight-3: strongest SNR 48.8 dB; strongest signal density -95.3 dBm/Hz (about -78 dBm at the input); five strongest 40 to 47 m from the found position, at -9, -4, -10, -14, -8 m above take-off; their noise -146.0 to -140.0 dBm/Hz against the flight's airborne median -145.4; pulses above -90 dBm at the input: 40
+   ten strongest signal densities, dBm/Hz: -95.3, -97.2, -97.4, -99.0, -99.4, -100.0, -100.2, -100.5, -100.9, -101.1
+ponui-2025-03-20-flight-4: strongest SNR 54.2 dB; strongest signal density -91.2 dBm/Hz (about -74 dBm at the input); five strongest 8 to 26 m from the found position, at -5, -4, -11, -6, -10 m above take-off; their noise -145.9 to -145.2 dBm/Hz against the flight's airborne median -145.4; pulses above -90 dBm at the input: 130
+   ten strongest signal densities, dBm/Hz: -91.2, -91.7, -92.0, -92.2, -92.3, -93.6, -94.0, -94.4, -94.8, -95.1
+ponui-2025-03-23-flight-1: strongest SNR 24.7 dB; strongest signal density -123.8 dBm/Hz (about -107 dBm at the input); five strongest 108 to 186 m from the found position, at 36, 36, 35, 36, 75 m above take-off; their noise -148.5 to -145.3 dBm/Hz against the flight's airborne median -146.3; pulses above -90 dBm at the input: 0
+   ten strongest signal densities, dBm/Hz: -123.8, -124.2, -125.8, -126.2, -126.3, -126.7, -127.2, -127.6, -127.9, -128.0
+ponui-2025-03-23-flight-2: strongest SNR 35.4 dB; strongest signal density -110.0 dBm/Hz (about -93 dBm at the input); five strongest 36 to 40 m from the found position, at 10, 8, 7, 6, 9 m above take-off; their noise -145.8 to -145.2 dBm/Hz against the flight's airborne median -145.6; pulses above -90 dBm at the input: 0
+   ten strongest signal densities, dBm/Hz: -110.0, -111.5, -111.6, -113.3, -114.6, -115.7, -115.9, -116.1, -117.2, -117.6
+ponui-2025-03-23-flight-3: strongest SNR 40.0 dB; strongest signal density -105.3 dBm/Hz (about -88 dBm at the input); five strongest 18 to 35 m from the found position, at 2, 4, 1, 3, 2 m above take-off; their noise -145.3 to -143.1 dBm/Hz against the flight's airborne median -145.3; pulses above -90 dBm at the input: 1
+   ten strongest signal densities, dBm/Hz: -105.3, -109.2, -109.7, -110.2, -111.1, -111.7, -113.0, -113.5, -113.5, -113.5
+
+====================================================================================================
+9. Could the tag have moved? Flight times and where each flight's signal peaked
+====================================================================================================
+ponui-2025-03-20-flight-2: take-off 21:11:22, landing 21:23:10 UTC; ten strongest pulses centered 144 m N of the found position
+ponui-2025-03-20-flight-3: take-off 23:13:59, landing 23:23:59 UTC; ten strongest pulses centered 40 m NE of the found position
+ponui-2025-03-20-flight-4: take-off 23:35:15, landing 23:44:09 UTC; ten strongest pulses centered 14 m NNE of the found position
+ponui-2025-03-23-flight-1: take-off 21:22:57, landing 21:30:40 UTC; ten strongest pulses centered 147 m ESE of the found position
+ponui-2025-03-23-flight-2: take-off 21:39:37, landing 21:56:49 UTC; ten strongest pulses centered 47 m SSE of the found position
+ponui-2025-03-23-flight-3: take-off 22:09:23, landing 22:22:59 UTC; ten strongest pulses centered 19 m SSE of the found position
+
+====================================================================================================
+10. Bounding boxes: found position, launch points and track
+====================================================================================================
+ponui-2025-03-20-flight-2: lat -36.888064 to -36.885213, lon 175.183435 to 175.187865 (395 m east-west, 316 m north-south)
+ponui-2025-03-20-flight-3: lat -36.888391 to -36.886321, lon 175.184551 to 175.187636 (275 m east-west, 230 m north-south)
+ponui-2025-03-20-flight-4: lat -36.888374 to -36.886876, lon 175.184045 to 175.186130 (186 m east-west, 166 m north-south)
+ponui-2025-03-23-flight-1: lat -36.888781 to -36.881895, lon 175.178570 to 175.182907 (387 m east-west, 764 m north-south)
+ponui-2025-03-23-flight-2: lat -36.888781 to -36.883918, lon 175.178034 to 175.181432 (303 m east-west, 540 m north-south)
+ponui-2025-03-23-flight-3: lat -36.888781 to -36.885898, lon 175.177686 to 175.180184 (223 m east-west, 320 m north-south)
+all flights: lat -36.888781 to -36.881895, lon 175.177686 to 175.187865
+
+====================================================================================================
+11. Elevation coverage: the site file and the LINZ tiles
+====================================================================================================
+sites/ponui/site.yaml bounds (placeholders): {'south_deg': -36.92, 'north_deg': -36.82, 'west_deg': 175.13, 'east_deg': 175.25}
+   ponui-2025-03-20-flight-2 inside the site bounds: True
+   ponui-2025-03-20-flight-3 inside the site bounds: True
+   ponui-2025-03-20-flight-4 inside the site bounds: True
+   ponui-2025-03-23-flight-1 inside the site bounds: True
+   ponui-2025-03-23-flight-2 inside the site bounds: True
+   ponui-2025-03-23-flight-3 inside the site bounds: True
+LINZ tiles crossed by the straight lines from each found position to every airborne track position: ['BA33_10000_0503', 'BA33_10000_0504']; tiles in the data folder: ['BA33_10000_0403', 'BA33_10000_0404', 'BA33_10000_0503', 'BA33_10000_0504']
+found position of ch19: LINZ ground 49.93 m (NZVD2016)
+found position of mauri: LINZ ground 29.81 m (NZVD2016)
+The five strongest pulses of each flight with a known position: the drone's height above the found position's ground (contract's method) and slant distance:
+   ponui-2025-03-20-flight-3: height 12 to 23 m, slant 43 to 51 m
+   ponui-2025-03-20-flight-4: height 16 to 23 m, slant 24 to 32 m
+   ponui-2025-03-23-flight-1: height 73 to 112 m, slant 130 to 217 m
+   ponui-2025-03-23-flight-2: height 44 to 47 m, slant 58 to 60 m
+   ponui-2025-03-23-flight-3: height 38 to 41 m, slant 44 to 54 m
+Drone height above the LINZ ground under it, by the contract's method (section 9, gap 3: ground at take-off + 0.3 m + height above take-off), in the air:
+   ponui-2025-03-20-flight-2: median 30.0 m, 5-95% 6.0 to 78.6 m, lowest 0.3 m
+   ponui-2025-03-20-flight-3: median 27.4 m, 5-95% 1.4 to 58.6 m, lowest 0.3 m
+   ponui-2025-03-20-flight-4: median 27.7 m, 5-95% 0.5 to 56.3 m, lowest -1.6 m
+   ponui-2025-03-23-flight-1: median 44.3 m, 5-95% 2.0 to 94.9 m, lowest 0.1 m
+   ponui-2025-03-23-flight-2: median 48.9 m, 5-95% 10.7 to 62.6 m, lowest -6.5 m
+   ponui-2025-03-23-flight-3: median 32.9 m, 5-95% 1.8 to 63.1 m, lowest -0.6 m
+Day 5, CH19: seconds in the air within 150 m of the found position with a bare-earth line of sight to it, and primary pulses heard there:
+   ponui-2025-03-20-flight-2: 0-50 m: 0 s clear, 0 s blocked, 0 pulses heard; 50-100 m: 29 s clear, 3 s blocked, 0 pulses heard; 100-150 m: 80 s clear, 17 s blocked, 28 pulses heard
+   ponui-2025-03-20-flight-3: 0-50 m: 16 s clear, 0 s blocked, 12 pulses heard; 50-100 m: 146 s clear, 101 s blocked, 110 pulses heard; 100-150 m: 106 s clear, 37 s blocked, 99 pulses heard
+   ponui-2025-03-20-flight-4: 0-50 m: 146 s clear, 0 s blocked, 97 pulses heard; 50-100 m: 245 s clear, 92 s blocked, 246 pulses heard; 100-150 m: 43 s clear, 8 s blocked, 20 pulses heard
+all flights in NZTM: E 1794057 to 1794982, N 5915251 to 5915994
+proposed bounds: south -36.895, north -36.875, west 175.170, east 175.195
+   in NZTM: E 1793356 to 1795635, N 5914577 to 5916745; plus 1 km: E 1792356 to 1796635, N 5913577 to 5917745
+   tiles at the corners of bounds plus 1 km: ['BA33_10000_0403', 'BA33_10000_0404', 'BA33_10000_0503', 'BA33_10000_0504']; all in the data folder: True
+   center of the proposed bounds: -36.8850, 175.1825
