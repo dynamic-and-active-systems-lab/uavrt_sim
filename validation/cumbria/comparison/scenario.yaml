@@ -32,6 +32,9 @@ receiver:
     # exact length was not recorded (validation/cumbria/README.md).
     height_below_drone_m: 5.0
 propagation:
+  # Task w2-2's runs put the site's clutter on the path; that stopped being the default in
+  # December 2026 (docs/INTERFACES.md section 6, rule 9), so it is asked for here.
+  path_clutter: true
   terrain_model: p1812
   blend_start_m: 250
   blend_end_m: 500
