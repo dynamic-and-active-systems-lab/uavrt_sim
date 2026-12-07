@@ -1,0 +1,47 @@
+# Fitted cover over each Graythwaite tag (task w2-6). Written by
+# validation/cumbria/cover_fit/fit_cover.py; do not edit. For a scenario, copy a tag's `cover:`
+# block under that tag.
+#
+# Neither fit is recommended: on the range line neither lowers the spread of the residuals
+# reliably, and tag B's excess at steep angles depends on direction, which no cover that
+# depends on elevation alone can represent. See docs/reports/w2-6-cover-fit.md.
+#
+# ITU-R P.833-10 equation (1) along the direct path from the tag to the drone
+# (docs/INTERFACES.md section 6, rule 9), fitted on the three surveys of 2025-11-21 with the
+# link model's baseline (hanging half-wave dipole, horizontal tag, path_clutter false) and one
+# offset per tag. Only gamma (canopy height - tag height) and gamma * extent are determined by
+# the data; canopy_height_m is GLO-30 minus the lidar ground within 10 m of the tag
+# (canopy.csv), rounded to the meter. Another canopy height h gives the same loss with gamma
+# multiplied, and extent divided, by (canopy_height_m - tag height) / (h - tag height).
+# Values rounded to 3 significant figures; results.csv has them in full.
+fits:
+  p833_fit_extent:  # gamma, A_m and extent fitted. A_m runs to its 80 dB bound: not physical (report).
+    A:
+      height_agl_m: 0.05  # the tag height the fit assumed
+      cover:
+        canopy_height_m: 12
+        extent_m: 14.2
+        specific_attenuation_db_per_m: 12.0
+        max_attenuation_db: 80.0
+    B:
+      height_agl_m: 0.05  # the tag height the fit assumed
+      cover:
+        canopy_height_m: 13
+        extent_m: 19.0
+        specific_attenuation_db_per_m: 8.28
+        max_attenuation_db: 80.0
+  p833_fit_am_default:  # gamma and extent fitted; A_m from P.833-10 equation (2), 11.95 dB at 173.7 MHz.
+    A:
+      height_agl_m: 0.05  # the tag height the fit assumed
+      cover:
+        canopy_height_m: 12
+        extent_m: 14.2
+        specific_attenuation_db_per_m: 0.79
+        max_attenuation_db: 12.0
+    B:
+      height_agl_m: 0.05  # the tag height the fit assumed
+      cover:
+        canopy_height_m: 13
+        extent_m: 23.5
+        specific_attenuation_db_per_m: 0.63
+        max_attenuation_db: 12.0

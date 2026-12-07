@@ -1,0 +1,5 @@
+tag,side,n,angle_median_deg,median_residual_baseline_db,se_baseline_db,median_residual_isotropic_rx_db,se_isotropic_rx_db,median_residual_vertical_pol_db,se_vertical_pol_db
+A,north,26,68.178,-0.148,2.084,-10.559,2.490,7.560,1.861
+A,south,0,,,,,,,
+B,north,28,71.787,15.377,1.446,3.278,0.758,22.831,1.508
+B,south,19,65.975,4.469,2.856,-4.587,1.935,11.912,2.881
