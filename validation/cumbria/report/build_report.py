@@ -56,6 +56,7 @@ import compare  # noqa: E402  (task w2-2's definitions: pulses, offsets, spread)
 log = logging.getLogger("report")
 
 PREDICTIONS = HERE / "predictions.csv.gz"
+TRACK_PREDICTIONS = HERE / "track_predictions.csv.gz"
 TERRAIN = HERE / "terrain.npz"
 PROFILES = HERE / "profiles.json"
 META = HERE / "meta.json"
@@ -79,6 +80,8 @@ LEVEL_VARIANTS = (
 SHORT = {"full_forest": "Full model, forest clutter", "full_bare": "Full model, no clutter",
          "two_ray": "Two-ray alone", "lvl_full_forest": "Full, forest, level (#18)",
          "lvl_two_ray": "Two-ray, level (#18)"}
+KINDS = ("survey", "range_line", "long_range")
+KIND_LABEL = {"survey": "surveys", "range_line": "range line", "long_range": "long-range flight"}
 COMPONENTS = ("power_dbm", "near_db", "far_db", "weight", "slope_deg", "clamped")
 GEOMETRY = ("ground_distance_m", "slant_range_m", "elevation_at_drone_deg", "azimuth_drone_to_tag_deg",
             "drone_amsl_m", "tag_ground_amsl_m", "rx_height_above_tag_ground_m")
@@ -101,7 +104,7 @@ def rerun() -> None:
     from uavrt_sim.models import link, terrain
     from uavrt_sim.models.types import Attitude, GeoPoint
 
-    pulses = compare.load_pulses()
+    pulses = compare.load_pulses(kinds=None)
     flights = compare.load_flights()
     scenarios, base = _scenarios()
     dem = None
@@ -134,8 +137,60 @@ def rerun() -> None:
         log.info("%s done", name)
 
     _write_predictions(pulses, cols)
+    _write_track_predictions(scenarios, dem, flights)
     _write_terrain(dem, pulses, base)
     _write_profiles(dem, terrain, pulses, cols, base)
+
+
+def load_tracks(kinds=("range_line", "long_range")):
+    """tracks.csv rows of the given flight kinds with the drone airborne (more than 5 m above
+    take-off, the rule task w2-4 used for expected pulses), as arrays."""
+    import csv
+
+    flights = compare.load_flights()
+    keep = {fid for fid, fl in flights.items() if fl.get("kind", "survey") in kinds}
+    with open(compare.DATASET / "tracks.csv", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if r["flight_id"] in keep and float(r["drone_above_takeoff_m"]) > 5.0]
+    out = {k: np.array([r[k] for r in rows]) for k in ("flight_id", "utc_time")}
+    for k in ("utc_unix_s", "drone_lat_deg", "drone_lon_deg", "drone_above_takeoff_m", "roll_deg", "pitch_deg", "yaw_deg"):
+        out[k] = np.array([float(r[k]) for r in rows])
+    return out
+
+
+def _write_track_predictions(scenarios, dem, flights) -> None:
+    """Every model at every airborne second of the range line and the long-range flight, for
+    both tags: where pulses were expected, heard or not."""
+    import csv
+
+    from uavrt_sim.models import link
+    from uavrt_sim.models.types import Attitude, GeoPoint
+
+    tr = load_tracks()
+    n = len(tr["utc_unix_s"])
+    ground = {fid: float(dem.elevation_amsl_m(fl["takeoff_point"]["lat_deg"], fl["takeoff_point"]["lon_deg"]))
+              for fid, fl in flights.items()}
+    amsl = np.array([ground[f] for f in tr["flight_id"]]) + compare.GPS_ANTENNA_ON_LANDED_DRONE_M + tr["drone_above_takeoff_m"]
+    cols = {}
+    for name, sc in scenarios.items():
+        lk = link.Link(sc, dem=dem)
+        for tag in sc.tags:
+            pw = np.full(n, np.nan)
+            dist = np.full(n, np.nan)
+            for i in range(n):
+                r = lk.received_power(tag, GeoPoint(float(tr["drone_lat_deg"][i]), float(tr["drone_lon_deg"][i]), float(amsl[i])),
+                                      Attitude(float(tr["roll_deg"][i]), float(tr["pitch_deg"][i]), float(tr["yaw_deg"][i])))
+                pw[i] = r.received_power_dbm
+                dist[i] = r.ground_distance_m
+            cols[f"{name}__{tag.id}__power_dbm"] = pw
+            cols[f"{tag.id}__ground_distance_m"] = dist
+        log.info("track %s done", name)
+    with gzip.open(TRACK_PREDICTIONS, "wt", newline="") as f:
+        w = csv.writer(f)
+        keys = list(cols)
+        w.writerow(["flight_id", "utc_unix_s", "drone_above_takeoff_m"] + keys)
+        for i in range(n):
+            w.writerow([tr["flight_id"][i], f"{tr['utc_unix_s'][i]:.3f}", f"{tr['drone_above_takeoff_m'][i]:.2f}"]
+                       + [f"{cols[k][i]:.4f}" if np.isfinite(cols[k][i]) else str(cols[k][i]) for k in keys])
 
 
 def _write_predictions(pulses, cols) -> None:
@@ -198,11 +253,15 @@ class Data:
     """Pulses, the fit mask, and per variant: predicted power, offsets, residuals, components."""
 
     def __init__(self):
-        self.pulses = compare.load_pulses()
+        self.pulses = compare.load_pulses(kinds=None)
         p = self.pulses
-        self.fit = p.above_takeoff_m >= compare.MIN_ABOVE_TAKEOFF_FOR_FIT_M
+        flights = compare.load_flights()
+        self.kind = np.array([flights[f].get("kind", "survey") for f in p.flight_id])
+        # fit_all: every flight's fitted pulses; fit: the surveys' only, which most sections use.
+        self.fit_all = p.above_takeoff_m >= compare.MIN_ABOVE_TAKEOFF_FOR_FIT_M
+        self.fit = self.fit_all & (self.kind == "survey")
         self.measured = p.measured_dbm_per_hz
-        self.flight = np.array([f.rsplit("-", 1)[-1] for f in p.flight_id])
+        self.flight = np.array([f.removeprefix("cumbria-2025-11-21-") for f in p.flight_id])
         self.var: dict[str, dict[str, np.ndarray]] = {}
         self.labels: dict[str, str] = {}
         self.notes: dict[str, str] = {}
@@ -237,12 +296,14 @@ class Data:
         import csv
 
         with open(COMPARISON / "pulses_baseline.csv", newline="") as f:
-            rows = list(csv.DictReader(f))
-        assert len(rows) == len(self.pulses)
-        assert all(r["utc_time"] == t and r["tag"] == g for r, t, g in zip(rows, self.pulses.utc_time, self.pulses.tag))
+            base_rows = list(csv.DictReader(f))
+        # Task w2-2's run covers the survey flights only; other flights get no level-plane values.
+        index = {(r["utc_time"], r["tag"]): r for r in base_rows}
+        rows = [index.get((t, g)) for t, g in zip(self.pulses.utc_time, self.pulses.tag)]
+        assert sum(r is not None for r in rows) == len(base_rows)
 
         def col(k):
-            return np.array([float(r[k]) if r[k] not in ("",) else np.nan for r in rows])
+            return np.array([float(r[k]) if r is not None and r[k] != "" else np.nan for r in rows])
 
         near = col("near_loss_db")
         # Task w2-2's scenario has EIRP, polarization loss and cable loss all 0, so the received
@@ -250,7 +311,8 @@ class Data:
         self.var["lvl_full_forest"] = {"power_dbm": col("received_power_dbm"), "near_db": near,
                                        "far_db": col("far_loss_db"), "weight": col("blend_weight"),
                                        "slope_deg": np.zeros(len(rows)),
-                                       "clamped": np.array([r["rx_clamped_to_ground"] == "true" for r in rows], float)}
+                                       "clamped": np.array([np.nan if r is None else float(r["rx_clamped_to_ground"] == "true")
+                                                            for r in rows])}
         self.var["lvl_two_ray"] = {"power_dbm": -near, "near_db": near, "far_db": np.full(len(rows), np.nan),
                                    "weight": np.zeros(len(rows)), "slope_deg": np.zeros(len(rows)),
                                    "clamped": self.var["lvl_full_forest"]["clamped"]}
@@ -261,23 +323,35 @@ class Data:
             self.takeoff_ground = None
 
     def _fit(self, name, v):
-        offsets, resid = {}, np.full(len(self.pulses), np.nan)
+        """One offset per tag and kind of flight (surveys, range line, long-range flight), as task
+        w2-4 advised: the range line's noise floor was 2 to 4 dB lower, and by the long-range
+        flight the tags pulsed at another rate. v["offset"][tag] is the surveys' offset;
+        v["offsets"][(tag, kind)] holds them all."""
+        offsets, resid, pred = {}, np.full(len(self.pulses), np.nan), np.full(len(self.pulses), np.nan)
         for t in ("A", "B"):
-            sel = self.pulses.tag == t
-            offsets[t] = compare.fit_offset_db(self.measured[sel & self.fit], v["power_dbm"][sel & self.fit])
-            resid[sel] = self.measured[sel] - (v["power_dbm"][sel] + offsets[t])
-        v["offset"] = offsets
-        v["predicted"] = v["power_dbm"] + np.array([offsets[t] for t in self.pulses.tag])
+            for k in KINDS:
+                sel = (self.pulses.tag == t) & (self.kind == k)
+                ok = sel & self.fit_all & np.isfinite(v["power_dbm"])
+                if not ok.any():
+                    continue
+                offsets[(t, k)] = compare.fit_offset_db(self.measured[ok], v["power_dbm"][ok])
+                pred[sel] = v["power_dbm"][sel] + offsets[(t, k)]
+                resid[sel] = self.measured[sel] - pred[sel]
+        v["offsets"] = offsets
+        v["offset"] = {t: offsets.get((t, "survey"), np.nan) for t in ("A", "B")}
+        v["predicted"] = pred
         v["residual"] = resid
 
     @property
     def names(self):
         return list(self.var)
 
-    def sel(self, tag=None, flight=None, fit=True):
+    def sel(self, tag=None, flight=None, fit=True, kind="survey"):
         s = np.ones(len(self.pulses), bool)
         if fit:
-            s &= self.fit
+            s &= self.fit_all
+        if kind:
+            s &= self.kind == kind
         if tag:
             s &= self.pulses.tag == tag
         if flight:
@@ -308,6 +382,10 @@ STYLE = {
 # Sequential, one hue light to dark: the flight's height.
 FLIGHTS = {"200ft": "#b3a4f2", "300ft": "#7d62e6", "400ft": "#3f22a8"}
 FLIGHT_M = {"200ft": 61.0, "300ft": 91.4, "400ft": 121.9}
+# The two flights task w2-4 added; colors outside the model and survey hues.
+OTHER_FLIGHTS = {"range-line": "#c2185b", "long-range": "#8d6e00"}
+OTHER_LABEL = {"range-line": "range line (09:35)", "long-range": "long-range flight (15:33)"}
+KIND_COLOR = {"survey": "#3f22a8", "range_line": "#c2185b", "long_range": "#8d6e00"}
 DIVERGING = LinearSegmentedColormap.from_list("resid", ["#1f5fae", "#d9d9d9", "#c0362c"])
 SIGNAL = LinearSegmentedColormap.from_list("signal", ["#f1eefc", "#9d8bec", "#3f22a8", "#160a4a"])
 DIST_EDGES = np.array([0, 25, 50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400, 450, 500, 600, 700, 850])
@@ -368,17 +446,23 @@ def fig_site(d) -> str:
                         colors="#8a8a8a", linewidths=0.4, zorder=1)
         ax.clabel(cs, fontsize=6, fmt="%d m")
     en = _enu(d)
+    tr = _track_enu()
+    for fl, c in OTHER_FLIGHTS.items():
+        s = tr["flight"] == fl
+        ax.plot(tr["east"][s], tr["north"][s], "-", lw=1.0, color=c, zorder=3)
     for fl, c in FLIGHTS.items():
         s = d.flight == fl
-        ax.plot(en["east"][s], en["north"][s], ".", ms=2.2, color=c, label=f"{fl} flight ({FLIGHT_M[fl]:.0f} m above take-off)", zorder=3)
+        ax.plot(en["east"][s], en["north"][s], ".", ms=1.6, color=c, zorder=3)
     for tag, (te, tn) in en["tags"].items():
         ax.plot(te, tn, marker="*", ms=13, color="#ec4647", mec=INK, mew=0.6, zorder=5)
         ax.annotate(f"tag {tag}", (te, tn), xytext=(6, -12), textcoords="offset points", fontsize=8.5,
                     fontweight="bold", color=INK, zorder=6)
         for r, lsty in ((250, ":"), (500, "--")):
             ax.add_patch(plt.Circle((te, tn), r, fill=False, ls=lsty, lw=0.7, color="#ec4647", alpha=0.7, zorder=2))
-    ax.plot(*en["takeoff"], marker="^", ms=8, color="#008a17", mec=INK, mew=0.6, zorder=5)
-    ax.annotate("take-off", en["takeoff"], xytext=(6, 4), textcoords="offset points", fontsize=8)
+    for label, (xe, xn) in en["takeoffs"].items():
+        ax.plot(xe, xn, marker="^", ms=7, color="white", mec=INK, mew=0.9, zorder=5)
+        ax.annotate(f"take-off, {label}", (xe, xn), xytext=(6, 3), textcoords="offset points", fontsize=7, zorder=6,
+                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.7))
     ax.set_aspect("equal")
     if TERRAIN.exists():
         ax.set_xlim(e[0], e[-1])
@@ -386,10 +470,11 @@ def fig_site(d) -> str:
     ax.set_xlabel("east of the site reference point (m)")
     ax.set_ylabel("north (m)")
     ax.grid(False)
-    h = [Line2D([], [], marker=".", ls="", ms=8, color=c, label=f"{fl} flight") for fl, c in FLIGHTS.items()]
+    h = [Line2D([], [], marker=".", ls="", ms=8, color=FLIGHTS["400ft"], label="surveys (pulses; the three overlap)")]
+    h += [Line2D([], [], color=c, lw=1.2, label=OTHER_LABEL[fl] + " track") for fl, c in OTHER_FLIGHTS.items()]
     h += [Line2D([], [], ls=":", color="#ec4647", label="250 m from a tag (blend starts)"),
           Line2D([], [], ls="--", color="#ec4647", label="500 m (terrain model alone)")]
-    ax.legend(handles=h, loc="upper left", fontsize=7.5, framealpha=0.85, frameon=True, edgecolor="none")
+    ax.legend(handles=h, loc="lower right", fontsize=7.5, framealpha=0.9, frameon=True, edgecolor="none")
     return _png(fig)
 
 
@@ -409,9 +494,170 @@ def _enu(d):
         te, tn, _ = geometry.geodetic_to_enu(t["lat_deg"], t["lon_deg"], 0.0, ref)
         tags[t["id"]] = (float(te), float(tn))
     fl = compare.load_flights()
-    tp = next(iter(fl.values()))["takeoff_point"]
-    toe, ton, _ = geometry.geodetic_to_enu(tp["lat_deg"], tp["lon_deg"], 0.0, ref)
-    return {"east": e, "north": n, "tags": tags, "takeoff": (float(toe), float(ton))}
+    takeoffs = {}
+    for fid, f in fl.items():
+        label = {"survey": "surveys"}.get(f.get("kind", "survey"), fid.removeprefix("cumbria-2025-11-21-").replace("-", " "))
+        tp = f["takeoff_point"]
+        toe, ton, _ = geometry.geodetic_to_enu(tp["lat_deg"], tp["lon_deg"], 0.0, ref)
+        takeoffs.setdefault(label, (float(toe), float(ton)))
+    return {"east": e, "north": n, "tags": tags, "takeoffs": takeoffs, "ref": ref}
+
+
+def _track_enu():
+    from uavrt_sim.models import geometry
+
+    tr = load_tracks()
+    import yaml
+
+    from uavrt_sim.models.types import GeoPoint
+
+    site = yaml.safe_load((REPO / "sites/cumbria-graythwaite/site.yaml").read_text())
+    ref = GeoPoint(site["reference"]["lat_deg"], site["reference"]["lon_deg"], 0.0)
+    e, n, _ = geometry.geodetic_to_enu(tr["drone_lat_deg"], tr["drone_lon_deg"], np.zeros(len(tr["drone_lat_deg"])), ref)
+    return {"east": e, "north": n, "flight": np.array([f.removeprefix("cumbria-2025-11-21-") for f in tr["flight_id"]])}
+
+
+def load_track_predictions():
+    import csv
+
+    if not TRACK_PREDICTIONS.exists():
+        return None
+    with gzip.open(TRACK_PREDICTIONS, "rt", newline="") as f:
+        rows = list(csv.DictReader(f))
+    out = {"flight": np.array([r["flight_id"].removeprefix("cumbria-2025-11-21-") for r in rows])}
+    for k in rows[0]:
+        if k != "flight_id":
+            out[k] = np.array([float(r[k]) for r in rows])
+    return out
+
+
+def _heard(d, tr, tag, flight, window_s=0.6):
+    """For each track second, whether a pulse of this tag was confirmed within window_s."""
+    s = d.sel(tag, flight, fit=False, kind=None)
+    t = np.sort(d.pulses.utc_unix_s[s])
+    tt = tr["utc_unix_s"]
+    i = np.clip(np.searchsorted(t, tt), 1, max(len(t) - 1, 1))
+    if len(t) == 0:
+        return np.zeros(len(tt), bool)
+    near = np.minimum(np.abs(t[i - 1] - tt), np.abs(t[np.minimum(i, len(t) - 1)] - tt))
+    return near <= window_s
+
+
+def range_leg_window(d):
+    """The range line's straight leg: the longest stretch of the airborne track above 110 m with
+    the course within 15 degrees of 43 degrees (task w2-4: a 1.4 km leg on course 43 degrees)."""
+    tr = load_tracks(("range_line",))
+    en = _track_enu()
+    m = en["flight"] == "range-line"
+    e, n, t, h = en["east"][m], en["north"][m], tr["utc_unix_s"], tr["drone_above_takeoff_m"]
+    course = np.degrees(np.arctan2(np.gradient(e), np.gradient(n))) % 360
+    ok = (np.abs(course - 43.0) < 15.0) & (h > 110.0)
+    runs = _runs(ok)
+    a, b = max(runs, key=lambda r: r[1] - r[0])
+    return t[a], t[b], (e[a], n[a]), (e[b], n[b])
+
+
+def fig_range_leg(d) -> str:
+    t0, t1, (e0, n0), (e1, n1) = range_leg_window(d)
+    en = _enu(d)
+    ux, uy = (e1 - e0), (n1 - n0)
+    L = math.hypot(ux, uy)
+    ux, uy = ux / L, uy / L
+    names = [n for n in ("two_ray", "full_bare", "full_forest") if n in d.var]
+    fig, axes = plt.subplots(2, 1, figsize=(7.4, 6.0), sharex=True)
+    for ax, tag in zip(axes, ("A", "B")):
+        s = d.sel(tag, kind="range_line") & (d.pulses.utc_unix_s >= t0) & (d.pulses.utc_unix_s <= t1)
+        x = ((en["east"][s] - e0) * ux + (en["north"][s] - n0) * uy) / 1000.0
+        o = np.argsort(x)
+        te, tn = en["tags"][tag]
+        xa = ((te - e0) * ux + (tn - n0) * uy) / 1000.0
+        ax.axvline(xa, color="#ec4647", lw=0.9, ls="--")
+        ax.annotate(f"closest to tag {tag}", (xa, 1.0), xycoords=("data", "axes fraction"), xytext=(3, -10),
+                    textcoords="offset points", fontsize=7.5, color="#c0362c")
+        ax.plot(x, d.measured[s], ".", ms=3, color=MEASURED, zorder=3)
+        xb, mb, _, _ = _binned(x[o], d.measured[s][o], np.arange(0, 1.6, 0.05), min_n=3)
+        ax.plot(xb, mb, "o", ms=3.5, color=INK, zorder=5)
+        for n in names:
+            ax.plot(x[o], d.var[n]["predicted"][s][o], lw=1.4, **STYLE[n], zorder=4)
+        ax.set_title(f"Tag {tag}: the range line's straight leg at 122 m (offsets fitted on the range line)")
+        ax.set_ylabel("signal density (dBm/Hz)")
+    axes[1].set_xlabel("distance along the leg from its southwest end (km); course 43°")
+    h = [Line2D([], [], marker=".", ls="", ms=6, color=MEASURED, label="measured pulse"),
+         Line2D([], [], marker="o", ls="", ms=4, color=INK, label="measured, median per 50 m")] + _model_handles(d, names)
+    fig.legend(handles=h, loc="upper center", ncol=3, fontsize=7.2, bbox_to_anchor=(0.5, 0.03))
+    return _png(fig)
+
+
+def fig_all_distance(d) -> str:
+    """Every flight, with each tag's survey offset: the level test from 20 m to 2.2 km."""
+    names = [n for n in ("two_ray", "full_bare", "full_forest") if n in d.var]
+    dist = d.geo["ground_distance_m"]
+    edges = np.r_[np.geomspace(20, 2400, 26)]
+    fig, axes = plt.subplots(2, len(names), figsize=(7.8, 5.4), sharex=True, sharey=True)
+    for i, tag in enumerate(("A", "B")):
+        for j, n in enumerate(names):
+            ax = axes[i, j]
+            _blend_band(ax)
+            off = d.var[n]["offsets"][(tag, "survey")]
+            for k in KINDS:
+                s = d.sel(tag, kind=k)
+                res = d.measured[s] - (d.var[n]["power_dbm"][s] + off)
+                ax.scatter(dist[s], res, s=1.5, color=KIND_COLOR[k], alpha=0.18, lw=0)
+                x, m, lo, hi = _binned(dist[s], res, edges, min_n=6)
+                ax.plot(x, m, marker="o", ms=2.8, lw=1.3, color=KIND_COLOR[k])
+            ax.axhline(0, color=INK_2, lw=0.8)
+            ax.set_xscale("log")
+            ax.set_xlim(20, 2500)
+            ax.set_ylim(-30, 50)
+            ax.set_title(f"{tag} · {SHORT[n]}", fontsize=8)
+            if j == 0:
+                ax.set_ylabel("measured − model (dB)")
+    fig.supxlabel("ground distance (m, log scale)", fontsize=8.5)
+    h = [Line2D([], [], marker="o", ms=4, color=KIND_COLOR[k], label=KIND_LABEL[k] + ": median per bin") for k in KINDS]
+    fig.legend(handles=h, loc="upper center", ncol=3, fontsize=7.2, bbox_to_anchor=(0.5, 0.0))
+    return _png(fig)
+
+
+def fig_long_range(d, tr) -> str:
+    """The long-range flight second by second: what each model predicts, with the tag's survey
+    offset, and which seconds brought a pulse."""
+    names = [n for n in ("two_ray", "full_bare", "full_forest") if n in d.var]
+    m = tr["flight"] == "long-range"
+    t = (tr["utc_unix_s"][m] - tr["utc_unix_s"][m].min()) / 60.0
+    fig = plt.figure(figsize=(7.8, 6.2))
+    gs = fig.add_gridspec(2, 3, width_ratios=[2.3, 2.3, 1.4], wspace=0.35, hspace=0.35)
+    for i, tag in enumerate(("A", "B")):
+        heard = _heard(d, {"utc_unix_s": tr["utc_unix_s"][m]}, tag, "long-range")
+        ax = fig.add_subplot(gs[i, :2])
+        s = d.sel(tag, "long-range", fit=False, kind=None)
+        tp = (d.pulses.utc_unix_s[s] - tr["utc_unix_s"][m].min()) / 60.0
+        ax.plot(tp, d.measured[s], ".", ms=2.5, color=MEASURED, zorder=4)
+        for n in names:
+            pred = tr[f"{n}__{tag}__power_dbm"][m] + d.var[n]["offsets"][(tag, "survey")]
+            ax.plot(t, pred, lw=1.0, **STYLE[n], zorder=3)
+        ax.plot(t[~heard], np.full((~heard).sum(), ax.get_ylim()[0]), "|", ms=6, color="#c0362c", alpha=0.5)
+        ax.set_title(f"Tag {tag}: long-range flight, models with the surveys' offset")
+        ax.set_ylabel("dBm/Hz")
+        if i == 1:
+            ax.set_xlabel("minutes since take-off (red ticks: seconds with no pulse heard)")
+        bx = fig.add_subplot(gs[i, 2])
+        for n in names:
+            pred = tr[f"{n}__{tag}__power_dbm"][m] + d.var[n]["offsets"][(tag, "survey")]
+            edges = np.arange(np.floor(np.nanmin(pred)), np.ceil(np.nanmax(pred)) + 3, 3.0)
+            xs, ys = [], []
+            for a, b in zip(edges[:-1], edges[1:]):
+                q = (pred >= a) & (pred < b)
+                if q.sum() >= 10:
+                    xs.append(0.5 * (a + b))
+                    ys.append(100.0 * heard[q].mean())
+            bx.plot(xs, ys, lw=1.4, marker="o", ms=2.5, **STYLE[n])
+        bx.set_ylim(-3, 103)
+        bx.set_title("seconds with a pulse", fontsize=8)
+        bx.set_ylabel("%")
+        bx.set_xlabel("model, survey offset (dBm/Hz)", fontsize=7.5)
+    fig.legend(handles=[Line2D([], [], marker=".", ls="", ms=6, color=MEASURED, label="measured pulse")]
+               + _model_handles(d, names), loc="upper center", ncol=4, fontsize=7.2, bbox_to_anchor=(0.5, 0.03))
+    return _png(fig)
 
 
 def fig_measured_map(d) -> str:
@@ -470,35 +716,51 @@ def fig_distance(d) -> str:
     return _png(fig)
 
 
-def fig_along_track(d) -> str:
-    """Each flight in time order: measured pulses and the models."""
-    names = [n for n in ("two_ray", "full_bare", "full_forest", "lvl_full_forest") if n in d.var]
-    fig, axes = plt.subplots(3, 2, figsize=(7.8, 8.4), sharey="col")
+def fig_along_track(d, flights=tuple(FLIGHTS), kind="survey") -> str:
+    """Each flight in time order: measured pulses and the models, with the drone's ground distance
+    from the tag in a strip below each panel."""
+    every = d.sel(fit=False, kind=kind)
+    names = [n for n in ("two_ray", "full_bare", "full_forest", "lvl_full_forest")
+             if n in d.var and np.isfinite(d.var[n]["predicted"][every & np.isin(d.flight, flights)]).any()]
+    rows = len(flights)
+    fig = plt.figure(figsize=(7.8, 3.1 * rows + 0.5))
+    outer = fig.add_gridspec(rows, 2, hspace=0.32, wspace=0.22)
     dist = d.geo["ground_distance_m"]
-    for i, fl in enumerate(FLIGHTS):
+    for i, fl in enumerate(flights):
         for j, tag in enumerate(("A", "B")):
-            ax = axes[i, j]
-            s = d.sel(tag, fl, fit=False)
+            inner = outer[i, j].subgridspec(2, 1, height_ratios=[3.2, 1.0], hspace=0.08)
+            ax = fig.add_subplot(inner[0])
+            dx = fig.add_subplot(inner[1], sharex=ax)
+            s = np.flatnonzero(d.sel(tag, fl, fit=False, kind=kind))
+            s = s[np.argsort(d.pulses.utc_unix_s[s])]
             t = d.pulses.utc_unix_s[s]
             t = (t - t.min()) / 60.0
-            # Shade by ground distance: white inside 250 m, light gray in the blend band, darker beyond.
+            # Shading by ground distance: white inside 250 m, light gray where the two models are
+            # blended (250 to 500 m), darker where the terrain model alone applies (beyond 500 m).
             for a, b, shade in ((250, 500, "#f2f2f2"), (500, 1e9, "#e3e3e3")):
                 inb = (dist[s] >= a) & (dist[s] < b)
                 for seg in _runs(inb):
                     ax.axvspan(t[seg[0]], t[seg[1]], color=shade, lw=0, zorder=0)
             ax.plot(t, d.measured[s], ".", ms=2.4, color=MEASURED, zorder=3)
             for n in names:
-                ax.plot(t, d.var[n]["predicted"][s], lw=1.1, **STYLE[n], zorder=4)
-            ax.set_title(f"Tag {tag}, {fl} flight ({FLIGHT_M[fl]:.0f} m)")
-            if i == 2:
-                ax.set_xlabel("minutes since the first pulse")
+                if np.isfinite(d.var[n]["predicted"][s]).any():
+                    ax.plot(t, d.var[n]["predicted"][s], lw=1.1, **STYLE[n], zorder=4)
+            title = f"{fl} flight ({FLIGHT_M[fl]:.0f} m)" if fl in FLIGHT_M else OTHER_LABEL.get(fl, fl)
+            ax.set_title(f"Tag {tag}, {title}")
+            plt.setp(ax.get_xticklabels(), visible=False)
+            dx.plot(t, dist[s] / 1000.0, ".", ms=1.6, color=INK_2)
+            dx.set_ylim(0, max(0.7, np.nanmax(dist[s]) / 1000.0 * 1.08))
+            dx.grid(True)
             if j == 0:
-                ax.set_ylabel("signal density (dBm/Hz)")
+                ax.set_ylabel("dBm/Hz")
+                dx.set_ylabel("km", fontsize=7.5)
+            if i == rows - 1:
+                dx.set_xlabel("minutes since the first pulse")
     h = [Line2D([], [], marker=".", ls="", ms=6, color=MEASURED, label="measured pulse")] + _model_handles(d, names)
-    h += [plt.Rectangle((0, 0), 1, 1, color="#f2f2f2", label="250–500 m (blend)"),
-          plt.Rectangle((0, 0), 1, 1, color="#e3e3e3", label="beyond 500 m")]
-    fig.legend(handles=h, loc="lower center", ncol=3, fontsize=7.2, bbox_to_anchor=(0.5, -0.05))
-    fig.tight_layout()
+    h += [plt.Rectangle((0, 0), 1, 1, color="#f2f2f2", label="250–500 m: blend of the two models"),
+          plt.Rectangle((0, 0), 1, 1, color="#e3e3e3", label="beyond 500 m: terrain model alone"),
+          Line2D([], [], marker=".", ls="", ms=5, color=INK_2, label="strip: ground distance to the tag (km)")]
+    fig.legend(handles=h, loc="upper center", ncol=3, fontsize=7.2, bbox_to_anchor=(0.5, 0.07 if rows > 1 else 0.02))
     return _png(fig)
 
 
@@ -901,7 +1163,7 @@ nav ol { font-size: 14px; margin-top: 4px; }
 
 def build_html(d, figs: dict[str, str | None], commit: str) -> str:
     dist = d.geo["ground_distance_m"]
-    n_all, n_fit = len(d.pulses), int(d.fit.sum())
+    n_all, n_fit = int((d.kind == "survey").sum()), int(d.fit.sum())
     per = {(t, fl): int(((d.pulses.tag == t) & (d.flight == fl)).sum()) for t in ("A", "B") for fl in FLIGHTS}
     rerun = d.rerun_available
     S = {(n, t): compare.spread(d.var[n]["residual"][d.sel(t)]) for n in _models(d) for t in ("A", "B")}
@@ -937,11 +1199,45 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
             if nh + nm >= 15:
                 heard_min = min(heard_min, 100.0 * nh / (nh + nm))
 
+    extra = {}
+    tr_pred = load_track_predictions()
+    if rerun and tr_pred is not None and (d.kind != "survey").any():
+        names3 = [n for n in ("two_ray", "full_bare", "full_forest") if n in d.var]
+        extra["rl_mad"] = {(n, t): compare.spread(d.var[n]["residual"][d.sel(t, kind="range_line")])["mad_db"]
+                           for n in names3 for t in ("A", "B")}
+        extra["lr_mad"] = {(n, t): compare.spread(d.var[n]["residual"][d.sel(t, kind="long_range")])["mad_db"]
+                           for n in names3 for t in ("A", "B")}
+        extra["lr_excess"] = {(n, t): d.var[n]["offsets"][(t, "long_range")] - d.var[n]["offsets"][(t, "survey")]
+                              for n in names3 for t in ("A", "B")}
+        extra["rl_excess"] = {(n, t): d.var[n]["offsets"][(t, "range_line")] - d.var[n]["offsets"][(t, "survey")]
+                              for n in names3 for t in ("A", "B")}
+        m = tr_pred["flight"] == "long-range"
+        extra["lr_heard"] = {t: 100.0 * _heard(d, {"utc_unix_s": tr_pred["utc_unix_s"][m]}, t, "long-range").mean()
+                             for t in ("A", "B")}
+        dist_lr = {t: tr_pred[f"{t}__ground_distance_m"][m] for t in ("A", "B")}
+        extra["lr_dist"] = {t: (np.nanmin(v), np.nanmax(v)) for t, v in dist_lr.items()}
+        # Along the range line's straight leg: residual before and after each tag's closest approach.
+        t0, t1, (e0, n0), (e1, n1) = range_leg_window(d)
+        en = _enu(d)
+        L = math.hypot(e1 - e0, n1 - n0)
+        leg = {}
+        for t in ("A", "B"):
+            s = d.sel(t, kind="range_line") & (d.pulses.utc_unix_s >= t0) & (d.pulses.utc_unix_s <= t1)
+            x = ((en["east"] - e0) * (e1 - e0) + (en["north"] - n0) * (n1 - n0)) / L
+            te, tn = en["tags"][t]
+            xa = ((te - e0) * (e1 - e0) + (tn - n0) * (n1 - n0)) / L
+            for n in names3:
+                res = d.var[n]["residual"]
+                leg[(n, t)] = (float(np.median(res[s & (x < xa)])), float(np.median(res[s & (x > xa + 50)])),
+                               int((s & (x < xa)).sum()), int((s & (x > xa + 50)).sum()))
+        extra["leg"] = leg
+        extra["leg_km"] = (t1 - t0, L / 1000.0)
+
     parts = []
     P = parts.append
     P("<h1>Predicted and measured signal at Graythwaite, Cumbria</h1>")
     P(f'<div class="meta">uavrt_sim validation report · built {dt.date.today().isoformat()} from commit '
-      f"<code>{html.escape(commit)}</code> · {n_all:,} pulses from the 200, 300 and 400 ft flights of "
+      f"<code>{html.escape(commit)}</code> · {len(d.pulses):,} pulses from five flights of "
       f"2025-11-21 · generated by <code>validation/cumbria/report/build_report.py</code></div>")
     if not rerun:
         P('<div class="box"><b>Draft.</b> This build uses only task w2-2\'s saved per-pulse results, '
@@ -950,9 +1246,11 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
 
     P("<h2 class='summary'>Summary</h2>")
     P("<ul class='lead'>")
-    P(f"<li><b>Every altitude was used.</b> All three survey flights over the two tags (61, 91 and 122 m above "
-      f"take-off) are in the comparison: {n_all:,} confirmed pulses, of which {n_fit:,} were fitted. The other "
-      f"{n_all - n_fit} pulses were heard with the drone less than 6 m above take-off.</li>")
+    P(f"<li><b>Five flights.</b> The three surveys over the two tags (61, 91 and 122 m above take-off, "
+      f"{n_all:,} pulses) are the core of the comparison; most sections use them alone. Two more flights the same "
+      f"day reach further: the range line ({int((d.kind == 'range_line').sum()):,} pulses, out to 1.1 km) and "
+      f"the long-range flight ({int((d.kind == 'long_range').sum()):,} pulses, 1.6 to 2.2 km). Sections "
+      f"@@SEC_RANGE@@ to @@SEC_OFFSETS@@ cover them.</li>")
     P(f"<li><b>The two-ray model alone matches the shape of the measurements.</b> After one constant offset "
       f"per tag, its median residual stays within ±{near_range:.1f} dB of zero in every distance band from 50 to "
       f"500 m. The median residuals of the three flights differ by at most {fl_spread:.1f} dB for either tag, so "
@@ -971,8 +1269,19 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
     P(f"<li><b>Tag B is heard more strongly than predicted when the drone is steeply above it.</b> Tag B minus "
       f"tag A is {bma[-1]:.1f} dB at 60–90° below the drone against {np.nanmedian(bma[:-1]):.1f} dB (median) at "
       f"shallower angles. No model setting tried explains it; it most likely comes from the tag in its burrow.</li>")
+    if extra:
+        P(f"<li><b>Out to 1 km the picture holds.</b> On the range line, with its own offsets, the two-ray model's "
+          f"MAD is {extra['rl_mad'][('two_ray', 'A')]:.1f} dB (tag A) and {extra['rl_mad'][('two_ray', 'B')]:.1f} dB "
+          f"(tag B); the configured full model's is {extra['rl_mad'][('full_forest', 'A')]:.1f} and "
+          f"{extra['rl_mad'][('full_forest', 'B')]:.1f} dB.</li>")
+        P(f"<li><b>At 2 km every model predicts too little signal</b>, if the tags' power was the same as during "
+          f"the surveys. With the surveys' offset, tag B was heard a median {extra['lr_excess'][('two_ray', 'B')]:.0f} dB "
+          f"stronger than the two-ray model predicts, {extra['lr_excess'][('full_bare', 'B')]:.0f} dB stronger than "
+          f"P.1812 over bare ground, and {extra['lr_excess'][('full_forest', 'B')]:.0f} dB stronger than the "
+          f"configured model. The tags had switched to their resting pulse rate by then, which may have changed "
+          f"their power too.</li>")
     P("<li><b>What this cannot show:</b> absolute level. The tags' transmit power is unknown, so every "
-      "comparison here is of shape, after one fitted offset per tag.</li>")
+      "comparison here is of shape, after fitted offsets (one per tag for the surveys).</li>")
     P("</ul>")
 
     P("@@NAV@@")
@@ -986,9 +1295,33 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
       "confirmed pulse with the drone's position, height and attitude at the moment it arrived.</p>")
     P(table(["Flight", "Height above take-off", "Pulses, tag A", "Pulses, tag B"],
             [(fl, f"{FLIGHT_M[fl]:.1f} m", per[("A", fl)], per[("B", fl)]) for fl in FLIGHTS], "num"))
-    P(_figure(figs["site"], "Figure 1. The site.", "Flight tracks of the three flights (one dot per pulse) over a "
-      "shaded relief of the 1 m Environment Agency lidar, sampled every 5 m, with 20 m contours. The three flights "
-      "followed the same horizontal pattern, so the 400 ft track hides the others. Stars: the tags at "
+    if extra:
+        rows5 = []
+        flights_y = compare.load_flights()
+        dist_all = d.geo["ground_distance_m"]
+        for fid, fl in flights_y.items():
+            short = fid.removeprefix("cumbria-2025-11-21-")
+            sA, sB = (d.flight == short) & (d.pulses.tag == "A"), (d.flight == short) & (d.pulses.tag == "B")
+            both = sA | sB
+            rows5.append((html.escape(short), KIND_LABEL.get(fl.get("kind", "survey"), "survey").rstrip("s"),
+                          f"{np.nanmin(dist_all[both]):.0f}–{np.nanmax(dist_all[both]):,.0f} m", int(sA.sum()), int(sB.sum())))
+        P("<p>Two more flights that day used the same tags (task w2-4). The <b>range line</b> (09:35, from a "
+          "launch point 330 m south-southwest of tag A) flew a 200 ft leg north past tag A and back, then at 400 ft "
+          "a leg southwest away from the tags to 1.1 km and one straight 1.4 km leg northeast on course 43°, passing "
+          "about 80 m from both tags. No flight-controller log of it survives, so its times and track come from "
+          "its pulse log (good to about ±1 s). The <b>long-range flight</b> (15:33) was a climb to 125 m from a "
+          "third launch point about 1.9 km south-southwest of the tags, a few circles, and a leg away to 2.25 km. "
+          "Notebook entry 6: “Could lose sig from stronger tag @ 2.17 km. Got weaker tag but intermittently.”</p>")
+        P(table(["Flight", "Kind", "Ground distance to the tags", "Pulses, tag A", "Pulses, tag B"], rows5, "num"))
+        P("<p>Two things differ between the flights. By 15:33 both tags pulsed every 1.007 s instead of 1.505 s; "
+          "they were multi-rate tags that switch to a resting rate after a time without movement, and whether the "
+          "resting mode also changes the transmitted power is not known. And on the range line the noise floor "
+          "was 2 to 4 dB lower than on the other flights at the same receiver setting, for no recorded reason. So "
+          "each kind of flight gets its own offset per tag (section 2), and comparing the offsets is itself a "
+          "result (section @@SEC_OFFSETS@@).</p>")
+    P(_figure(figs["site"], "Figure 1. The site.", "All five flights over a shaded relief of the 1 m Environment Agency lidar, sampled every 5 m, with 20 m contours. Dots: the three surveys' pulses "
+      "(the surveys followed the same horizontal pattern, so the 400 ft flight hides the others). Lines: the airborne tracks of "
+      "the range line and the long-range flight. Stars: the tags at "
       "their notebook positions. Dotted and dashed circles: 250 m and 500 m from each tag, where the near model hands "
       "over to the terrain model."))
     P(_figure(figs["measured_map"], "Figure 2. Measured signal.", "Each pulse at the drone's position, colored by "
@@ -1014,6 +1347,9 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
     P("<p>For a normal distribution the standard deviation is 1.4826 MAD. Medians in bins carry the large-sample "
       "standard error (Kendall and Stuart, 1977, §10.10):</p>")
     P(eq(r"\mathrm{SE}\left[\operatorname{median}\right] = \sqrt{\pi/2}\;\frac{1.4826\,\mathrm{MAD}}{\sqrt{n}}"))
+    P("<p>The surveys share one offset per tag. The range line and the long-range flight each get their own, "
+      "fitted the same way on their own pulses (section 1 says why). Sections before "
+      "@@SEC_RANGE@@ use the surveys alone.</p>")
     P(f"<p><b>Fitted pulses.</b> {n_fit:,} of the {n_all:,} pulses: those with the drone at least 6 m above "
       "take-off. Below that the antenna, 5 m under the drone, is on or near the ground.</p>")
 
@@ -1084,9 +1420,18 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
 
     # 5 ------------------------------------------------------------------------------------------
     P("<h2>Each flight in time order</h2>")
-    P("<p>The same data as the drone flew it: each leg toward and away from a tag shows as a rise and fall. "
-      "Shading marks when the drone was in the blend band or beyond. The rise at the start of each panel is "
-      "the climb after take-off, about 250 m from the tags.</p>")
+    P("<p>The same data as the drone flew it. The survey was a lawnmower pattern, so on every leg the drone "
+      "flew away from the tags toward the eastern turn and back. The dips in both the measurements and the "
+      "models are mostly those far ends of the legs, 300 to 520 m from the tags; the strip under each panel gives the "
+      "ground distance so each dip can be matched to it. The light gray shading marks when the drone was 250 to "
+      "500 m from the tag, where the link model blends the two-ray and P.1812 losses (section 3, \"The blend\"); "
+      "the darker shading marks beyond 500 m, where P.1812 alone applies. The deep extra dips of the configured "
+      "model fall in those shaded stretches: that is the clutter effect of section 8. The rise at the start of "
+      "each panel is the climb after take-off, about 250 m from the tags.</p>")
+    P("<p>One dip is in the model but not the measurements. Where the drone passes almost straight over tag B "
+      "(about 15 m away, 80° below the drone, on the 300 and 400 ft flights), the model falls into the hanging "
+      "dipole's null straight down, while the receiver heard tag B near its strongest. This is the excess of "
+      "section 9.</p>")
     P(_figure(figs["along"], "Figure 4. Measured pulses and the models along each flight.",
               "Rows: the 200, 300 and 400 ft flights; columns: the two tags. Includes the pulses heard below 6 m, "
               "which were not fitted (start and end of each flight)."))
@@ -1188,12 +1533,91 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
               "A gap of k pulse intervals (1.505 s) between confirmed pulses counts k − 1 missed pulses, placed at "
               "the mean distance of the pulses either side. Gaps over 60 s are left out."))
 
+    if extra:
+        P("<h2>The range line</h2>")
+        P(f"<p>The range line reaches 1.1 km, about twice as far as the surveys, with the same tags in the same "
+          f"places, earlier the same morning. Fitted with its own offsets, the residual spread (MAD) is "
+          f"{extra['rl_mad'][('two_ray', 'A')]:.1f} and {extra['rl_mad'][('two_ray', 'B')]:.1f} dB for the two-ray model "
+          f"(tags A and B), {extra['rl_mad'][('full_bare', 'A')]:.1f} and {extra['rl_mad'][('full_bare', 'B')]:.1f} dB for "
+          f"P.1812 over bare ground, and {extra['rl_mad'][('full_forest', 'A')]:.1f} and "
+          f"{extra['rl_mad'][('full_forest', 'B')]:.1f} dB for the configured full model.</p>")
+        P(_figure(figs["along_rl"], "Figure 15. The range line in time order.",
+                  "As figure 4: measured pulses and the models (each with the range line's own offsets), with the "
+                  "drone's ground distance from the tag in the strip below. The deep trough near 7 minutes is the leg "
+                  "southwest to 1.1 km."))
+        lg = extra["leg"]
+        P(f"<p>The straight leg, flown at 122 m on course 43° for {extra['leg_km'][1]:.1f} km "
+          f"({extra['leg_km'][0]:.0f} s), is the cleanest distance test in the data: one height, one line, toward "
+          f"and past both tags. Once the drone is past a tag, the signal falls off faster than any model predicts. "
+          f"For the two-ray model the median residual is {lg[('two_ray', 'A')][0]:+.1f} dB before the closest "
+          f"approach to tag A and {lg[('two_ray', 'A')][1]:+.1f} dB more than 50 m after it "
+          f"({lg[('two_ray', 'A')][3]} pulses); for tag B, {lg[('two_ray', 'B')][0]:+.1f} and "
+          f"{lg[('two_ray', 'B')][1]:+.1f} dB ({lg[('two_ray', 'B')][3]} pulses). P.1812 over bare ground gives "
+          f"{lg[('full_bare', 'A')][1]:+.1f} and {lg[('full_bare', 'B')][1]:+.1f} dB after the tags. The pulses past "
+          f"the tags are few, and the cause is not known: the tags' surroundings, the terrain northeast of them, or "
+          f"the hanging antenna's attitude as the drone flies away from them are all possible.</p>")
+        P(_figure(figs["range_leg"], "Figure 16. Signal along the range line's straight leg.",
+                  "Pulses heard on the 1.4 km leg northeast at 122 m, against position along the leg. Dashed line: "
+                  "the point of closest approach to the tag. Models with the range line's own offsets."))
+
+        P("<h2>The long-range flight</h2>")
+        P(f"<p>From 1.6 to 2.2 km (tag A {extra['lr_dist']['A'][0]:,.0f}–{extra['lr_dist']['A'][1]:,.0f} m, tag B "
+          f"{extra['lr_dist']['B'][0]:,.0f}–{extra['lr_dist']['B'][1]:,.0f} m while airborne), a pulse was heard in "
+          f"{extra['lr_heard']['A']:.0f}% of the airborne seconds for tag A and {extra['lr_heard']['B']:.0f}% for tag B. "
+          f"The notebook's “could lose sig from stronger tag @ 2.17 km” does not match the log: tag B, the stronger, "
+          f"was heard to the farthest point flown. Tag A's pulses are the few strongest of those that arrived, so "
+          f"its median measured level is biased upward and its offset on this flight cannot be trusted.</p>")
+        P(f"<p>Figure 17 tests the models without fitting anything to this flight: each model is run every "
+          f"second along the track and shifted by the tag's <i>survey</i> offset. If the tags transmitted as "
+          f"during the surveys, a correct model would run through tag B's pulses. For tag B, the two-ray model falls "
+          f"{extra['lr_excess'][('two_ray', 'B')]:.0f} dB short, P.1812 over bare ground "
+          f"{extra['lr_excess'][('full_bare', 'B')]:.0f} dB, and the configured model "
+          f"{extra['lr_excess'][('full_forest', 'B')]:.0f} dB. With the flight's own offset the spread about the "
+          f"models is small (MAD {extra['lr_mad'][('two_ray', 'B')]:.1f}, {extra['lr_mad'][('full_bare', 'B')]:.1f} and "
+          f"{extra['lr_mad'][('full_forest', 'B')]:.1f} dB), because over this short range of distances every "
+          f"model's shape is nearly flat.</p>")
+        P("<p>Which seconds brought a pulse does not separate the models. Each predicts tag A weaker than tag B "
+          "here, by 9 to 18 dB depending on the model, and tag A was heard in about one airborne second in ten "
+          "against nearly every second for tag B. Each model is therefore consistent with one detection threshold "
+          "somewhere between its predictions for the two tags.</p>")
+        P(_figure(figs["long_range"], "Figure 17. The long-range flight, second by second.",
+                  "Left: each model along the airborne track with the tag's survey offset, the pulses heard (black), "
+                  "and the seconds with no pulse heard (red ticks). Right: the share of seconds with a pulse against "
+                  "the model's prediction, in 3 dB bins."))
+
+        P("<h2>All five flights against distance</h2>")
+        P("<p>With the surveys' offset applied to every flight, the residual against distance shows each "
+          "model's distance dependence from 20 m to 2.2 km in one picture. This assumes the tags' power and the "
+          "receiver's calibration were the same on all five flights, which section 1 gives reasons to doubt.</p>")
+        P(_figure(figs["all_distance"], "Figure 18. Residual against distance, every flight, surveys' offsets.",
+                  "Points: pulses; lines: medians in logarithmic distance bins, one color per kind of flight. Gray: "
+                  "250–500 m, where the two models are blended."))
+
+        P("<h2>Offsets by flight</h2>")
+        P("<p>Each kind of flight's fitted offset, and its difference from the surveys'. With no change of tag "
+          "power or receiver, a correct model would give the same offset for every flight; a positive difference "
+          "means that flight's tags were heard more strongly than the model predicts relative to the surveys.</p>")
+        orows = []
+        for n in [n for n in ("two_ray", "full_bare", "full_forest") if n in d.var]:
+            for t in ("A", "B"):
+                o = d.var[n]["offsets"]
+                orows.append((swatch(d, n), t, _f(o[(t, "survey")]), _f(o[(t, "range_line")]), _f(o[(t, "long_range")]),
+                               f"{extra['rl_excess'][(n, t)]:+.1f}", f"{extra['lr_excess'][(n, t)]:+.1f}"
+                               + (" *" if t == "A" else "")))
+        P(table(["Model", "Tag", "Surveys (dB)", "Range line (dB)", "Long range (dB)", "Range line − surveys",
+                 "Long range − surveys"], orows, "num"))
+        P(f"<p class='eqnote'>* Tag A on the long-range flight: a pulse in only {extra['lr_heard']['A']:.0f}% of airborne "
+          "seconds, so the offset is biased "
+          "upward. The range line's offsets differ from the surveys' by different amounts for the two tags, so a "
+          "change of receiver gain alone (which would move both equally) does not explain them.</p>")
+
     P("<h2>Limits of this comparison</h2>")
     P("<ul>"
       "<li><b>Absolute level is not tested.</b> Transmit power, cable loss and the receiver's calibration are "
       "unknown; one offset per tag absorbs them.</li>"
-      f"<li><b>Detection bias</b> is small here: by the gaps in the pulse sequence, at least {heard_min:.0f}% of "
-      "each tag's pulses were heard in every distance bin with enough pulses to say (figure 14). Where pulses "
+      f"<li><b>Detection bias</b> is small on the surveys: by the gaps in the pulse sequence, at least {heard_min:.0f}% of "
+      "each tag's pulses were heard in every distance bin with enough pulses to say (figure 14). It is large for "
+      "tag A on the long-range flight (section @@SEC_LR@@). Where pulses "
       "are missed, the measured median is biased upward. Gaps longer than 60 s are not counted, so a tag lost "
       "for a whole leg would not show.</li>"
       "<li><b>Tag positions</b> are from a phone or handheld GPS under trees; task w2-2 found that moves of up to "
@@ -1202,6 +1626,10 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
       "and the 5.0 m antenna drop are not measured. The tags' heights (0.05 m) and orientation are assumptions.</li>"
       "<li><b>Fading</b> is not modeled; the residual spread of about 4–6 dB MAD includes it, and bounds it from "
       "above.</li>"
+      "<li><b>The range line</b> has no flight-controller log; its positions and heights come from the pulse "
+      "log, its times are good to about ±1 s.</li>"
+      "<li><b>The tags' resting mode</b> on the long-range flight may have changed their power; the comparison "
+      "across flights in sections @@SEC_LR@@ to @@SEC_OFFSETS@@ depends on it not having done so.</li>"
       "<li><b>One site, one day, two tags.</b></li>"
       "</ul>")
 
@@ -1223,6 +1651,11 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
 
     body = re.sub(r"<h2>(.*?)</h2>", number, body)
     nav = "".join(f'<li><a href="#s{i + 1}">{t}</a></li>' for i, t in enumerate(titles))
+    num = {t: i + 1 for i, t in enumerate(titles)}
+    for key, title in (("RANGE", "The range line"), ("LR", "The long-range flight"),
+                       ("ALL", "All five flights against distance"), ("OFFSETS", "Offsets by flight")):
+        if title in num:
+            body = body.replace(f"@@SEC_{key}@@", str(num[title]))
     body = body.replace("@@NAV@@", f"<nav><b>Contents</b><ol>{nav}</ol></nav>")
     return (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
             f"content='width=device-width, initial-scale=1'><title>Graythwaite validation report</title>"
@@ -1261,6 +1694,10 @@ def build() -> None:
         "angle": fig_angle(d), "resid_map": fig_residual_map(d), "slope": fig_slope(d),
         "detection": fig_detection(d),
     }
+    tr = load_track_predictions()
+    if tr is not None and (d.kind != "survey").any():
+        figs.update({"along_rl": fig_along_track(d, ("range-line",), kind="range_line"), "range_leg": fig_range_leg(d),
+                     "long_range": fig_long_range(d, tr), "all_distance": fig_all_distance(d)})
     page = build_html(d, figs, _commit())
     out = HERE / "report.html"
     out.write_text(page)
