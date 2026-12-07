@@ -168,9 +168,10 @@ mortality rate the whole flight, which wildlife collars typically switch to afte
 some hours (this collar's trigger time is not recorded). The day before, the notebook already
 listed "Hazel's dropped collar 54.27464, -2.9636", 12.9 m from where it was found. The time it was
 found is not written: "11:06am" comes before the flight in the entry, so it is probably when the
-scan was planned, and the finding was after the flight landed at about 11:35. The half-legible
-"found after rate change when ..." suggests its rate changed back when it was handled; that is a
-reading, not a check.
+scan was planned, and the finding was after the flight landed at about 11:35. Michael (2026-12-07): he
+found it with a handheld receiver under leaf litter, where he could not see it, and the line
+"found after rate change when ..." notes that he found it when he bumped it and its pulse rate
+changed.
 
 ## The found position
 
@@ -183,8 +184,9 @@ Three records, all within 13 m (`checks_output.txt` section 11):
 | Notebook p7R, 2025-11-19, "For tomorrow ... Hazel's dropped collar" | 54.27464 | -2.9636 | 12.9 m east |
 
 The notebook's found position is used. The MapLog row differs only in the fifth decimal of
-longitude, which looks like a transcription difference; which is right was not checked. How the
-position was measured is not recorded, nor where the 2025-11-19 position came from.
+longitude, which looks like a transcription difference; which is right was not checked. The position
+was measured with the GPS on Michael's watch (Michael, 2026-12-07). Where the 2025-11-19 position
+came from is not recorded.
 
 ## The slope
 

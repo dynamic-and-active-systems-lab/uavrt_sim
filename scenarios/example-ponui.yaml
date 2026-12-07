@@ -1,11 +1,12 @@
-# Example scenario, to show the format. Every number is a placeholder, not a recommendation.
+# Example scenario, to show the format. Every number is a placeholder, not a recommendation,
+# except the tag's position: where Mauri was found in a burrow on 2025-03-23 (validation/ponui/tags.yaml).
 name: example-ponui
 seed: 12345
 site: ../sites/ponui/site.yaml
 tags:
   - id: kiwi-1
-    lat_deg: -36.870
-    lon_deg: 175.190
+    lat_deg: -36.886383
+    lon_deg: 175.178570
     height_agl_m: 0.05
     frequency_hz: 150.123e6
     eirp_dbm: -20

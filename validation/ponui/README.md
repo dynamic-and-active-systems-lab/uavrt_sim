@@ -85,7 +85,9 @@ Hakopa ... RTL because launch site was closer"), is left out on Michael's instru
 - Found (p8R, bracketed with "Wrong page - move 2 pgs up", matching the bracket on p9R after
   flight 4): "Tracked w/ Stephen but bird @ 36.887851 175.184943 wasn't Hakopa. It was a
   different bird w/ CH 19 tag -> bird Meriam". The bird's name is hard to read. So the tag the
-  drone heard was CH19's frequency, worn by a bird other than the one on the day's list.
+  drone heard was CH19's frequency, worn by a bird other than the one on the day's list. Michael
+  (2026-12-07): the individuals were mixed up that day, but the frequency was right, so the radio
+  data belong to the bird that was found.
 
 **2025-03-23, Mauri (160.1716 MHz).** p12R: "Come to Kauri to get broader scan. Found Mauri @
 160.171 (CH 5 is @ 160.170). Launch @ 36.888781, 175.179775." Then flight 1, "Planned big scan.
@@ -262,7 +264,7 @@ peaked at about -88 dBm.
   the found position. The time the bird was found is not written, only that it was after flight
   4, which landed at 12:44 local.
 - **Mauri, day 8.** In a burrow by day, found about an hour after the first flight took off and
-  about 10 minutes after the last landed ("11:32 pm" as written, which can only be 11:32 am).
+  about 10 minutes after the last landed ("11:32 pm" as written; Michael confirmed on 2026-12-07 that it is 11:32 am).
   Flights 2 and 3 peaked 47 m and 19 m from the found position. Unlikely to have moved.
 
 ## Elevation coverage
@@ -324,3 +326,13 @@ flight times (9), the bounding boxes (10), and the site, tiles, terrain heights 
 (11). `build_dataset.py --check` confirms the files re-create byte for byte. Not checked by any
 script: the reading of the notebook (by eye), the setup facts taken from the hub's documents,
 and what the birds were under, which comes from Michael.
+
+## Answers from Michael, 2026-12-07
+
+- All found positions (CH19's and Mauri's here, and Hazel's collar in `validation/cumbria-dropped-tag/`)
+  were measured with the GPS on Michael's watch, the same watch that gave the Cumbria test tags'
+  positions.
+- CH19: the individuals were mixed up that day, but the frequency was right, so the radio data
+  belong to the bird that was found.
+- Mauri: the notebook's "11:32 pm" is a typo for 11:32 am.
+- The transmitters' makes and powers are not known.
