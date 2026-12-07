@@ -1,6 +1,6 @@
 # Field tests for the propagation model
 
-**Purpose:** settle what the existing data cannot. Five open questions, one test each. They can be
+**Purpose:** settle what the existing data cannot. Six open questions, five tests. They can be
 run together in two days at one site, before or during the March 2027 New Zealand trip.
 
 ## What the existing data leave open
@@ -13,12 +13,15 @@ From the Graythwaite validation report (`validation/cumbria/report/`) and tasks 
 2. **Power in mortality mode.** By the long-range flight both tags had switched to their 1 s
    mortality rate. Whether the power also changed is unknown, so the 2 km comparison holds only on
    that assumption.
-3. **The drone antenna's real pattern.** The model's hanging dipole has an exact null straight down.
+3. **Direction at the tag.** Task w2-6 found Cumbria tag B 11 dB stronger with the drone north
+   of it than south, at the same steep angles. A cover that depends only on elevation cannot do
+   that; the whip's orientation (contract section 9, gap 5) or shielding on one side could.
+4. **The drone antenna's real pattern.** The model's hanging dipole has an exact null straight down.
    Over tag B the receiver heard the tag near its strongest there. The cause could be the antenna
    swinging, current on the coax, or the tag's surroundings.
-4. **Distance beyond 1 km in one mode, with the drone's track logged.** The range line has no
+5. **Distance beyond 1 km in one mode, with the drone's track logged.** The range line has no
    flight-controller log; the long-range flight was in mortality mode.
-5. **Steep ground.** The sloped ground plane (contract section 6, rule 6) has one test so far, Hazel's
+6. **Steep ground.** The sloped ground plane (contract section 6, rule 6) has one test so far, Hazel's
    dropped collar, from a single search flight.
 
 ## Before going
@@ -32,7 +35,7 @@ From the Graythwaite validation report (`validation/cumbria/report/`) and tasks 
 - **Logs:** the flight-controller (PX4) log of every flight must be kept; two of the Cumbria data sets
   have none. Check the SD card has room.
 - **Recording sheet** per tag placement: watch GPS position (as at Cumbria), photos of the spot in four
-  directions and straight up, the whip's direction, what covers it and the canopy's height (a range
+  directions and straight up, the whip's compass direction, what covers it and the canopy's height (a range
   finder or an estimate), time placed, time moved, and the pulse rate heard at placement.
 
 ## Test 1: bench, power in each mode (no drone)
@@ -58,14 +61,17 @@ so the difference is the cover's loss against angle, with everything else the sa
 2. **Pattern, flown twice:** circles centered on the tag at 50, 100, 200 and 400 m radius, at 30, 60 and
    120 m above take-off, plus three straight passes over the tag at 60 m. About 25 minutes in all at 10 m/s (14 km of circles);
    split over batteries as needed, keeping the order the same both times.
-3. **Run 1:** tag on the open ground, whip lying flat, direction noted. **Run 2:** the same tag, the
-   same direction, under the cover. Check the pulse rate before each run.
-4. **Result:** at each angle, the median of run 2 minus run 1 is the cover loss, with no model involved.
-   Compare with P.833 and the values w2-6 fits.
+3. **Run 1:** tag on the open ground, whip lying flat, its direction noted with a compass.
+   **Run 2:** the same, with the whip turned 90 degrees. **Run 3:** the same tag, in run 1's
+   direction, under the cover. Check the pulse rate before each run.
+4. **Result:** at each angle and direction around the tag, run 2 minus run 1 is the whip's own
+   pattern and run 3 minus run 1 the cover's loss, with no model involved. Settles questions 1 and
+   3. Compare with P.833 and with task w2-6, which found no elevation-dependent cover loss at
+   Cumbria.
 
 ## Test 3: overhead passes in the open
 
-Settles question 3. Part of test 2's run 1, with more passes.
+Settles question 4. Part of test 2's run 1, with more passes.
 
 1. With the tag in the open, fly ten straight passes over it at 30, 60 and 120 m, in four headings, at
    two speeds (slow, about 3 m/s, and survey speed).
@@ -76,7 +82,7 @@ Settles question 3. Part of test 2's run 1, with more passes.
 
 ## Test 4: a long straight line
 
-Settles question 4.
+Settles question 5.
 
 1. Tag in the open, in normal mode (check the rate just before take-off; wake it if needed).
 2. One straight line at 120 m from 50 m to as far as allowed, 2 to 3 km, out and back, past the tag
@@ -88,7 +94,7 @@ Settles question 4.
 
 ## Test 5: a steep slope
 
-Settles question 5.
+Settles question 6.
 
 1. A tag on a slope of 20 to 30 degrees, in the open if possible.
 2. Circles at 100 and 200 m radius and 60 m above take-off, plus passes up and down the fall line.
