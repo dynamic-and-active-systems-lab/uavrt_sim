@@ -1,4 +1,4 @@
-"""Build the Graythwaite validation report: report.html (self-contained) and report.pdf.
+"""Build the validation report (Graythwaite flights and the found tags): report.html (self-contained) and report.pdf.
 
 Two steps, run from the repository root:
 
@@ -65,19 +65,20 @@ TERRAIN_STEP_M = 5.0  # map grid for the figures only
 # Variants evaluated with the current link model. Each changes one thing from task w2-2's
 # baseline scenario (validation/cumbria/comparison/scenario.yaml).
 VARIANTS = (
-    ("full_forest", "Full model, site as configured", "two-ray inside 250 m, P.1812 beyond 500 m, "
-     "blended between; forest clutter 15 m on every lidar point"),
-    ("full_bare", "Full model, no clutter", "as above, with the site's clutter removed, so P.1812 "
-     "sees the bare lidar ground"),
+    ("full_forest", "Full model, forest clutter on the path (old default)", "two-ray inside 250 m, "
+     "P.1812 beyond 500 m, blended between; the site's forest clutter, 15 m, on every lidar point of "
+     "the path (propagation.path_clutter: true; the default until 2026-12-07)"),
+    ("full_bare", "Full model (current default)", "as above, with no clutter on the path, so P.1812 "
+     "sees the bare lidar ground (contract section 6, rule 3)"),
     ("two_ray", "Two-ray alone", "the near model at every distance (blend pushed beyond the "
      "farthest pulse)"),
 )
 # Variants from task w2-2's run (level near plane, terrain profiles at 31 m).
 LEVEL_VARIANTS = (
-    ("lvl_full_forest", "Full model, as configured, level plane (#18)", ""),
+    ("lvl_full_forest", "Full model, forest clutter on the path, level plane (#18)", ""),
     ("lvl_two_ray", "Two-ray alone, level plane (#18)", ""),
 )
-SHORT = {"full_forest": "Full model, forest clutter", "full_bare": "Full model, no clutter",
+SHORT = {"full_forest": "Full, path clutter (old)", "full_bare": "Full model (default)",
          "two_ray": "Two-ray alone", "lvl_full_forest": "Full, forest, level (#18)",
          "lvl_two_ray": "Two-ray, level (#18)"}
 KINDS = ("survey", "range_line", "long_range")
@@ -1161,7 +1162,7 @@ nav ol { font-size: 14px; margin-top: 4px; }
 """
 
 
-def build_html(d, figs: dict[str, str | None], commit: str) -> str:
+def build_html(d, figs: dict[str, str | None], commit: str, fd=None) -> str:
     dist = d.geo["ground_distance_m"]
     n_all, n_fit = int((d.kind == "survey").sum()), int(d.fit.sum())
     per = {(t, fl): int(((d.pulses.tag == t) & (d.flight == fl)).sum()) for t in ("A", "B") for fl in FLIGHTS}
@@ -1200,6 +1201,7 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
                 heard_min = min(heard_min, 100.0 * nh / (nh + nm))
 
     extra = {}
+    found_summary = {}
     tr_pred = load_track_predictions()
     if rerun and tr_pred is not None and (d.kind != "survey").any():
         names3 = [n for n in ("two_ray", "full_bare", "full_forest") if n in d.var]
@@ -1256,29 +1258,44 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
       f"500 m. The median residuals of the three flights differ by at most {fl_spread:.1f} dB for either tag, so "
       f"the model also gets the change with height right. The typical scatter about the model (MAD) is "
       f"{S[(tr, 'A')]['mad_db']:.1f} dB for tag A and {S[(tr, 'B')]['mad_db']:.1f} dB for tag B.</li>")
-    P(f"<li><b>The full model, as the site is configured, predicts too little signal beyond the blend.</b> "
-      f"Its median residual beyond 400 m is {far_ff['A']:+.1f} dB (tag A) and {far_ff['B']:+.1f} dB (tag B). "
+    P(f"<li><b>With the site's forest clutter on the path (the default until this report), the full model "
+      f"predicts too little signal beyond the blend.</b> Its median residual beyond 400 m is {far_ff['A']:+.1f} dB (tag A) and {far_ff['B']:+.1f} dB (tag B). "
       f"There, P.1812's loss exceeds the two-ray loss by a median {gap_ff:.1f} dB"
       + (f"; with the clutter removed the gap is {gap_fb:.1f} dB" if gap_fb is not None else "")
-      + ". The site file's clutter, forest 15 m high on every lidar point, was a guess.</li>")
+      + ". The site file's clutter, forest 15 m high on every lidar point, was a guess. Clutter on the path is "
+      "now off by default (contract section 6, rule 3).</li>")
     if "full_bare" in d.var:
-        P(f"<li><b>Without the clutter, the full model does as well as the two-ray model:</b> MAD "
+        P(f"<li><b>The full model as it now stands, with no clutter on the path, does as well as the two-ray "
+          f"model:</b> MAD "
           f"{S[('full_bare', 'A')]['mad_db']:.1f} dB (tag A) and {S[('full_bare', 'B')]['mad_db']:.1f} dB (tag B), with "
           f"P.1812 a median {gap_fb:.1f} dB from the two-ray model where both apply. At these distances (under "
           f"{np.nanmax(dist[d.fit]):.0f} m) P.1812 over bare ground adds little to the two-ray loss.</li>")
+    if fd is not None:
+        _fst = {t: compare.spread(fd.residual["full_bare"][fd.sel(t)])["mad_db"] for t in fd.tags}
+        _hz = fd.sel("hazel")
+        _sl = fd.cols["near_plane_slope_deg"][_hz]
+        _ud = abs(float(np.median(fd.residual["two_ray"][_hz][_sl > 5])) - float(np.median(fd.residual["two_ray"][_hz][_sl < -5])))
+        P(f"<li><b>Three tags found on the ground after drone searches agree with this</b> (section "
+          f"@@SEC_FOUND@@): MAD {_fst['mauri']:.1f} dB for a kiwi in a burrow on Ponui, {_fst['hazel']:.1f} dB for a "
+          f"dropped collar on a 34° slope in Cumbria, and {_fst['ch19']:.1f} dB, with a wider tail, for a kiwi "
+          f"under a bush heard with an untrimmed antenna. On the slope, the drone uphill and downhill of the "
+          f"collar give median residuals {_ud:.1f} dB apart, the first test of the sloped ground plane on steep "
+          f"ground.</li>")
     P(f"<li><b>Tag B is heard more strongly than predicted when the drone is steeply above it.</b> Tag B minus "
       f"tag A is {bma[-1]:.1f} dB at 60–90° below the drone against {np.nanmedian(bma[:-1]):.1f} dB (median) at "
-      f"shallower angles. No model setting tried explains it; it most likely comes from the tag in its burrow.</li>")
+      f"shallower angles. A cover loss that depends on elevation does not explain it (task w2-6); it depends on "
+      f"direction, and Michael's photos show tag B's whip under the edge of a rock slab leaning over it from the "
+      f"south-southeast and tag A under an upturned root plate (section 9).</li>")
     if extra:
         P(f"<li><b>Out to 1 km the picture holds.</b> On the range line, with its own offsets, the two-ray model's "
           f"MAD is {extra['rl_mad'][('two_ray', 'A')]:.1f} dB (tag A) and {extra['rl_mad'][('two_ray', 'B')]:.1f} dB "
-          f"(tag B); the configured full model's is {extra['rl_mad'][('full_forest', 'A')]:.1f} and "
+          f"(tag B); with forest clutter on the path the full model's is {extra['rl_mad'][('full_forest', 'A')]:.1f} and "
           f"{extra['rl_mad'][('full_forest', 'B')]:.1f} dB.</li>")
         P(f"<li><b>At 2 km every model predicts too little signal</b>, if the tags' power was the same as during "
           f"the surveys. With the surveys' offset, tag B was heard a median {extra['lr_excess'][('two_ray', 'B')]:.0f} dB "
           f"stronger than the two-ray model predicts, {extra['lr_excess'][('full_bare', 'B')]:.0f} dB stronger than "
-          f"P.1812 over bare ground, and {extra['lr_excess'][('full_forest', 'B')]:.0f} dB stronger than the "
-          f"configured model. The tags had switched to their resting pulse rate by then, which may have changed "
+          f"the current full model, and {extra['lr_excess'][('full_forest', 'B')]:.0f} dB stronger than the "
+          f"full model with forest clutter on the path. The tags had switched to their mortality-mode pulse rate by then, which may have changed "
           f"their power too.</li>")
     P("<li><b>What this cannot show:</b> absolute level. The tags' transmit power is unknown, so every "
       "comparison here is of shape, after fitted offsets (one per tag for the surveys).</li>")
@@ -1314,8 +1331,8 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
           "Notebook entry 6: “Could lose sig from stronger tag @ 2.17 km. Got weaker tag but intermittently.”</p>")
         P(table(["Flight", "Kind", "Ground distance to the tags", "Pulses, tag A", "Pulses, tag B"], rows5, "num"))
         P("<p>Two things differ between the flights. By 15:33 both tags pulsed every 1.007 s instead of 1.505 s; "
-          "they were multi-rate tags that switch to a resting rate after a time without movement, and whether the "
-          "resting mode also changes the transmitted power is not known. And on the range line the noise floor "
+          "this is the tags' mortality mode (notebook, 2025-11-17), which they enter after lying still for some "
+          "time, and whether it also changes the transmitted power is not known. And on the range line the noise floor "
           "was 2 to 4 dB lower than on the other flights at the same receiver setting, for no recorded reason. So "
           "each kind of flight gets its own offset per tag (section 2), and comparing the offsets is itself a "
           "result (section @@SEC_OFFSETS@@).</p>")
@@ -1459,7 +1476,7 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
       "between models because their mean levels differ.</p>")
     P(_figure(figs["scatter"], "Figure 7. Measured against predicted, every fitted pulse.",
               "Black line: one to one. Color: ground distance. Points far below the line beyond 500 m in the "
-              "configured model are the clutter effect of section 8."))
+              "forest-clutter variant are the clutter effect of section 8."))
     P(_figure(figs["hist"], "Figure 8. Distribution of residuals.", "Normalized histograms of measured minus model."))
 
     # 8 ------------------------------------------------------------------------------------------
@@ -1494,6 +1511,19 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
     P(table(["Angle below horizontal"] + [f"{r['bin_lo_deg']:.0f}–{r['bin_hi_deg']:.0f}°" for r in a_rows],
             [("pulses, A / B", *[f"{x['n']} / {y['n']}" for x, y in zip(a_rows, b_rows)]),
              (f"B − A, {d.labels[tr]} (dB)", *[_f(v) for v in bma])], "num"))
+    P("<p><b>What the excess is.</b> Task w2-6 (<code>validation/cumbria/cover_fit/</code>) fitted a loss in "
+      "the vegetation over each tag that depends on the angle (ITU-R P.833-10, contract section 6, rule 9) and "
+      "found that it does not improve the fit on the surveys or on the range line; the default values make it "
+      "worse. Tag B's excess depends on direction instead: at 60 to 83 degrees above it, the drone heard it "
+      "15.4 dB above the model from the leg 14 m north of it and 4.5 dB from the legs to the south. Michael's "
+      "photos of 2025-11-21 (described in <code>validation/cumbria/tags.yaml</code>) show why that is plausible: "
+      "tag B's whip lay under the edge of a rock slab leaning over it from the south-southeast, so a steep path "
+      "south passes through rock and one north clears it; tag A lay under the soil and roots of an upturned "
+      "root plate, above and to the northwest of it, where all of its steep pulses came from. Neither is "
+      "measured, and the hanging antenna's swing near its null could add to it. A tag tucked into real cover "
+      "can vary by about 10 dB with direction from things within a meter of it that no map shows; the "
+      "simulator treats that as variation from tag to tag (the fading phase), and test 2 of "
+      "<code>docs/field-test-plan.md</code> measures it.</p>")
 
     # 10 -----------------------------------------------------------------------------------------
     P("<h2>Residuals on the map</h2>")
@@ -1539,8 +1569,8 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
           f"places, earlier the same morning. Fitted with its own offsets, the residual spread (MAD) is "
           f"{extra['rl_mad'][('two_ray', 'A')]:.1f} and {extra['rl_mad'][('two_ray', 'B')]:.1f} dB for the two-ray model "
           f"(tags A and B), {extra['rl_mad'][('full_bare', 'A')]:.1f} and {extra['rl_mad'][('full_bare', 'B')]:.1f} dB for "
-          f"P.1812 over bare ground, and {extra['rl_mad'][('full_forest', 'A')]:.1f} and "
-          f"{extra['rl_mad'][('full_forest', 'B')]:.1f} dB for the configured full model.</p>")
+          f"the current full model, and {extra['rl_mad'][('full_forest', 'A')]:.1f} and "
+          f"{extra['rl_mad'][('full_forest', 'B')]:.1f} dB with forest clutter on the path.</p>")
         P(_figure(figs["along_rl"], "Figure 15. The range line in time order.",
                   "As figure 4: measured pulses and the models (each with the range line's own offsets), with the "
                   "drone's ground distance from the tag in the strip below. The deep trough near 7 minutes is the leg "
@@ -1552,7 +1582,7 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
           f"For the two-ray model the median residual is {lg[('two_ray', 'A')][0]:+.1f} dB before the closest "
           f"approach to tag A and {lg[('two_ray', 'A')][1]:+.1f} dB more than 50 m after it "
           f"({lg[('two_ray', 'A')][3]} pulses); for tag B, {lg[('two_ray', 'B')][0]:+.1f} and "
-          f"{lg[('two_ray', 'B')][1]:+.1f} dB ({lg[('two_ray', 'B')][3]} pulses). P.1812 over bare ground gives "
+          f"{lg[('two_ray', 'B')][1]:+.1f} dB ({lg[('two_ray', 'B')][3]} pulses). The current full model gives "
           f"{lg[('full_bare', 'A')][1]:+.1f} and {lg[('full_bare', 'B')][1]:+.1f} dB after the tags. The pulses past "
           f"the tags are few, and the cause is not known: the tags' surroundings, the terrain northeast of them, or "
           f"the hanging antenna's attitude as the drone flies away from them are all possible.</p>")
@@ -1570,8 +1600,8 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
         P(f"<p>Figure 17 tests the models without fitting anything to this flight: each model is run every "
           f"second along the track and shifted by the tag's <i>survey</i> offset. If the tags transmitted as "
           f"during the surveys, a correct model would run through tag B's pulses. For tag B, the two-ray model falls "
-          f"{extra['lr_excess'][('two_ray', 'B')]:.0f} dB short, P.1812 over bare ground "
-          f"{extra['lr_excess'][('full_bare', 'B')]:.0f} dB, and the configured model "
+          f"{extra['lr_excess'][('two_ray', 'B')]:.0f} dB short, the current full model "
+          f"{extra['lr_excess'][('full_bare', 'B')]:.0f} dB, and the forest-clutter variant "
           f"{extra['lr_excess'][('full_forest', 'B')]:.0f} dB. With the flight's own offset the spread about the "
           f"models is small (MAD {extra['lr_mad'][('two_ray', 'B')]:.1f}, {extra['lr_mad'][('full_bare', 'B')]:.1f} and "
           f"{extra['lr_mad'][('full_forest', 'B')]:.1f} dB), because over this short range of distances every "
@@ -1611,6 +1641,64 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
           "upward. The range line's offsets differ from the surveys' by different amounts for the two tags, so a "
           "change of receiver gain alone (which would move both equally) does not explain them.</p>")
 
+    if fd is not None:
+        c = fd.cols
+        st = {(m, t): compare.spread(fd.residual[m][fd.sel(t)]) for m in fd.models for t in fd.tags}
+        far_max = {t: float(np.nanmax(c["ground_distance_m"][fd.sel(t)])) for t in fd.tags}
+        hz = fd.sel("hazel")
+        sl = c["near_plane_slope_deg"][hz]
+        up = {m: float(np.median(fd.residual[m][hz][sl > 5])) for m in ("two_ray", "full_bare")}
+        down = {m: float(np.median(fd.residual[m][hz][sl < -5])) for m in ("two_ray", "full_bare")}
+        n_up, n_down = int((sl > 5).sum()), int((sl < -5).sum())
+        far_sel = hz & (c["ground_distance_m"] >= 400)
+        hz_far = {m: float(np.median(fd.residual[m][far_sel])) for m in fd.models}
+        hz_far_n = int(far_sel.sum())
+        found_summary.update(st=st, up=up, down=down, far_max=far_max)
+        P("<h2>Three tags found on the ground</h2>")
+        P("<p>Three more tags were searched for with the drone and then found, so their true positions are "
+          "known afterwards (task w2-5, <code>validation/ponui/</code> and <code>validation/cumbria-dropped-tag/</code>): "
+          "two kiwi on Ponui Island, New Zealand, in March 2025, and a pine marten's shed collar on a steep slope "
+          "4.2 km south of the Graythwaite tags, on 2025-11-20. All three positions were taken with the GPS on "
+          "Michael's watch. They are other places, other vegetation, other tags, and for Ponui another antenna "
+          "setup, so they test the model away from where it was looked at first. Each tag gets its own offset.</p>")
+        P(table(["Tag", "Where it was", "Flights used", "Fitted pulses", "Farthest"],
+                [(html.escape(FOUND_TAG_LABEL[t].split(" (")[0]),
+                  {"ch19": "under a bush in a swamp", "mauri": "in a burrow", "hazel": "under leaf litter on a 34° slope"}[t],
+                  len(set(c["flight_id"][fd.sel(t)])), int(fd.sel(t).sum()), f"{far_max[t]:.0f} m") for t in fd.tags], "num"))
+        P("<p>Two cautions for Ponui. The receiving whip was untrimmed (resonant near 144 MHz, flown at 160 MHz) "
+          "and the receiver hung outside its shield, so the antenna's real pattern is not the ideal dipole the "
+          "model uses. And the flights were low, about 30 m above the ground, often behind terrain, and heard "
+          "patchily: 44 to 103% of pulses within 100 m, 3 to 69% at 200 to 300 m (task w2-5), so the farther "
+          "medians are biased toward the strong pulses. CH19's first search flight is left out: the bird had "
+          "probably moved.</p>")
+        P(_figure(figs.get("found_maps"), "Figure 19. The three found tags.",
+                  "Each pulse at the drone's position, colored by measured signal, over the 1 m lidar's relief (5 m "
+                  "grid, 10 m contours). Star: where the tag was found."))
+        P(_figure(figs.get("found_distance"), "Figure 20. Signal and residual against distance, found tags.",
+                  "Top: pulses and their median per bin, with each model's median after the tag's offset. Bottom: "
+                  "median residual per bin. Inside 250 m every model is the two-ray model, so the lines coincide."))
+        P(found_table(fd, d))
+        P(f"<p>The spread about the model is close to the Graythwaite surveys' 3.5 to 4.2 dB: MAD "
+          f"{st[('full_bare', 'mauri')]['mad_db']:.1f} dB for Mauri and {st[('full_bare', 'hazel')]['mad_db']:.1f} dB "
+          f"for the collar, and {st[('full_bare', 'ch19')]['mad_db']:.1f} dB for CH19, whose 10th to 90th percentile "
+          f"range ({st[('full_bare', 'ch19')]['p10_p90_db']:.0f} dB) is the widest of any tag. Ponui's paths stay "
+          f"within {max(far_max['ch19'], far_max['mauri']):.0f} m, so P.1812 hardly enters; the collar's paths reach "
+          f"{far_max['hazel']:.0f} m, and beyond 400 m the forest-clutter variant's median residual is "
+          f"{hz_far['full_forest']:+.0f} dB against {hz_far['full_bare']:+.1f} dB for the current full model and "
+          f"{hz_far['two_ray']:+.1f} dB for the two-ray model ({hz_far_n} pulses).</p>")
+        P(f"<p><b>The steep slope.</b> The collar lay on ground falling about 34 degrees to the southeast (1 m "
+          f"lidar). With the near model's ground plane tilted to the slope (contract section 6, rule 6), the "
+          f"median residual with the drone uphill of the collar ({n_up} pulses, plane slope above +5 degrees) is "
+          f"{up['two_ray']:+.1f} dB, and downhill ({n_down} pulses, below -5 degrees) {down['two_ray']:+.1f} dB, "
+          f"for the two-ray model. Uphill and downhill agree to {abs(up['two_ray'] - down['two_ray']):.1f} dB, "
+          f"consistent with the slope being handled. It is the first test of the sloped plane on steep ground, "
+          f"but not a comparison: the level plane it replaced is no longer in the code, so how much the tilt "
+          f"itself contributes was not measured.</p>")
+        P(_figure(figs.get("found_slope"), "Figure 21. The collar on its slope.",
+                  "Left: the slope of the near model's plane toward the drone at each pulse (positive: the drone "
+                  "uphill). Right: the median residual against distance with the drone uphill and downhill, for the "
+                  "two-ray model (solid) and the current full model (dotted)."))
+
     P("<h2>Limits of this comparison</h2>")
     P("<ul>"
       "<li><b>Absolute level is not tested.</b> Transmit power, cable loss and the receiver's calibration are "
@@ -1628,16 +1716,19 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
       "above.</li>"
       "<li><b>The range line</b> has no flight-controller log; its positions and heights come from the pulse "
       "log, its times are good to about ±1 s.</li>"
-      "<li><b>The tags' resting mode</b> on the long-range flight may have changed their power; the comparison "
+      "<li><b>The tags' mortality mode</b> on the long-range flight may have changed their power; the comparison "
       "across flights in sections @@SEC_LR@@ to @@SEC_OFFSETS@@ depends on it not having done so.</li>"
-      "<li><b>One site, one day, two tags.</b></li>"
+      "<li><b>Few places and tags.</b> Two sites (Graythwaite and Ponui), four days, five tags; at Ponui the "
+      "antenna setup differed from Cumbria's in ways that change its pattern (section @@SEC_FOUND@@), and the "
+      "found tags' positions are watch-GPS fixes taken after the flights.</li>"
       "</ul>")
 
     P("<h2>Rebuilding this report</h2>")
-    P("<p>From the repository root, with the Graythwaite lidar in the shared data folder:</p>"
+    P("<p>From the repository root, with the Graythwaite lidar (including tile SD38ne) and the Ponui lidar in "
+      "the shared data folder. The found tags' scenarios are in <code>validation/cumbria/report/scenarios/</code>.</p>"
       "<pre><code>python validation/cumbria/report/build_report.py --rerun   # models at every pulse\n"
       "python validation/cumbria/report/build_report.py           # figures, report.html, report.pdf</code></pre>"
-      "<p>Sources: ITU-R P.527-6 (09/2021); ITU-R P.528-5 (09/2021); ITU-R P.1812-8 (2025) through Py1812 commit "
+      "<p>Sources: ITU-R P.527-6 (09/2021); ITU-R P.528-5 (09/2021); ITU-R P.833-10 (09/2021); ITU-R P.1812-8 (2025) through Py1812 commit "
       "6c9061d; Kendall and Stuart, <i>The Advanced Theory of Statistics</i>, vol. 1, 4th ed. (1977); Rousseeuw and "
       "Croux, JASA 88 (1993) 1273. Data: <code>validation/cumbria/</code> (task w1-5); statistics and baseline "
       "scenario: <code>validation/cumbria/comparison/</code> (task w2-2).</p>")
@@ -1653,6 +1744,7 @@ def build_html(d, figs: dict[str, str | None], commit: str) -> str:
     nav = "".join(f'<li><a href="#s{i + 1}">{t}</a></li>' for i, t in enumerate(titles))
     num = {t: i + 1 for i, t in enumerate(titles)}
     for key, title in (("RANGE", "The range line"), ("LR", "The long-range flight"),
+                       ("FOUND", "Three tags found on the ground"),
                        ("ALL", "All five flights against distance"), ("OFFSETS", "Offsets by flight")):
         if title in num:
             body = body.replace(f"@@SEC_{key}@@", str(num[title]))
@@ -1685,6 +1777,243 @@ def _chrome() -> str | None:
     return str(mac) if mac.exists() else None
 
 
+# --- the found-tag datasets (task w2-5) ------------------------------------------------------------
+
+FOUND_PREDICTIONS = HERE / "found_predictions.csv.gz"
+FOUND_TERRAIN = HERE / "found_terrain.npz"
+FOUND = (
+    # key, dataset folder, scenario, label
+    ("ponui", REPO / "validation" / "ponui", HERE / "scenarios" / "ponui.yaml", "Ponui kiwi"),
+    ("collar", REPO / "validation" / "cumbria-dropped-tag", HERE / "scenarios" / "collar.yaml", "Cumbria dropped collar"),
+)
+FOUND_TAG_LABEL = {"ch19": "Ponui, CH19 under a bush (2025-03-20)", "mauri": "Ponui, Mauri in a burrow (2025-03-23)",
+                   "hazel": "Cumbria, Hazel's collar on a 34° slope (2025-11-20)"}
+FOUND_TAG_COLOR = {"ch19": "#1baf7a", "mauri": "#2b6cb0", "hazel": "#b54708"}
+
+
+def _found_variants(base):
+    return {
+        "two_ray": replace(base, propagation=replace(base.propagation, blend_start_m=5000.0, blend_end_m=6000.0)),
+        "full_bare": base,
+        "full_forest": replace(base, propagation=replace(base.propagation, path_clutter=True)),
+    }
+
+
+def _found_pulses(folder):
+    """Pulses of the flights during which the tag's position is known (flights.yaml)."""
+    flights = compare.load_flights(folder / "flights.yaml")
+    p = compare.load_pulses(folder / "pulses.csv", kinds=None, flights_path=folder / "flights.yaml")
+    keep = np.array([flights[f].get("tag_position_known", True) for f in p.flight_id])
+    from dataclasses import fields
+
+    return type(p)(**{f.name: getattr(p, f.name)[keep] for f in fields(p)}), flights
+
+
+def rerun_found() -> None:
+    import csv
+
+    from uavrt_sim.models import geometry, link
+    from uavrt_sim.models import scenario as scn
+    from uavrt_sim.models.types import Attitude, GeoPoint
+
+    rows = []
+    grids = {}
+    for key, folder, scen_path, _ in FOUND:
+        base = scn.load_scenario(scen_path)
+        pulses, flights = _found_pulses(folder)
+        tags = {t.id: t for t in base.tags}
+        dem = None
+        per = {}
+        for name, sc in _found_variants(base).items():
+            lk = link.Link(sc, dem=dem)
+            dem = lk.dem
+            amsl, _ = compare.drone_amsl_m(dem, flights, pulses)
+            res = []
+            for i in range(len(pulses)):
+                r = lk.received_power(tags[pulses.tag[i]],
+                                      GeoPoint(float(pulses.lat_deg[i]), float(pulses.lon_deg[i]), float(amsl[i])),
+                                      Attitude(float(pulses.roll_deg[i]), float(pulses.pitch_deg[i]), float(pulses.yaw_deg[i])))
+                res.append(r)
+            per[name] = res
+            log.info("found %s %s done", key, name)
+        for i in range(len(pulses)):
+            g = per["full_bare"][i]
+            rows.append({
+                "dataset": key, "flight_id": pulses.flight_id[i], "utc_unix_s": f"{pulses.utc_unix_s[i]:.3f}",
+                "tag": pulses.tag[i], "lat_deg": f"{pulses.lat_deg[i]:.7f}", "lon_deg": f"{pulses.lon_deg[i]:.7f}",
+                "above_takeoff_m": f"{pulses.above_takeoff_m[i]:.2f}",
+                "measured_dbm_per_hz": f"{pulses.measured_dbm_per_hz[i]:.4f}",
+                "ground_distance_m": f"{g.ground_distance_m:.3f}", "elevation_at_drone_deg": f"{g.elevation_at_drone_deg:.4f}",
+                "azimuth_drone_to_tag_deg": f"{g.azimuth_drone_to_tag_deg:.3f}",
+                "rx_height_above_tag_ground_m": f"{g.rx_height_above_tag_ground_m:.3f}",
+                "near_plane_slope_deg": f"{g.notes.get('near_plane_slope_deg', float('nan')):.3f}",
+                **{f"{n}__power_dbm": f"{per[n][i].received_power_dbm:.4f}" for n in per},
+                **{f"{n}__far_minus_near_db": f"{per[n][i].far_loss_db - per[n][i].near_loss_db:.4f}" for n in per},
+            })
+        # A 5 m ground grid around each tag for the maps (bare earth where the lidar covers).
+        for t in base.tags:
+            sel = pulses.tag == t.id
+            ref = GeoPoint(t.position.lat_deg, t.position.lon_deg, 0.0)
+            e, n, _ = geometry.geodetic_to_enu(pulses.lat_deg[sel], pulses.lon_deg[sel], np.zeros(sel.sum()), ref)
+            half = max(np.abs(e).max(), np.abs(n).max()) + 60.0
+            ax = np.arange(-half, half + 1e-9, TERRAIN_STEP_M)
+            E, N = np.meshgrid(ax, ax)
+            la, lo, _ = geometry.enu_to_geodetic(E.ravel(), N.ravel(), np.zeros(E.size), ref)
+            z = np.asarray(dem.elevation_amsl_m(np.asarray(la), np.asarray(lo)), float).reshape(E.shape)
+            grids[f"{t.id}__axis_m"] = ax
+            grids[f"{t.id}__ground_amsl_m"] = z.astype("float32")
+    with gzip.open(FOUND_PREDICTIONS, "wt", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    np.savez_compressed(FOUND_TERRAIN, **grids)
+
+
+class FoundData:
+    """The found-tag datasets: one offset per tag (each tag is one dataset and one day)."""
+
+    def __init__(self):
+        import csv
+
+        with gzip.open(FOUND_PREDICTIONS, "rt", newline="") as f:
+            rows = list(csv.DictReader(f))
+        self.cols = {k: np.array([r[k] for r in rows]) for k in ("dataset", "flight_id", "tag")}
+        for k in rows[0]:
+            if k not in self.cols:
+                self.cols[k] = np.array([float(r[k]) for r in rows])
+        c = self.cols
+        self.fit = c["above_takeoff_m"] >= compare.MIN_ABOVE_TAKEOFF_FOR_FIT_M
+        self.tags = [t for t in ("ch19", "mauri", "hazel") if (c["tag"] == t).any()]
+        self.models = ("two_ray", "full_bare", "full_forest")
+        self.offset, self.residual = {}, {}
+        for m in self.models:
+            pw = c[f"{m}__power_dbm"]
+            res = np.full(len(pw), np.nan)
+            for t in self.tags:
+                s = c["tag"] == t
+                o = compare.fit_offset_db(c["measured_dbm_per_hz"][s & self.fit], pw[s & self.fit])
+                self.offset[(m, t)] = o
+                res[s] = c["measured_dbm_per_hz"][s] - (pw[s] + o)
+            self.residual[m] = res
+
+    def sel(self, tag):
+        return self.fit & (self.cols["tag"] == tag)
+
+
+def fig_found_maps(fd) -> str:
+    g = np.load(FOUND_TERRAIN)
+    from uavrt_sim.models import geometry
+    from uavrt_sim.models.types import GeoPoint
+    from uavrt_sim.models import scenario as scn
+
+    pos = {}
+    for _, _, sp, _ in FOUND:
+        for t in scn.load_scenario(sp).tags:
+            pos[t.id] = t.position
+    fig, axes = plt.subplots(1, len(fd.tags), figsize=(7.8, 3.3))
+    c = fd.cols
+    lo, hi = np.percentile(c["measured_dbm_per_hz"][fd.fit], [2, 99.5])
+    for ax, t in zip(np.atleast_1d(axes), fd.tags):
+        a = g[f"{t}__axis_m"]
+        z = g[f"{t}__ground_amsl_m"]
+        shade = LightSource(azdeg=315, altdeg=45).hillshade(z, vert_exag=1.5, dx=TERRAIN_STEP_M, dy=TERRAIN_STEP_M)
+        ax.imshow(shade, extent=(a[0], a[-1], a[0], a[-1]), origin="lower", cmap="gray", vmin=-0.2, vmax=1.4,
+                  interpolation="bilinear")
+        cs = ax.contour(a, a, z, levels=np.arange(np.floor(np.nanmin(z) / 10) * 10, np.nanmax(z), 10),
+                        colors="#8a8a8a", linewidths=0.35)
+        s = c["tag"] == t
+        e, n, _ = geometry.geodetic_to_enu(c["lat_deg"][s], c["lon_deg"][s], np.zeros(s.sum()),
+                                           GeoPoint(pos[t].lat_deg, pos[t].lon_deg, 0.0))
+        o = np.argsort(c["measured_dbm_per_hz"][s])
+        sc = ax.scatter(e[o], n[o], c=c["measured_dbm_per_hz"][s][o], s=3, cmap="viridis", vmin=lo, vmax=hi, lw=0)
+        ax.plot(0, 0, "*", ms=12, color="#ec4647", mec=INK, mew=0.6)
+        ax.set_aspect("equal")
+        ax.set_title({"ch19": "CH19, Ponui", "mauri": "Mauri, Ponui", "hazel": "Hazel's collar, Cumbria"}[t], fontsize=8)
+        ax.set_xlabel("east of the tag (m)", fontsize=7.5)
+        ax.grid(False)
+        ax.tick_params(labelsize=7)
+        del cs
+    np.atleast_1d(axes)[0].set_ylabel("north (m)", fontsize=7.5)
+    cb = fig.colorbar(sc, ax=axes, shrink=0.8, pad=0.02)
+    cb.set_label("measured (dBm/Hz)", fontsize=7.5)
+    return _png(fig)
+
+
+def fig_found_distance(fd) -> str:
+    edges = np.array([0, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 650])
+    c = fd.cols
+    fig, axes = plt.subplots(2, len(fd.tags), figsize=(7.8, 5.6), sharex=True, gridspec_kw={"height_ratios": [1.5, 1]})
+    for j, t in enumerate(fd.tags):
+        ax, rx = axes[0, j], axes[1, j]
+        s = fd.sel(t)
+        d = c["ground_distance_m"][s]
+        _blend_band(ax)
+        _blend_band(rx)
+        ax.scatter(d, c["measured_dbm_per_hz"][s], s=3, color=FOUND_TAG_COLOR[t], alpha=0.45, lw=0)
+        x, m, _, _ = _binned(d, c["measured_dbm_per_hz"][s], edges, min_n=6)
+        ax.plot(x, m, "o", ms=4, color=INK, zorder=5)
+        for mname in fd.models:
+            pred = c[f"{mname}__power_dbm"][s] + fd.offset[(mname, t)]
+            x, m, _, _ = _binned(d, pred, edges, min_n=6)
+            ax.plot(x, m, lw=1.6, **STYLE[mname])
+            x, m, lo_, hi_ = _binned(d, fd.residual[mname][s], edges, min_n=6)
+            rx.plot(x, m, lw=1.5, marker="o", ms=2.5, **STYLE[mname])
+        rx.axhline(0, color=INK_2, lw=0.8)
+        rx.set_ylim(-25, 25)
+        ax.set_title(FOUND_TAG_LABEL[t].split(" (")[0], fontsize=8)
+        rx.set_xlabel("ground distance (m)", fontsize=7.5)
+        rx.set_xlim(0, 650)
+    axes[0, 0].set_ylabel("dBm/Hz")
+    axes[1, 0].set_ylabel("measured − model (dB)")
+    h = [Line2D([], [], marker="o", ls="", ms=4, color=INK, label="measured, median per bin")]
+    h += [Line2D([], [], lw=1.8, **STYLE[m], label=SHORT[m]) for m in fd.models]
+    fig.legend(handles=h, loc="upper center", ncol=4, fontsize=7.2, bbox_to_anchor=(0.5, 0.02))
+    return _png(fig)
+
+
+def fig_found_slope(fd) -> str | None:
+    """The collar on its slope: residual against distance, drone uphill against downhill."""
+    if "hazel" not in fd.tags:
+        return None
+    c = fd.cols
+    s = fd.sel("hazel")
+    slope = c["near_plane_slope_deg"][s]
+    d = c["ground_distance_m"][s]
+    edges = np.array([0, 25, 50, 75, 100, 150, 200, 300, 450])
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.4))
+    ax = axes[0]
+    ax.scatter(d, slope, s=3, color=FOUND_TAG_COLOR["hazel"], alpha=0.5, lw=0)
+    ax.axhline(0, color=INK_2, lw=0.8)
+    ax.set_xlabel("ground distance (m)")
+    ax.set_ylabel("plane slope toward the drone (°)")
+    ax.set_title("Ground the near model sees")
+    ax = axes[1]
+    for name, mask, col in (("drone uphill (slope > +5°)", slope > 5, "#c0362c"),
+                            ("drone downhill (slope < −5°)", slope < -5, "#1f5fae")):
+        for mname in ("two_ray", "full_bare"):
+            x, m, _, _ = _binned(d[mask], fd.residual[mname][s][mask], edges, min_n=6)
+            ax.plot(x, m, marker="o", ms=3, lw=1.5, color=col, ls=STYLE[mname]["ls"] if mname == "two_ray" else (0, (2, 2)),
+                    label=f"{name}, {SHORT[mname].lower()}")
+    ax.axhline(0, color=INK_2, lw=0.8)
+    ax.set_xlabel("ground distance (m)")
+    ax.set_ylabel("measured − model (dB)")
+    ax.set_title("Residual, uphill against downhill")
+    fig.tight_layout(rect=(0, 0.14, 1, 1))
+    h, lab = ax.get_legend_handles_labels()
+    fig.legend(h, lab, loc="lower center", ncol=2, fontsize=6.8, bbox_to_anchor=(0.5, 0.0))
+    return _png(fig)
+
+
+def found_table(fd, d_main) -> str:
+    rows = []
+    for t in fd.tags:
+        for m in fd.models:
+            st = compare.spread(fd.residual[m][fd.sel(t)])
+            rows.append((html.escape(FOUND_TAG_LABEL[t]), swatch(d_main, m), st["n"], _f(st["median_db"], 2), _f(st["mad_db"]),
+                         _f(st["p10_p90_db"]), _f(st["rms_db"])))
+    return table(["Tag", "Model", "n", "Median (dB)", "MAD (dB)", "10th–90th (dB)", "RMS (dB)"], rows, "num")
+
+
 def build() -> None:
     d = Data()
     figs = {
@@ -1698,7 +2027,11 @@ def build() -> None:
     if tr is not None and (d.kind != "survey").any():
         figs.update({"along_rl": fig_along_track(d, ("range-line",), kind="range_line"), "range_leg": fig_range_leg(d),
                      "long_range": fig_long_range(d, tr), "all_distance": fig_all_distance(d)})
-    page = build_html(d, figs, _commit())
+    fd = FoundData() if FOUND_PREDICTIONS.exists() else None
+    if fd is not None:
+        figs.update({"found_maps": fig_found_maps(fd), "found_distance": fig_found_distance(fd),
+                     "found_slope": fig_found_slope(fd)})
+    page = build_html(d, figs, _commit(), fd)
     out = HERE / "report.html"
     out.write_text(page)
     log.info("wrote %s (%.1f MB)", out, out.stat().st_size / 1e6)
@@ -1719,6 +2052,7 @@ def main(argv=None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if args.rerun:
         rerun()
+        rerun_found()
     build()
     return 0
 

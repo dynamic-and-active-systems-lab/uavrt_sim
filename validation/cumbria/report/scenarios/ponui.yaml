@@ -1,0 +1,33 @@
+# The two kiwi found after drone searches on Ponui (task w2-5, validation/ponui/), for the
+# validation report. Tags at their found positions (validation/ponui/tags.yaml).
+name: ponui-found-kiwi
+seed: 0
+site: ../../../../sites/ponui/site.yaml
+tags:
+  - id: ch19
+    lat_deg: -36.887851                # found under a bush, 2025-03-20 (watch GPS)
+    lon_deg: 175.184943
+    height_agl_m: 0.05                 # on a kiwi on the ground; not measured
+    frequency_hz: 160310000
+    eirp_dbm: 0                        # absorbed by the fitted offset
+    polarization: horizontal           # not known; as for the Cumbria tags
+    polarization_loss_max_db: 0
+  - id: mauri
+    lat_deg: -36.886383                # found in a burrow, 2025-03-23 (watch GPS)
+    lon_deg: 175.178570
+    height_agl_m: 0.05
+    frequency_hz: 160171600
+    eirp_dbm: 0
+    polarization: horizontal
+    polarization_loss_max_db: 0
+receiver:
+  type: airspy_mini
+  noise_floor_dbm_per_hz: -158
+  cable_loss_db: 0
+  antenna:
+    # The same PHW150C on 15 ft of RG-316, but the whip untrimmed (resonant near 144 MHz) and the
+    # receiver outside the shield (task w2-5): the real pattern is not known; the ideal dipole is
+    # the model's best stand-in.
+    pattern: half_wave_dipole
+    mount: hanging
+    height_below_drone_m: 5.0          # 4.57 m of cable plus a quarter wavelength at 160 MHz
