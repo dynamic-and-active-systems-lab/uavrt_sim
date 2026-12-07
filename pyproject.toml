@@ -22,6 +22,8 @@ dependencies = [
   # Viewer and figures (task w2-3): plotly carries plotly.js, which the offline page embeds.
   "plotly>=5.18",
   "matplotlib>=3.7",
+  # Fitting the cover over the Graythwaite tags (task w2-6, validation/cumbria/cover_fit/).
+  "scipy>=1.10",
   # ITU-R P.1812-8 reference implementation (task w1-3); not on PyPI, pinned to a reviewed commit.
   "Py1812 @ git+https://github.com/eeveetza/Py1812@6c9061dd022e93c84169059a016643926ce89964",
 ]

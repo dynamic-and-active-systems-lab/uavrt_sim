@@ -1,0 +1,179 @@
+Cover fit at Graythwaite (task w2-6). Every number below is from results.csv, angle_bins.csv or canopy.csv.
+
+Canopy height estimate, GLO-30 minus lidar ground (m): median within radius; take-off rows are open grass
+  tag A                  radius    0 m  n    1  median  11.97  min  11.97  max  11.97
+  tag A                  radius   10 m  n   81  median  11.97  min   6.59  max  17.42
+  tag A                  radius   20 m  n  317  median  11.30  min   3.12  max  20.68
+  tag A                  radius   30 m  n  709  median  10.92  min   0.92  max  20.81
+  tag B                  radius    0 m  n    1  median  12.19  min  12.19  max  12.19
+  tag B                  radius   10 m  n   81  median  13.13  min  11.90  max  16.60
+  tag B                  radius   20 m  n  317  median  14.77  min  11.90  max  20.07
+  tag B                  radius   30 m  n  709  median  15.59  min  11.22  max  22.53
+  take-off 200ft         radius    0 m  n    1  median  -2.80  min  -2.80  max  -2.80
+  take-off 300ft         radius    0 m  n    1  median  -2.81  min  -2.81  max  -2.81
+  take-off 400ft         radius    0 m  n    1  median  -2.81  min  -2.81  max  -2.81
+  take-off range-line    radius    0 m  n    1  median  -1.20  min  -1.20  max  -1.20
+
+Degeneracy check: doubling canopy_height_m with gamma and extent rescaled changes the loss by at most 1.42e-14 dB
+Scenario check: link.Link with each fit in cover.yaml as TagSpec.cover differs from the fit's arithmetic by at most 0.00e+00 dB
+
+== link-model variant: baseline
+  model            tag kind        k     n  offset   MAD   dMAD     dMAD 5-95% p10-90   RMS angle rng EIRP>=  parameters
+  no_cover         A   survey      1  1562  -47.94  4.17  +0.00                 15.90  6.80      4.11  -32.7  
+  no_cover         A   range_line  1   502  -49.57  5.12  +0.00                 22.34  8.40      9.03  -34.4  
+  no_cover         B   survey      1  1574  -39.20  3.68  +0.00                 14.75  6.29     12.43  -24.0  
+  no_cover         B   range_line  1   499  -32.91  5.63  +0.00                 20.97  8.52     11.49  -17.7  
+  p833_default     A   survey      1  1562  -46.01  4.38  +0.21  [+0.01,+0.42]  17.09  7.40      6.23  -30.8  h_c=12
+  p833_default     A   range_line  1   502  -47.60  5.54  +0.42  [-0.04,+0.81]  24.01  9.39     11.73  -32.4  h_c=12
+  p833_default     B   survey      1  1574  -37.44  3.99  +0.31  [+0.13,+0.53]  15.96  6.64     12.14  -22.2  h_c=13
+  p833_default     B   range_line  1   499  -30.52  6.52  +0.89  [+0.06,+1.13]  22.33  9.19     13.93  -15.3  h_c=13
+  p833_fit         A   survey      3  1562  -14.44  4.17  +0.00  [-0.00,+0.00]  15.90  6.80      4.11    0.8  h_c=12 gamma=20 A_m=33.5 at bound: specific_attenuation_db_per_m
+  p833_fit         A   range_line  3   502  -16.07  5.12  +0.00  [-0.00,+0.00]  22.34  8.40      9.03   -0.9  h_c=12 gamma=20 A_m=33.5 at bound: specific_attenuation_db_per_m
+  p833_fit         B   survey      3  1574   40.33  3.67  -0.01  [-0.12,+0.12]  14.60  6.10      8.48   55.5  h_c=13 gamma=14.9 A_m=80 at bound: max_attenuation_db
+  p833_fit         B   range_line  3   499   46.91  5.84  +0.22  [-0.03,+0.42]  21.19  8.64     11.63   62.1  h_c=13 gamma=14.9 A_m=80 at bound: max_attenuation_db
+  p833_fit_extent  A   survey      4  1562   23.37  4.13  -0.04  [-0.20,+0.12]  15.72  6.69      4.50   38.6  h_c=12 gamma=12 A_m=80 x=14.2 at bound: max_attenuation_db
+  p833_fit_extent  A   range_line  4   502   21.66  4.82  -0.30  [-0.61,+0.26]  21.53  8.08      8.02   36.9  h_c=12 gamma=12 A_m=80 x=14.2 at bound: max_attenuation_db
+  p833_fit_extent  B   survey      4  1574   30.30  3.49  -0.18  [-0.31,+0.01]  14.69  5.97      5.19   45.5  h_c=13 gamma=8.28 A_m=80 x=19
+  p833_fit_extent  B   range_line  4   499   36.43  5.42  -0.21  [-0.46,+0.14]  20.50  8.44      9.35   51.6  h_c=13 gamma=8.28 A_m=80 x=19
+  p833_fit_am_default A   survey      3  1562  -40.45  4.16  -0.01  [-0.09,+0.05]  15.85  6.76      3.80  -25.2  h_c=12 gamma=0.79 A_m=12 x=14.2
+  p833_fit_am_default A   range_line  3   502  -42.18  5.01  -0.11  [-0.22,+0.11]  22.15  8.32      8.56  -27.0  h_c=12 gamma=0.79 A_m=12 x=14.2
+  p833_fit_am_default B   survey      3  1574  -30.70  3.66  -0.01  [-0.10,+0.06]  14.52  6.16     10.59  -15.5  h_c=13 gamma=0.63 A_m=12 x=23.5
+  p833_fit_am_default B   range_line  3   499  -24.40  5.69  +0.06  [-0.12,+0.22]  20.92  8.53     11.15   -9.2  h_c=13 gamma=0.63 A_m=12 x=23.5
+  linear_angle     A   survey      2  1562  -46.53  4.10  -0.07  [-0.24,+0.11]  15.77  6.71      5.93  -31.3  slope=0.0808
+  linear_angle     A   range_line  2   502  -48.36  4.79  -0.33  [-0.61,+0.21]  21.41  8.07      7.40  -33.2  slope=0.0808
+  linear_angle     B   survey      2  1574  -40.30  3.75  +0.07  [-0.04,+0.16]  14.73  6.21     11.30  -25.1  slope=-0.0502
+  linear_angle     B   range_line  2   499  -33.65  5.80  +0.17  [-0.05,+0.47]  21.64  8.65     12.25  -18.4  slope=-0.0502
+
+== link-model variant: isotropic_rx
+  model            tag kind        k     n  offset   MAD   dMAD     dMAD 5-95% p10-90   RMS angle rng EIRP>=  parameters
+  no_cover         A   survey      1  1562  -46.66  4.37  +0.00                 17.24  7.11     12.99  -31.4  
+  no_cover         A   range_line  1   502  -48.18  5.50  +0.00                 23.19  8.83     14.56  -33.0  
+  no_cover         B   survey      1  1574  -38.21  3.70  +0.00                 14.44  6.09      4.84  -23.0  
+  no_cover         B   range_line  1   499  -31.29  5.93  +0.00                 21.94  8.77     12.27  -16.1  
+  p833_default     A   survey      1  1562  -44.88  4.64  +0.27  [+0.07,+0.46]  18.60  7.81     15.79  -29.7  h_c=12
+  p833_default     A   range_line  1   502  -46.30  5.97  +0.47  [+0.10,+0.94]  25.25  9.88     17.44  -31.1  h_c=12
+  p833_default     B   survey      1  1574  -36.51  3.99  +0.28  [+0.09,+0.55]  15.83  6.67      8.65  -21.3  h_c=13
+  p833_default     B   range_line  1   499  -28.96  6.74  +0.81  [+0.04,+1.14]  22.83  9.51     14.64  -13.7  h_c=13
+  p833_fit         A   survey      3  1562  -46.65  4.37  +0.00  [+0.00,+0.00]  17.24  7.11     12.99  -31.4  h_c=12 gamma=0.129 A_m=0.00284
+  p833_fit         A   range_line  3   502  -48.18  5.50  +0.00  [+0.00,+0.00]  23.19  8.83     14.56  -33.0  h_c=12 gamma=0.129 A_m=0.00284
+  p833_fit         B   survey      3  1574    5.60  3.70  -0.00  [-0.02,+0.01]  14.44  6.09      4.84   20.8  h_c=13 gamma=20 A_m=43.8 at bound: specific_attenuation_db_per_m
+  p833_fit         B   range_line  3   499   12.52  5.93  +0.01  [-0.00,+0.00]  21.94  8.77     12.27   27.7  h_c=13 gamma=20 A_m=43.8 at bound: specific_attenuation_db_per_m
+  p833_fit_extent  A   survey      4  1562   20.22  4.07  -0.30  [-0.50,-0.02]  15.94  6.75      4.91   35.4  h_c=12 gamma=20 A_m=78.6 x=7 at bound: specific_attenuation_db_per_m
+  p833_fit_extent  A   range_line  4   502   18.37  4.89  -0.61  [-1.18,+0.10]  21.75  8.17      7.92   33.6  h_c=12 gamma=20 A_m=78.6 x=7 at bound: specific_attenuation_db_per_m
+  p833_fit_extent  B   survey      4  1574   31.26  3.58  -0.12  [-0.26,+0.04]  14.11  5.92      1.71   46.5  h_c=13 gamma=10.8 A_m=80 x=14.1 at bound: max_attenuation_db
+  p833_fit_extent  B   range_line  4   499   37.55  5.59  -0.33  [-0.82,+0.01]  20.57  8.41     10.74   52.8  h_c=13 gamma=10.8 A_m=80 x=14.1 at bound: max_attenuation_db
+  p833_fit_am_default A   survey      3  1562  -40.30  4.30  -0.07  [-0.21,-0.02]  16.42  6.94      8.72  -25.1  h_c=12 gamma=3.24 A_m=12 x=2.64
+  p833_fit_am_default A   range_line  3   502  -41.89  5.35  -0.15  [-0.46,+0.03]  22.67  8.66     12.20  -26.7  h_c=12 gamma=3.24 A_m=12 x=2.64
+  p833_fit_am_default B   survey      3  1574  -30.86  3.66  -0.05  [-0.10,+0.05]  14.31  6.02      4.31  -15.6  h_c=13 gamma=0.877 A_m=12 x=12.1
+  p833_fit_am_default B   range_line  3   499  -24.05  5.80  -0.13  [-0.28,+0.04]  21.48  8.67     12.02   -8.8  h_c=13 gamma=0.877 A_m=12 x=12.1
+  linear_angle     A   survey      2  1562  -43.22  4.09  -0.27  [-0.53,-0.01]  15.80  6.60      3.68  -28.0  slope=0.204
+  linear_angle     A   range_line  2   502  -44.92  4.79  -0.71  [-1.48,+0.12]  20.75  7.88      6.41  -29.7  slope=0.204
+  linear_angle     B   survey      2  1574  -36.77  3.66  -0.04  [-0.17,+0.09]  14.42  5.99      7.82  -21.6  slope=0.0716
+  linear_angle     B   range_line  2   499  -30.36  5.69  -0.24  [-0.59,+0.01]  21.02  8.53     11.27  -15.1  slope=0.0716
+
+== link-model variant: vertical_pol
+  model            tag kind        k     n  offset   MAD   dMAD     dMAD 5-95% p10-90   RMS angle rng EIRP>=  parameters
+  no_cover         A   survey      1  1562  -67.67  4.06  +0.00                 15.86  6.68      8.67  -52.5  
+  no_cover         A   range_line  1   502  -68.89  4.95  +0.00                 18.28  7.28      4.84  -53.7  
+  no_cover         B   survey      1  1574  -58.21  3.91  +0.00                 16.67  7.13     20.11  -43.0  
+  no_cover         B   range_line  1   499  -52.82  4.58  +0.00                 17.97  7.68      5.52  -37.6  
+  p833_default     A   survey      1  1562  -65.63  4.04  -0.02  [-0.16,+0.12]  15.91  6.81      6.96  -50.4  h_c=12
+  p833_default     A   range_line  1   502  -66.81  4.94  -0.02  [-0.16,+0.55]  20.25  8.00      6.44  -51.6  h_c=12
+  p833_default     B   survey      1  1574  -55.73  3.74  -0.17  [-0.42,+0.06]  15.64  6.83     18.54  -40.5  h_c=13
+  p833_default     B   range_line  1   499  -50.13  5.03  +0.45  [-0.33,+0.68]  19.19  8.13      8.12  -34.9  h_c=13
+  p833_fit         A   survey      3  1562  -26.24  3.96  -0.10  [-0.27,+0.03]  15.04  6.36      1.59  -11.0  h_c=12 gamma=4.73 A_m=42.5
+  p833_fit         A   range_line  3   502  -27.20  4.61  -0.34  [-0.59,+0.51]  19.78  7.55      8.61  -12.0  h_c=12 gamma=4.73 A_m=42.5
+  p833_fit         B   survey      3  1574   20.38  3.43  -0.48  [-0.80,-0.19]  14.69  6.01      6.88   35.6  h_c=13 gamma=9.18 A_m=80 at bound: max_attenuation_db
+  p833_fit         B   range_line  3   499   26.32  4.93  +0.35  [-0.21,+0.86]  18.63  7.91      7.93   41.5  h_c=13 gamma=9.18 A_m=80 at bound: max_attenuation_db
+  p833_fit_extent  A   survey      4  1562  -52.59  3.94  -0.12  [-0.29,+0.02]  15.06  6.33      0.78  -37.4  h_c=12 gamma=0.609 A_m=42.9 x=31.8
+  p833_fit_extent  A   range_line  4   502  -53.69  4.57  -0.38  [-0.71,+0.45]  19.16  7.49      8.09  -38.5  h_c=12 gamma=0.609 A_m=42.9 x=31.8
+  p833_fit_extent  B   survey      4  1574   20.38  3.43  -0.48  [-0.78,-0.18]  14.69  6.01      6.88   35.6  h_c=13 gamma=9.18 A_m=80 x=1.96e+03 at bound: max_attenuation_db
+  p833_fit_extent  B   range_line  4   499   26.32  4.93  +0.35  [-0.17,+0.88]  18.63  7.91      7.93   41.5  h_c=13 gamma=9.18 A_m=80 x=1.96e+03 at bound: max_attenuation_db
+  p833_fit_am_default A   survey      3  1562  -58.49  3.93  -0.14  [-0.29,+0.02]  15.20  6.42      3.56  -43.3  h_c=12 gamma=0.462 A_m=12 x=44.7
+  p833_fit_am_default A   range_line  3   502  -59.69  4.62  -0.34  [-0.60,+0.31]  19.60  7.45      6.05  -44.5  h_c=12 gamma=0.462 A_m=12 x=44.7
+  p833_fit_am_default B   survey      3  1574  -48.93  3.52  -0.39  [-0.66,-0.13]  15.04  6.39     14.59  -33.7  h_c=13 gamma=0.38 A_m=12 x=1.1e+03
+  p833_fit_am_default B   range_line  3   499  -42.75  4.75  +0.16  [-0.32,+0.80]  18.37  7.88      9.63  -27.5  h_c=13 gamma=0.38 A_m=12 x=1.1e+03
+  linear_angle     A   survey      2  1562  -70.29  3.92  -0.14  [-0.31,+0.04]  15.14  6.44      1.57  -55.1  slope=-0.155
+  linear_angle     A   range_line  2   502  -71.37  4.68  -0.28  [-0.49,+0.68]  20.43  7.72      7.68  -56.2  slope=-0.155
+  linear_angle     B   survey      2  1574  -63.04  3.51  -0.41  [-0.76,-0.05]  14.38  5.96      7.10  -47.8  slope=-0.274
+  linear_angle     B   range_line  2   499  -56.30  4.97  +0.39  [-0.16,+1.26]  19.50  8.20     10.58  -41.1  slope=-0.274
+
+== tag B minus tag A, median residual by angle, surveys, no cover (b_minus_a.csv)
+  baseline       0-10 deg  n  404/ 310  A  +1.63  B  +1.14  B-A  -0.48 +- 0.48
+  baseline      10-20 deg  n  710/ 684  A  +0.29  B  -0.87  B-A  -1.15 +- 0.38
+  baseline      20-30 deg  n  261/ 292  A  -2.48  B  -1.24  B-A  +1.24 +- 0.61
+  baseline      30-45 deg  n  116/ 163  A  -0.97  B  -1.26  B-A  -0.30 +- 0.95
+  baseline      45-60 deg  n   45/  78  A  -0.20  B  +1.54  B-A  +1.74 +- 1.33
+  baseline      60-90 deg  n   26/  47  A  -0.15  B +11.17  B-A +11.32 +- 2.54
+  isotropic_rx   0-10 deg  n  404/ 310  A  +2.43  B  +2.20  B-A  -0.23 +- 0.48
+  isotropic_rx  10-20 deg  n  710/ 684  A  +0.72  B  -0.18  B-A  -0.90 +- 0.38
+  isotropic_rx  20-30 deg  n  261/ 292  A  -2.74  B  -1.24  B-A  +1.50 +- 0.64
+  isotropic_rx  30-45 deg  n  116/ 163  A  -2.91  B  -2.64  B-A  +0.27 +- 0.92
+  isotropic_rx  45-60 deg  n   45/  78  A  -5.04  B  -2.16  B-A  +2.88 +- 1.35
+  isotropic_rx  60-90 deg  n   26/  47  A -10.56  B  +2.06  B-A +12.61 +- 2.70
+  vertical_pol   0-10 deg  n  404/ 310  A  -1.11  B  -1.43  B-A  -0.33 +- 0.50
+  vertical_pol  10-20 deg  n  710/ 684  A  -0.71  B  -1.27  B-A  -0.56 +- 0.34
+  vertical_pol  20-30 deg  n  261/ 292  A  +0.57  B  +1.81  B-A  +1.24 +- 0.65
+  vertical_pol  30-45 deg  n  116/ 163  A  +4.08  B  +3.35  B-A  -0.73 +- 0.99
+  vertical_pol  45-60 deg  n   45/  78  A  +6.52  B  +7.88  B-A  +1.36 +- 1.28
+  vertical_pol  60-90 deg  n   26/  47  A  +7.56  B +18.67  B-A +11.11 +- 2.36
+
+== drone at least 60 deg above the tag, north or south of it: median residual, no cover (steep_by_side.csv)
+  tag A north n  26 angle   68  baseline  -0.15 +- 2.08  isotropic_rx -10.56 +- 2.49  vertical_pol  +7.56 +- 1.86
+  tag A south n   0 angle  nan  baseline   +nan +- nan  isotropic_rx   +nan +- nan  vertical_pol   +nan +- nan
+  tag B north n  28 angle   72  baseline +15.38 +- 1.45  isotropic_rx  +3.28 +- 0.76  vertical_pol +22.83 +- 1.51
+  tag B south n  19 angle   66  baseline  +4.47 +- 2.86  isotropic_rx  -4.59 +- 1.93  vertical_pol +11.91 +- 2.88
+
+== extra: tag B moved, baseline link model, no cover (tag_b_moves.csv)
+  survey     east   +0 north   +0 m  MAD  3.68  RMS  6.29  angle range 12.43  median at 60-90 deg +11.17 (n 47)
+  survey     east   +0 north  -10 m  MAD  4.32  RMS  7.20  angle range 11.35  median at 60-90 deg  +8.48 (n 54)
+  survey     east   +0 north  +10 m  MAD  3.76  RMS  6.42  angle range 13.25  median at 60-90 deg +11.63 (n 48)
+  survey     east   +0 north  +20 m  MAD  3.86  RMS  6.52  angle range 14.50  median at 60-90 deg +12.88 (n 44)
+  survey     east  +10 north  +10 m  MAD  3.66  RMS  6.32  angle range 13.18  median at 60-90 deg +11.74 (n 47)
+  survey     east  +10 north  +20 m  MAD  3.77  RMS  6.40  angle range 14.15  median at 60-90 deg +12.63 (n 45)
+  survey     east  +20 north  +20 m  MAD  3.78  RMS  6.37  angle range 12.78  median at 60-90 deg +11.50 (n 51)
+  range_line east   +0 north   +0 m  MAD  5.63  RMS  8.52  angle range 11.49  median at 60-90 deg   +nan (n 0)
+  range_line east   +0 north  -10 m  MAD  4.95  RMS  8.00  angle range  9.08  median at 60-90 deg   +nan (n 0)
+  range_line east   +0 north  +10 m  MAD  5.63  RMS  8.69  angle range  9.16  median at 60-90 deg   +nan (n 0)
+  range_line east   +0 north  +20 m  MAD  5.93  RMS  8.92  angle range 10.40  median at 60-90 deg   +nan (n 0)
+  range_line east  +10 north  +10 m  MAD  6.39  RMS  9.03  angle range 10.60  median at 60-90 deg   +nan (n 0)
+  range_line east  +10 north  +20 m  MAD  7.09  RMS  9.70  angle range 10.62  median at 60-90 deg   +nan (n 0)
+  range_line east  +20 north  +20 m  MAD  7.30  RMS 10.07  angle range 13.32  median at 60-90 deg   +nan (n 0)
+
+== extra: shape fitted on two surveys, MAD on the third (baseline link model)
+  held out 200ft  tag A no_cover         n  484 MAD  3.83 dMAD +0.00
+  held out 200ft  tag A p833_default     n  484 MAD  4.02 dMAD +0.19
+  held out 200ft  tag A p833_fit         n  484 MAD  3.83 dMAD +0.00
+  held out 200ft  tag A p833_fit_extent  n  484 MAD  3.75 dMAD -0.09
+  held out 200ft  tag A p833_fit_am_default n  484 MAD  3.79 dMAD -0.05
+  held out 200ft  tag A linear_angle     n  484 MAD  3.68 dMAD -0.15
+  held out 200ft  tag B no_cover         n  495 MAD  3.62 dMAD +0.00
+  held out 200ft  tag B p833_default     n  495 MAD  3.93 dMAD +0.30
+  held out 200ft  tag B p833_fit         n  495 MAD  3.64 dMAD +0.02
+  held out 200ft  tag B p833_fit_extent  n  495 MAD  3.45 dMAD -0.17
+  held out 200ft  tag B p833_fit_am_default n  495 MAD  3.63 dMAD +0.01
+  held out 200ft  tag B linear_angle     n  495 MAD  3.64 dMAD +0.02
+  held out 300ft  tag A no_cover         n  535 MAD  4.29 dMAD +0.00
+  held out 300ft  tag A p833_default     n  535 MAD  4.56 dMAD +0.27
+  held out 300ft  tag A p833_fit         n  535 MAD  4.30 dMAD +0.01
+  held out 300ft  tag A p833_fit_extent  n  535 MAD  4.15 dMAD -0.14
+  held out 300ft  tag A p833_fit_am_default n  535 MAD  4.22 dMAD -0.07
+  held out 300ft  tag A linear_angle     n  535 MAD  4.25 dMAD -0.04
+  held out 300ft  tag B no_cover         n  536 MAD  3.60 dMAD +0.00
+  held out 300ft  tag B p833_default     n  536 MAD  4.18 dMAD +0.58
+  held out 300ft  tag B p833_fit         n  536 MAD  3.69 dMAD +0.09
+  held out 300ft  tag B p833_fit_extent  n  536 MAD  3.42 dMAD -0.19
+  held out 300ft  tag B p833_fit_am_default n  536 MAD  3.60 dMAD -0.00
+  held out 300ft  tag B linear_angle     n  536 MAD  3.70 dMAD +0.10
+  held out 400ft  tag A no_cover         n  543 MAD  4.34 dMAD +0.00
+  held out 400ft  tag A p833_default     n  543 MAD  4.43 dMAD +0.09
+  held out 400ft  tag A p833_fit         n  543 MAD  4.34 dMAD +0.00
+  held out 400ft  tag A p833_fit_extent  n  543 MAD  4.25 dMAD -0.09
+  held out 400ft  tag A p833_fit_am_default n  543 MAD  4.40 dMAD +0.07
+  held out 400ft  tag A linear_angle     n  543 MAD  4.32 dMAD -0.01
+  held out 400ft  tag B no_cover         n  543 MAD  3.79 dMAD +0.00
+  held out 400ft  tag B p833_default     n  543 MAD  3.95 dMAD +0.16
+  held out 400ft  tag B p833_fit         n  543 MAD  3.86 dMAD +0.07
+  held out 400ft  tag B p833_fit_extent  n  543 MAD  3.55 dMAD -0.24
+  held out 400ft  tag B p833_fit_am_default n  543 MAD  3.68 dMAD -0.11
+  held out 400ft  tag B linear_angle     n  543 MAD  3.80 dMAD +0.01
