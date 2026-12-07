@@ -133,7 +133,9 @@ def load_pulses(path: Path = DATASET / "pulses.csv", kinds: tuple[str, ...] | No
         lat_deg=col("drone_lat_deg"),
         lon_deg=col("drone_lon_deg"),
         above_takeoff_m=col("drone_above_takeoff_m"),
-        gps_amsl_m=col("drone_amsl_m"),
+        # Empty where a flight has no PX4 log (validation/cumbria-dropped-tag); unused by the
+        # comparison, which takes heights from the take-off ground (contract section 9, gap 3).
+        gps_amsl_m=np.array([float(r["drone_amsl_m"]) if r["drone_amsl_m"] != "" else np.nan for r in rows]),
         roll_deg=col("roll_deg"),
         pitch_deg=col("pitch_deg"),
         yaw_deg=col("yaw_deg"),

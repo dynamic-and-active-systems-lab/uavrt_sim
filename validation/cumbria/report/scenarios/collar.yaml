@@ -1,0 +1,22 @@
+# Hazel's dropped collar, found on a steep slope on 2025-11-20 (task w2-5,
+# validation/cumbria-dropped-tag/), for the validation report.
+name: cumbria-dropped-collar
+seed: 0
+site: ../../../../sites/cumbria-graythwaite/site.yaml
+tags:
+  - id: hazel
+    lat_deg: 54.274651                 # found under leaf litter (watch GPS)
+    lon_deg: -2.963797
+    height_agl_m: 0.05                 # a collar lying on the ground
+    frequency_hz: 173398000
+    eirp_dbm: 0
+    polarization: horizontal
+    polarization_loss_max_db: 0
+receiver:
+  type: airspy_mini
+  noise_floor_dbm_per_hz: -158
+  cable_loss_db: 0
+  antenna:
+    pattern: half_wave_dipole          # the same setup as 2025-11-21 (task w2-5)
+    mount: hanging
+    height_below_drone_m: 5.0
