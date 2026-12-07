@@ -325,6 +325,14 @@ under a tree or in a clearing. Filling clutter automatically from satellite data
 WorldCover land cover at 10 m, canopy height maps from NASA's GEDI lidar, NLCD for US sites) is a
 later feature; it fills the same fields, so the model does not change.
 
+**Revised 2026-12-07, after the Graythwaite validation report.** Clutter along the path is off
+by default: with a 15 m forest layer on every lidar point, P.1812 predicted 20 to 40 dB too little
+signal, because the drone above mostly sees the tag over a clear path and every path then began
+inside the layer. The vegetation over the tag is a loss of its own, ITU-R P.833-10's terminal in
+woodland along the direct path to the drone, so it depends on the angle and saturates at a
+maximum (docs/INTERFACES.md section 6, rules 3 and 9). Its values are to be fitted on the
+Cumbria surveys and checked on the range line.
+
 ## 9. Fading
 
 **Flat fading.** At 150 MHz the wavelength is 2 m, the pulses are narrowband, and the echoes

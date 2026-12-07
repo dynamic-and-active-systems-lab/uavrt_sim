@@ -94,11 +94,13 @@ produce it:
 Then:
 
 ```
-received_power_dbm = eirp_dbm - polarization_loss_db - link_loss_db - cable_loss_db
+received_power_dbm = eirp_dbm - polarization_loss_db - link_loss_db - tag_cover_loss_db - cable_loss_db
 snr_db (in 1 Hz)   = received_power_dbm - noise_floor_dbm_per_hz
 ```
 
-Shadowing and fading (a later phase) are added to `link_loss_db` after the blend.
+`tag_cover_loss_db` is the loss in the vegetation over the tag along the direct path (section 6,
+rule 9); 0 for a tag in the open. Shadowing and fading (a later phase) are added to
+`link_loss_db` after the blend.
 
 ## 4. Arrays, errors and logging
 
@@ -196,10 +198,13 @@ Rules it follows (decided 2026-12-06, from the wave 1 reports):
    the scenario. Tags lying on the ground, as at Cumbria, are `horizontal`. The mismatch with the
    drone's vertical antenna is the separate `polarization_loss_max_db`. This is a simplification
    (section 9, gap 5).
-3. **Surface elevation data.** Where a profile point's height comes from a source with
-   `surface: surface` (GLO-30), its clutter height is set to 0, because the surface already
-   includes the trees and buildings (ITU-R P.1812-8 section 3.2.2). Clutter heights apply only
-   on bare-earth points.
+3. **Clutter on the path is off by default** (decided 2026-12-07, from the validation report).
+   The site's `clutter` goes on the terrain model's profile only with
+   `propagation.path_clutter: true`. With it on, a 15 m forest layer at Graythwaite made P.1812
+   predict 20 to 40 dB too little signal; the drone above mostly sees the tag over a clear path,
+   and the cover at the tag is rule 9's. When it is on, a profile point whose height comes from a
+   source with `surface: surface` (GLO-30) gets clutter height 0, because the surface already
+   includes the trees and buildings (ITU-R P.1812-8 section 3.2.2).
 4. **When not to call the terrain model.** Not where the blend weight is 0 (inside
    `blend_start_m`), and never with the drone straight above the tag. Where it is called, the
    profile spacing is 10 m (`link.PROFILE_SPACING_M`), whatever the elevation source, reduced if
@@ -222,6 +227,19 @@ Rules it follows (decided 2026-12-06, from the wave 1 reports):
    straight below the drone is -inf dBi, so the received power with the drone directly over the
    tag is -inf dBm. Maps and viewers must show such points as blank, not as an error. A real
    antenna on its coax fills the null in; the NEC model (phase 5) will show how much.
+9. **Cover at the tag** (decided 2026-12-07). A tag's `cover` in the scenario describes the
+   vegetation over it: `canopy_height_m`, and optionally `extent_m` (how far it reaches from the
+   tag; none for extensive woodland), `specific_attenuation_db_per_m` and `max_attenuation_db`.
+   The loss is ITU-R P.833-10 equation (1), `A_m [1 - exp(-d gamma / A_m)]`, with d the length of
+   the direct path from the tag to the drone antenna inside the cover: it leaves through the top
+   after `(canopy_height_m - height_agl_m) / sin(e)` or the side after `extent_m / cos(e)`, e
+   being the elevation of the drone seen from the tag. So the loss is largest at low angles and
+   saturates at `A_m`. Defaults: gamma 0.04 dB/m (P.833-10 Table 1, 105.9 MHz, horizontal) and
+   `A_m = 1.37 f^0.42` dB, f in MHz (P.833-10 equation (2), St. Petersburg forest-parks,
+   105.9 to 2117.5 MHz). These are starting points, to be fitted on the Cumbria surveys. The
+   loss applies to the whole received signal, both rays and both models alike
+   (`models/cover.py`, `LinkResult.tag_cover_loss_db`). The older per-tag `clutter` key is read
+   but used by no model.
 
 ## 7. File formats
 
@@ -250,6 +268,10 @@ A scenario may choose its own order with `propagation.elevation`, and code can d
 the operator) against lidar. `scenario.elevation_order(scenario)` gives the order in effect. Each
 point takes its height from the first chosen source that covers it, and terrain profiles record
 which source each point came from.
+
+A tag may have a `cover` (section 6, rule 9), for example
+`cover: {canopy_height_m: 15, extent_m: 30}`; `propagation.path_clutter` (true or false, default
+false) puts the site's clutter on the terrain model's path (rule 3).
 
 The `pulse`, `timing` and `fading` sections are carried through unread for now; later waves
 define their keys here before using them.
@@ -350,9 +372,9 @@ These are open. A task that runs into one says so in its report rather than deci
    treatment (the tag's dipole direction, the ray directions and the drone antenna's axis) is the
    proper one, for a later phase.
 6. **Clutter right at the tag** does not reach ITU-R P.1812 (its equation 1d adds clutter only
-   at intermediate points), so the per-tag clutter override has no effect on the far model. A
-   terminal clutter loss, such as ITU-R P.2108 section 3.1, is the candidate fix, not yet
-   evaluated.
+   at intermediate points). Decided 2026-12-07: a loss of its own, ITU-R P.833-10's terminal in
+   vegetation, along the direct path (section 6, rule 9). Closed; the values are open until
+   fitted.
 7. **Refractivity** (the air's bending of radio waves) uses the ITU's global reference values
    everywhere. Per-site values change the loss by up to 2 dB on deeply shadowed paths at Ponui and
    much less elsewhere (task w1-3). Decided 2026-12-06: site settings, passed by the link module
