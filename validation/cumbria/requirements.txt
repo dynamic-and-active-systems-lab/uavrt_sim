@@ -3,6 +3,7 @@
 numpy>=1.24          # tested with 2.5.5
 pyulog==1.4.0        # reads the PX4 flight logs (.ulg)
 pyyaml>=6            # checks.py reads tags.yaml
-# Only for the optional lidar and geoid check in checks.py (already project dependencies):
-# pyproj>=3.6
+pyproj>=3.6          # checks.py sections 9 to 15: geodesics and the British National Grid
+                     # (already a project dependency)
+# Only for the optional lidar and geoid check in checks.py (already a project dependency):
 # rasterio>=1.3

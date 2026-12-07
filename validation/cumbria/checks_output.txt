@@ -112,3 +112,166 @@ cumbria-2025-11-21-400ft take-off: lidar ground 121.77 m ODN = 121.19 m EGM2008 
 tag A: lidar ground 121.06 m ODN (5x5 m: 119.68 to 122.41)
 tag B: lidar ground 123.31 m ODN (5x5 m: 122.80 to 123.65)
    if the GPS heights were above the ellipsoid, not sea level, the take-off would be 72.6 to 74.5 m EGM2008, 46.7 to 48.6 m below the lidar ground
+
+== 9. Clock, positions, heights and attitude of the two new flights
+cumbria-2025-11-21-200ft: pulse-log name minus Pi-folder name minus fitted offset = 0.65 s
+cumbria-2025-11-21-300ft: pulse-log name minus Pi-folder name minus fitted offset = 0.68 s
+cumbria-2025-11-21-400ft: pulse-log name minus Pi-folder name minus fitted offset = 1.78 s
+cumbria-2025-11-21-long-range: pulse-log name minus Pi-folder name minus fitted offset = 1.14 s
+   median 0.91 s, range 0.65 to 1.78 s: the range line's UTC is good to about 0.9 s (the folder name has 1 s resolution on top)
+cumbria-2025-11-21-range-line: no PX4 log. log_177_2025-11-21-02-59-44.ulg: take-off 2025-11-21T09:56:30.371Z UTC, log ends 2025-11-21T09:57:58.332Z UTC (88 s later); home 54.3239086, -2.9705956, 118.03 m, 1.1 m from this flight's logged take-off point
+   log_177_2025-11-21-02-59-44.ulg: highest 6.7 m above its home; messages: [failsafe] Failsafe activated; [health_and_arming_checks] Preflight Fail: low battery
+   logged track: 1213 time stamps over 827 s; gaps between consecutive ones while airborne: median 0.38, 5th 0.10, 95th 1.14, max abs 1.51 s
+   the pulse log's first record is 4.2 s after the Pi folder's name
+   notebook launch point 2.5 m from the take-off point
+   take-off point to tag A: 331 m
+   take-off point to tag B: 439 m
+cumbria-2025-11-21-long-range: 718 pulses (716 airborne); horizontal distance to the PX4 track: median 0.26, 5th 0.02, 95th 1.96, max abs 3.73 m
+   offset fitted to each half: 149742.63 and 149742.69 s
+   drone_amsl_m minus PX4 global altitude: median -0.00, 5th -0.03, 95th 0.03, max abs 0.70 m; take-off 150.40 m
+   roll: logged minus PX4 median -0.00, 5th -0.58, 95th 0.59, max abs 3.93 deg
+   pitch: logged minus PX4 median -0.01, 5th -0.80, 95th 0.77, max abs 3.60 deg
+   yaw: logged minus PX4 median 0.02, 5th -0.55, 95th 1.69, max abs 10.63 deg
+   first pulse 34.8 s after take-off, at 87.9 m above it; last pulse 9.4 s before landing
+   notebook launch point 6.0 m from the take-off point
+   take-off point to tag A: 1877 m
+   take-off point to tag B: 1989 m
+cumbria-2025-11-21-range-line take-off point is 453 m from the survey flights' (200 ft)
+cumbria-2025-11-21-long-range take-off point is 1932 m from the survey flights' (200 ft)
+
+== 10. Pulse intervals per flight and detector (all confirmed pulses)
+Share of consecutive pulses spaced within 30 ms of 1.505 s and of 1.007 s, and the median spacing near each.
+   cumbria-2025-11-21-200ft id 40 (A, set for 1.505 s): 490 pulses, median SNR 23.9 dB; spaced 1.505: 0.98 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-200ft id 41 (A, set for 1.000 s): 65 pulses, median SNR 3.8 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.30 (median 0.9880)
+   cumbria-2025-11-21-200ft id 42 (B, set for 1.505 s): 520 pulses, median SNR 34.3 dB; spaced 1.505: 0.99 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-200ft id 43 (B, set for 1.000 s): 36 pulses, median SNR 4.6 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.34 (median 1.0184)
+   cumbria-2025-11-21-300ft id 40 (A, set for 1.505 s): 541 pulses, median SNR 25.3 dB; spaced 1.505: 0.98 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-300ft id 41 (A, set for 1.000 s): 70 pulses, median SNR 3.6 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.29 (median 1.0032)
+   cumbria-2025-11-21-300ft id 42 (B, set for 1.505 s): 576 pulses, median SNR 35.1 dB; spaced 1.505: 0.99 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-300ft id 43 (B, set for 1.000 s): 40 pulses, median SNR 3.5 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.46 (median 1.0032)
+   cumbria-2025-11-21-400ft id 40 (A, set for 1.505 s): 559 pulses, median SNR 27.8 dB; spaced 1.505: 0.99 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-400ft id 41 (A, set for 1.000 s): 102 pulses, median SNR 2.7 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.36 (median 1.0032)
+   cumbria-2025-11-21-400ft id 42 (B, set for 1.505 s): 561 pulses, median SNR 37.6 dB; spaced 1.505: 0.99 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-400ft id 43 (B, set for 1.000 s): 22 pulses, median SNR 2.8 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.10 (median 0.9804)
+   cumbria-2025-11-21-range-line id 40 (A, set for 1.505 s): 522 pulses, median SNR 25.4 dB; spaced 1.505: 0.99 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-range-line id 41 (A, set for 1.000 s): 99 pulses, median SNR 3.5 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.33 (median 1.0120)
+   cumbria-2025-11-21-range-line id 42 (B, set for 1.505 s): 545 pulses, median SNR 40.3 dB; spaced 1.505: 1.00 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-range-line id 43 (B, set for 1.000 s): 48 pulses, median SNR 4.2 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.30 (median 1.0032)
+   cumbria-2025-11-21-long-range id 40 (A, set for 1.505 s): 9 pulses, median SNR 3.9 dB; spaced 1.505: 0.25 (median 1.5352), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-long-range id 41 (A, set for 1.000 s): 72 pulses, median SNR 11.3 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.80 (median 1.0032)
+   cumbria-2025-11-21-long-range id 42 (B, set for 1.505 s): 44 pulses, median SNR 10.5 dB; spaced 1.505: 0.28 (median 1.5048), 1.007: 0.00 (median nan)
+   cumbria-2025-11-21-long-range id 43 (B, set for 1.000 s): 646 pulses, median SNR 19.4 dB; spaced 1.505: 0.00 (median nan), 1.007: 0.99 (median 1.0032)
+cumbria-2025-11-21-long-range id 40 (now secondary): 9 pulses, 1 within 0.1 s of a pulse of the 1.000 s detector on the same tag; median SNR of the rest 2.2 dB
+cumbria-2025-11-21-long-range id 42 (now secondary): 44 pulses, 22 within 0.1 s of a pulse of the 1.000 s detector on the same tag; median SNR of the rest 0.8 dB
+cumbria-2025-11-21-long-range id 43: spacing 0.973 to 1.049 s between 642 of 645 consecutive pulses; 3 gaps longer than 1.5 s; first at 87.9 m above take-off, last at 83.2 m
+   over the whole flight, (last - first) / (pulses - 1 + missed) = 1.0069 s
+The last 1.505 s pulse of the 400 ft survey is at 2025-11-21T14:26:43.202Z, the long-range flight's first 1.007 s pulse at 2025-11-21T15:33:33.755Z
+
+== 11. Receiver, gain and detector settings, all five flights
+cumbria-2025-11-21-200ft: airspy_rx ['/usr/bin/airspy_rx -f 173.705000 -a 3000000 -r /dev/stdout -h 21 -t 0 ']; serial ['0x10A862DC344C5563']; detector configs match the 200 ft flight's apart from paths; channelizer buffer resets 0
+   id 40 airborne: noise median -158.4 dBm/Hz (5th -163.1, 95th -154.9), 485 pulses
+   id 42 airborne: noise median -157.0 dBm/Hz (5th -161.0, 95th -153.9), 497 pulses
+cumbria-2025-11-21-300ft: airspy_rx ['/usr/bin/airspy_rx -f 173.705000 -a 3000000 -r /dev/stdout -h 21 -t 0 ']; serial ['0x10A862DC344C5563']; detector configs match the 200 ft flight's apart from paths; channelizer buffer resets 0
+   id 40 airborne: noise median -158.3 dBm/Hz (5th -162.4, 95th -156.2), 535 pulses
+   id 42 airborne: noise median -157.0 dBm/Hz (5th -160.5, 95th -155.0), 558 pulses
+cumbria-2025-11-21-400ft: airspy_rx ['/usr/bin/airspy_rx -f 173.705000 -a 3000000 -r /dev/stdout -h 21 -t 0 ']; serial ['0x10A862DC344C5563']; detector configs match the 200 ft flight's apart from paths; channelizer buffer resets 0
+   id 40 airborne: noise median -160.0 dBm/Hz (5th -162.9, 95th -157.1), 545 pulses
+   id 42 airborne: noise median -158.3 dBm/Hz (5th -160.9, 95th -155.3), 545 pulses
+cumbria-2025-11-21-range-line: airspy_rx ['/usr/bin/airspy_rx -f 173.705000 -a 3000000 -r /dev/stdout -h 21 -t 0 ']; serial ['0x10A862DC344C5563']; detector configs match the 200 ft flight's apart from paths; channelizer buffer resets 2
+   id 40 airborne: noise median -162.2 dBm/Hz (5th -164.0, 95th -156.9), 504 pulses
+   id 42 airborne: noise median -160.7 dBm/Hz (5th -162.5, 95th -157.7), 501 pulses
+cumbria-2025-11-21-long-range: airspy_rx ['/usr/bin/airspy_rx -f 173.705000 -a 3000000 -r /dev/stdout -h 21 -t 0 ']; serial ['0x10A862DC344C5563']; detector configs match the 200 ft flight's apart from paths; channelizer buffer resets 0
+   id 41 airborne: noise median -159.9 dBm/Hz (5th -162.8, 95th -157.3), 70 pulses
+   id 43 airborne: noise median -156.6 dBm/Hz (5th -160.7, 95th -154.0), 646 pulses
+
+== 12. What each flight did (tracks.csv, airborne = more than 5 m above take-off)
+cumbria-2025-11-21-200ft: 750 s airborne, height 5.0 to 61.1 m (median 61.0); up to 638 m from take-off; tag A 26 to 615 m, tag B 14 to 499 m away
+cumbria-2025-11-21-300ft: 846 s airborne, height 5.1 to 91.6 m (median 91.4); up to 638 m from take-off; tag A 26 to 615 m, tag B 14 to 500 m away
+cumbria-2025-11-21-400ft: 821 s airborne, height 5.5 to 122.1 m (median 121.9); up to 638 m from take-off; tag A 26 to 615 m, tag B 14 to 500 m away
+cumbria-2025-11-21-range-line: 759 s airborne, height 5.2 to 123.1 m (median 85.4); up to 777 m from take-off; tag A 31 to 998 m, tag B 92 to 1112 m away
+   leg 09:35:55 to 09:36:41 UTC: 46 s, 298 m on course 21 deg at 60.8 m; from 54.32392, -2.97057 to 54.32641, -2.96890
+      tag A: 330 m at the start, 38 m at the end, closest 38 m at 09:36:41
+      tag B: 438 m at the start, 155 m at the end, closest 155 m at 09:36:41
+   leg 09:36:41 to 09:37:46 UTC: 65 s, 432 m on course 0 deg at 61.0 m; from 54.32641, -2.96890 to 54.33029, -2.96889
+      tag A: 38 m at the start, 412 m at the end, closest 31 m at 09:36:44
+      tag B: 155 m at the start, 360 m at the end, closest 123 m at 09:36:55
+   leg 09:37:51 to 09:40:14 UTC: 143 s, 713 m on course 189 deg at 60.9 m; from 54.33029, -2.96890 to 54.32396, -2.97057
+      tag A: 412 m at the start, 326 m at the end, closest 94 m at 09:39:12
+      tag B: 360 m at the start, 434 m at the end, closest 174 m at 09:38:55
+   leg 09:41:37 to 09:42:36 UTC: 59 s, 575 m on course 227 deg at 122.9 m; from 54.32312, -2.97152 to 54.31963, -2.97803
+      tag A: 437 m at the start, 997 m at the end, closest 437 m at 09:41:37
+      tag B: 546 m at the start, 1111 m at the end, closest 546 m at 09:41:37
+   leg 09:43:28 to 09:45:51 UTC: 143 s, 1411 m on course 43 deg at 122.9 m; from 54.32062, -2.97964 to 54.32982, -2.96473
+      tag A: 988 m at the start, 431 m at the end, closest 75 m at 09:45:08
+      tag B: 1105 m at the start, 322 m at the end, closest 92 m at 09:45:20
+cumbria-2025-11-21-long-range: 743 s airborne, height 5.2 to 125.8 m (median 125.0); up to 502 m from take-off; tag A 1607 to 2143 m, tag B 1717 to 2245 m away
+   leg 15:36:37 to 15:37:12 UTC: 35 s, 149 m on course 63 deg at 125.6 m; from 54.31336, -2.98498 to 54.31396, -2.98294
+      tag A: 1827 m at the start, 1695 m at the end, closest 1695 m at 15:37:12
+      tag B: 1940 m at the start, 1807 m at the end, closest 1807 m at 15:37:12
+   leg 15:38:55 to 15:39:26 UTC: 31 s, 150 m on course 233 deg at 124.9 m; from 54.31362, -2.98080 to 54.31281, -2.98264
+      tag A: 1654 m at the start, 1792 m at the end, closest 1654 m at 15:38:55
+      tag B: 1763 m at the start, 1902 m at the end, closest 1763 m at 15:38:55
+   leg 15:39:58 to 15:40:52 UTC: 54 s, 265 m on course 177 deg at 124.9 m; from 54.31251, -2.98297 to 54.31013, -2.98279
+      tag A: 1833 m at the start, 2059 m at the end, closest 1833 m at 15:39:58
+      tag B: 1943 m at the start, 2166 m at the end, closest 1943 m at 15:39:58
+   leg 15:42:53 to 15:43:42 UTC: 49 s, 424 m on course 332 deg at 124.9 m; from 54.30901, -2.98084 to 54.31237, -2.98388
+      tag A: 2119 m at the start, 1877 m at the end, closest 1877 m at 15:43:42
+      tag B: 2222 m at the start, 1988 m at the end, closest 1988 m at 15:43:42
+
+== 13. Pulses heard against distance
+Expected pulses = airborne track seconds in the band / the tag's interval on that flight (the primary detector's whole train: span / intervals in it). Heard = primary-detector pulses logged while airborne, binned by their own logged position. Ground distance to the tag's recorded position.
+cumbria-2025-11-21-200ft, tag A (id 40, interval 1.5058 s): farthest pulse 615 m (slant 618 m), SNR 22.1 dB, at 11:18:40
+   above 5 m: 0-250 m: 284 s, heard 182 of 189 (97%); 250-500 m: 383 s, heard 249 of 254 (98%); 500-750 m: 83 s, heard 54 of 55 (98%)
+cumbria-2025-11-21-200ft, tag B (id 42, interval 1.5058 s): farthest pulse 499 m (slant 503 m), SNR 20.9 dB, at 11:18:40
+   above 5 m: 0-250 m: 294 s, heard 195 of 195 (100%); 250-500 m: 456 s, heard 302 of 303 (100%)
+cumbria-2025-11-21-300ft, tag A (id 40, interval 1.5057 s): farthest pulse 615 m (slant 622 m), SNR 15.8 dB, at 13:16:19
+   above 5 m: 0-250 m: 379 s, heard 225 of 252 (89%); 250-500 m: 385 s, heard 256 of 256 (100%); 500-750 m: 82 s, heard 54 of 54 (99%)
+cumbria-2025-11-21-300ft, tag B (id 42, interval 1.5058 s): farthest pulse 499 m (slant 508 m), SNR 31.8 dB, at 13:16:19
+   above 5 m: 0-250 m: 294 s, heard 194 of 195 (99%); 250-500 m: 552 s, heard 364 of 367 (99%)
+cumbria-2025-11-21-400ft, tag A (id 40, interval 1.5060 s): farthest pulse 615 m (slant 627 m), SNR 27.8 dB, at 14:22:45
+   above 5 m: 0-250 m: 355 s, heard 235 of 236 (100%); 250-500 m: 383 s, heard 256 of 254 (101%); 500-750 m: 83 s, heard 54 of 55 (98%)
+cumbria-2025-11-21-400ft, tag B (id 42, interval 1.5059 s): farthest pulse 500 m (slant 514 m), SNR 28.7 dB, at 14:22:46
+   above 5 m: 0-250 m: 294 s, heard 194 of 195 (99%); 250-500 m: 527 s, heard 351 of 350 (100%)
+cumbria-2025-11-21-range-line, tag A (id 40, interval 1.5057 s): farthest pulse 998 m (slant 1005 m), SNR 14.9 dB, at 09:42:37
+   above 5 m: 0-250 m: 257 s, heard 170 of 171 (100%); 250-500 m: 346 s, heard 230 of 230 (100%); 500-750 m: 52 s, heard 35 of 35 (101%); 750-1000 m: 104 s, heard 69 of 69 (100%)
+cumbria-2025-11-21-range-line, tag B (id 42, interval 1.5057 s): farthest pulse 1112 m (slant 1119 m), SNR 33.0 dB, at 09:42:37
+   above 5 m: 0-250 m: 228 s, heard 149 of 151 (98%); 250-500 m: 352 s, heard 233 of 234 (100%); 500-750 m: 52 s, heard 35 of 35 (101%); 750-1000 m: 50 s, heard 33 of 33 (99%); 1000-1500 m: 77 s, heard 51 of 51 (100%)
+cumbria-2025-11-21-long-range, tag A (id 41, interval 1.0056 s): farthest pulse 1937 m (slant 1941 m), SNR 9.8 dB, at 15:40:23
+   above 5 m: 1500-2000 m: 585 s, heard 70 of 582 (12%); 2000-2500 m: 158 s, heard 0 of 157 (0%)
+   above 100 m: 1500-2000 m: 479 s, heard 70 of 476 (15%); 2000-2500 m: 158 s, heard 0 of 157 (0%)
+cumbria-2025-11-21-long-range, tag B (id 43, interval 1.0069 s): farthest pulse 2245 m (slant 2249 m), SNR 17.2 dB, at 15:42:13
+   above 5 m: 1500-2000 m: 537 s, heard 448 of 533 (84%); 2000-2500 m: 206 s, heard 198 of 205 (97%)
+   above 100 m: 1500-2000 m: 431 s, heard 427 of 428 (100%); 2000-2500 m: 206 s, heard 198 of 205 (97%)
+
+== 14. Elevation coverage
+WGS84 to British National Grid: Inverse of OSGB36 to WGS 84 (9) + British National Grid (with axis order normalized for visualization) (stated accuracy 1.0 m; tile edges are 5 km apart)
+check: the survey take-off point is E 336972, N 492923, tile SD39se (the site file says SD39se)
+cumbria-2025-11-21-200ft: lat 54.32660 to 54.33067, lon -2.97073 to -2.96180 (track, take-off point and both tags); tiles crossed by the lines from each tag to every track position: SD39se
+cumbria-2025-11-21-300ft: lat 54.32660 to 54.33067, lon -2.97072 to -2.96181 (track, take-off point and both tags); tiles crossed by the lines from each tag to every track position: SD39se
+cumbria-2025-11-21-400ft: lat 54.32660 to 54.33067, lon -2.97073 to -2.96180 (track, take-off point and both tags); tiles crossed by the lines from each tag to every track position: SD39se
+cumbria-2025-11-21-range-line: lat 54.31963 to 54.33032, lon -2.97966 to -2.96337 (track, take-off point and both tags); tiles crossed by the lines from each tag to every track position: SD39se
+cumbria-2025-11-21-long-range: lat 54.30876 to 54.32725, lon -2.98523 to -2.96700 (track, take-off point and both tags); tiles crossed by the lines from each tag to every track position: SD39se
+all five flights: lat 54.30876 to 54.33067, lon -2.98523 to -2.96180; tiles crossed: SD39se
+   in British National Grid: E 336001 to 337549, N 490794 to 493221
+   tiles covering that box plus a 1 km margin: SD38ne SD39se
+site bounds with the south edge at 54.312, plus 1 km: tiles SD39ne SD39nw SD39se SD39sw SD49nw SD49sw
+site bounds with the south edge at 54.300, plus 1 km: tiles SD38ne SD38nw SD39ne SD39nw SD39se SD39sw SD48nw SD49nw SD49sw
+
+== 15. Receiver saturation on the range line's closest points
+STFT window implied by the range line's pulses: median 113.00, 5th 112.96, 95th 113.04, max abs 113.74 samples; one bin 15.2 dB
+tag A: 504 airborne pulses; noise median -162.2 dBm/Hz
+   5 strongest: SNR [54.6, 51.2, 51.0, 44.9, 49.3] dB; signal [-108.9, -111.8, -112.1, -114.1, -114.1] dBm/Hz; noise [-163.4, -163.0, -163.0, -159.0, -163.4] dBm/Hz; ground distance [33, 61, 52, 70, 38] m; height [61, 61, 61, 61, 61] m; est. input power max -93.7 dBm
+   5 closest: ground distance [31, 33, 33, 36, 38] m, height [61, 61, 61, 61, 61] m, SNR [48.6, 34.6, 54.6, 22.8, 49.3] dB, signal [-114.8, -118.0, -108.9, -129.8, -114.1] dBm/Hz
+   peak signal on each flight (dBm/Hz): 200ft -110.4, 300ft -108.9, 400ft -111.0, range-line -108.9, long-range -140.1
+   30-90 deg: n 33 / 40, median range 109 / 185 m, median signal -121.8 / -128.1 dBm/Hz at 200 / 400 ft: drop 6.3 dB, free space 4.6 dB
+   20-30 deg: n 36 / 37, median range 148 / 322 m, median signal -127.6 / -134.3 dBm/Hz at 200 / 400 ft: drop 6.8 dB, free space 6.8 dB
+   10-20 deg: n 110 / 78, median range 286 / 461 m, median signal -135.6 / -137.2 dBm/Hz at 200 / 400 ft: drop 1.6 dB, free space 4.2 dB
+    5-10 deg: n 20 / 76, median range 391 / 984 m, median signal -136.9 / -149.5 dBm/Hz at 200 / 400 ft: drop 12.6 dB, free space 8.0 dB
+tag B: 501 airborne pulses; noise median -160.7 dBm/Hz
+   5 strongest: SNR [59.0, 58.2, 58.8, 57.0, 56.7] dB; signal [-100.6, -101.4, -102.0, -103.0, -103.9] dBm/Hz; noise [-159.6, -159.6, -160.7, -160.0, -160.7] dBm/Hz; ground distance [131, 138, 157, 125, 140] m; height [123, 123, 61, 123, 61] m; est. input power max -85.4 dBm
+   5 closest: ground distance [92, 93, 93, 96, 97] m, height [123, 123, 123, 123, 123] m, SNR [52.3, 43.4, 48.3, 29.5, 47.8] dB, signal [-107.8, -117.4, -111.7, -131.2, -112.3] dBm/Hz
+   peak signal on each flight (dBm/Hz): 200ft -90.8, 300ft -91.5, 400ft -96.8, range-line -100.6, long-range -126.0
+   30-90 deg: too few (0 at 200 ft, 44 at 400 ft)
+   20-30 deg: n 22 / 35, median range 148 / 312 m, median signal -111.0 / -114.2 dBm/Hz at 200 / 400 ft: drop 3.2 dB, free space 6.5 dB
+   10-20 deg: n 119 / 56, median range 244 / 505 m, median signal -120.0 / -118.2 dBm/Hz at 200 / 400 ft: drop -1.8 dB, free space 6.3 dB
+    5-10 deg: n 60 / 92, median range 427 / 1045 m, median signal -116.8 / -130.7 dBm/Hz at 200 / 400 ft: drop 13.9 dB, free space 7.8 dB

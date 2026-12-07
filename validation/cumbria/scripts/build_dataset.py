@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build the Cumbria validation dataset from the raw flight logs.
 
-Reads, for each of the three flights in config.FLIGHTS:
+Reads, for each of the five flights in config.FLIGHTS:
   - the ground station's pulse log (TagTracker, Pulse-*.csv), through uavrt_postflight's
     readpulsetable, which handles the format hazards;
   - the PX4 flight log (.ulg), for the take-off point's height, UTC time, and the vehicle's
-    position and attitude at the time of each unconfirmed pulse;
+    position and attitude at the time of each unconfirmed pulse and each second of the track;
   - the drone's detector logs (detector_<id>.log), the only place unconfirmed pulses are kept.
+One flight (the range line) has no PX4 log; config.py says what stands in for it.
 
 Writes, into validation/cumbria/:
   pulses.csv                      confirmed pulses from the two detectors set to the tags' real
@@ -14,7 +15,11 @@ Writes, into validation/cumbria/:
   secondary_detector_pulses.csv   confirmed pulses from the detectors set to 1.000 s (ids 41, 43)
   unconfirmed_pulses.csv          every unconfirmed detection in the detector logs
   flights.yaml                    each flight's files, times, take-off point and settings
-  SHA256SUMS                      hashes of the four files above
+  tracks.csv                      each flight's position, heights and attitude at 1 Hz
+  SHA256SUMS                      hashes of the five files above
+
+Rows of the five flights follow config.FLIGHTS' order in every file, so adding a flight at the
+end leaves the earlier flights' rows unchanged.
 
 Usage:
   python build_dataset.py           build and overwrite the files
@@ -38,7 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402
 
 OUTPUTS = ("pulses.csv", "secondary_detector_pulses.csv", "unconfirmed_pulses.csv",
-           "flights.yaml")
+           "flights.yaml", "tracks.csv")
 
 PULSE_COLUMNS = (
     "flight_id", "utc_time", "utc_unix_s", "pi_clock_s", "tag_id", "tag_name", "frequency_hz",
@@ -49,6 +54,11 @@ PULSE_COLUMNS = (
 SECONDARY_COLUMNS = PULSE_COLUMNS + ("detector_interpulse_s", "same_pulse_as_primary")
 UNCONFIRMED_COLUMNS = PULSE_COLUMNS + ("position_source", "repeat_of_earlier_row",
                                        "same_pulse_as_confirmed")
+TRACK_COLUMNS = (
+    "flight_id", "utc_time", "utc_unix_s", "drone_lat_deg", "drone_lon_deg", "drone_amsl_m",
+    "drone_above_takeoff_m", "roll_deg", "pitch_deg", "yaw_deg", "in_air", "track_source",
+    "source_gap_s",
+)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -193,6 +203,7 @@ def load_px4(path):
         "home_amsl_m": float(home["alt"][hi]), "home_utc": float(t_home[hi]),
         "armed_utc": armed_utc,
         "takeoff_utc": takeoff_utc, "landing_utc": landing_utc,
+        "t_land": t_land, "landed": landed,
         "gps_eph_m": float(np.median(gps["eph"][flying])),
         "gps_epv_m": float(np.median(gps["epv"][flying])),
         "gps_sats": int(np.median(gps["satellites_used"][flying])),
@@ -203,8 +214,42 @@ def load_px4(path):
     }
 
 
+def load_px4_home(path):
+    """The home position of a PX4 log that may not contain a landing: the one in force after
+    take-off, chosen by the same rule as load_px4 (the last set before the middle of the time
+    between take-off and the end of the log). Used only for the range line, whose own PX4 log is
+    missing (config.py)."""
+    ulog = ULog(path, ["sensor_gps", "home_position", "vehicle_land_detected"])
+    topics = {d.name: d.data for d in ulog.data_list if d.multi_id == 0}
+    gps = topics["sensor_gps"]
+    ok = gps["time_utc_usec"] > 0
+    boot_to_utc_s = float(np.median(gps["time_utc_usec"][ok].astype(np.float64)
+                                     - gps["timestamp"][ok].astype(np.float64))) / 1e6
+    land = topics["vehicle_land_detected"]
+    t_land = land["timestamp"].astype(np.float64) / 1e6 + boot_to_utc_s
+    takeoff_utc = float(t_land[int(np.where(np.diff(land["landed"].astype(int)) == -1)[0][0])
+                               + 1])
+    end_utc = ulog.last_timestamp / 1e6 + boot_to_utc_s
+    home = topics["home_position"]
+    t_home = home["timestamp"].astype(np.float64) / 1e6 + boot_to_utc_s
+    hi = int(np.where(t_home <= 0.5 * (takeoff_utc + end_utc))[0][-1])
+    return {"home_lat": float(home["lat"][hi]), "home_lon": float(home["lon"][hi]),
+            "home_amsl_m": float(home["alt"][hi]), "home_utc": float(t_home[hi]),
+            "takeoff_utc": takeoff_utc, "end_utc": end_utc}
+
+
 # ----------------------------------------------------------------------------------------------
 # Aligning the Pi's clock to UTC
+
+def session_start_s(flight):
+    """The two clocks' readings at the start of a session (config.PULSE_LOG_NAME): the ground
+    station's (UTC) from the pulse log's file name, and the Pi's from its log folder's name."""
+    g = re.search(config.PULSE_LOG_NAME, flight["pulse_log"]).groups()
+    ground = dt.datetime(*map(int, g[:6]), tzinfo=dt.timezone.utc).timestamp() + int(g[6]) / 1e3
+    p = re.search(config.PI_DIR_NAME, flight["pi_log_dir"]).groups()
+    pi = dt.datetime(*map(int, p), tzinfo=dt.timezone.utc).timestamp()
+    return ground, pi
+
 
 def horizontal_distance_m(lat1, lon1, lat2, lon2):
     """Small-distance approximation: an equirectangular projection on a sphere of the WGS84
@@ -293,7 +338,29 @@ def write_csv(path, columns, rows):
 # ----------------------------------------------------------------------------------------------
 # Building
 
-def build_flight(flight, reader):
+def interp_track(t, src_t, src):
+    """Values of each array in src (a dict) at times t, linear in time; yaw unwrapped first.
+    Also the time from each t to the nearest source sample."""
+    out = {k: np.interp(t, src_t, v) for k, v in src.items()}
+    j = np.clip(np.searchsorted(src_t, t), 1, len(src_t) - 1)
+    out["gap_s"] = np.minimum(np.abs(src_t[j] - t), np.abs(src_t[j - 1] - t))
+    return out
+
+
+def track_row(fid, t, lat, lon, amsl, rel, ro, pi_, ya, in_air, source, gap):
+    return [
+        fid, utc_iso(t), "%d.%03d" % divmod(int(round(t * 1000.0)), 1000),
+        fmt(lat, "%.7f"), fmt(lon, "%.7f"), fmt(amsl, "%.2f"), fmt(rel, "%.2f"),
+        fmt(ro, "%.2f"), fmt(pi_, "%.2f"), fmt(ya, "%.2f"), in_air, source, "%.2f" % gap,
+    ]
+
+
+def build_flight(flight, reader, session_lag_s=None):
+    """One flight's rows for every output file, and a summary for flights.yaml.
+
+    A flight with a PX4 log gets its clock offset from the track fit and its track from the PX4
+    log. The one without (px4_log None) needs session_lag_s, the median lag between the two
+    session-start names measured on the other flights (config.PULSE_LOG_NAME)."""
     root = config.DATA_ROOT
     pulse_path = os.path.join(root, flight["pulse_log"])
     table, warning = reader.read_pulse_table(pulse_path)
@@ -317,15 +384,61 @@ def build_flight(flight, reader):
     if not np.all(table.confirmed_status == 1):
         raise ValueError("%s has unconfirmed pulses; this build expects none" % pulse_path)
 
-    px4 = load_px4(os.path.join(root, flight["px4_log"]))
-    offset_s, fit_m = fit_clock_offset(table.start_time_seconds, table.lat, table.lon,
-                                       table.alt_rel, px4)
-
     fid = flight["flight_id"]
+    ground_s, pi_s = session_start_s(flight)
+    if flight["px4_log"] is not None:
+        px4 = load_px4(os.path.join(root, flight["px4_log"]))
+        offset_s, fit_m = fit_clock_offset(table.start_time_seconds, table.lat, table.lon,
+                                           table.alt_rel, px4)
+        home = px4
+    else:
+        px4 = None
+        offset_s, fit_m = round(ground_s - pi_s - session_lag_s, 2), None
+        home = load_px4_home(os.path.join(root, flight["px4_home_log"]))
+
+    # The track logged with the pulses, on the Pi's clock: every record of all four detectors,
+    # one per time stamp. Used for the flight without a PX4 log, and for its take-off point.
+    order = np.argsort(table.start_time_seconds, kind="stable")
+    lt, first = np.unique(table.start_time_seconds[order], return_index=True)
+    logged = {
+        "lat": table.lat[order][first], "lon": table.lon[order][first],
+        "rel": table.alt_rel[order][first], "roll": roll[order][first],
+        "pitch": pitch[order][first],
+        "yaw_unwrapped": np.degrees(np.unwrap(np.radians(yaw[order][first]))),
+    }
+    if px4 is None:
+        up = np.where(logged["rel"] > 1.0)[0]
+        before = (np.arange(len(lt)) < up[0]) & (np.abs(logged["rel"]) < 1.0)
+        home = dict(home, logged_lat=float(np.median(logged["lat"][before])),
+                    logged_lon=float(np.median(logged["lon"][before])),
+                    first_above_1m_utc=float(lt[up[0]] + offset_s),
+                    last_above_1m_utc=float(lt[up[-1]] + offset_s),
+                    track_gap_max_s=float(np.max(np.diff(lt[up[0]:up[-1] + 1]))))
+
+    def position_at(t_utc):
+        """Position, heights and attitude at UTC times t_utc, from the PX4 log or, without
+        one, from the logged track; None where neither covers the time."""
+        t_utc = np.atleast_1d(np.asarray(t_utc, dtype=float))
+        if px4 is not None:
+            g = interp_track(t_utc, px4["t_gp"], {"lat": px4["lat"], "lon": px4["lon"],
+                                                   "amsl": px4["alt"]})
+            a = interp_track(t_utc, px4["t_att"], {"roll": px4["roll"], "pitch": px4["pitch"],
+                                                    "yaw": px4["yaw_unwrapped"]})
+            ok = (t_utc >= px4["t_gp"][0]) & (t_utc <= px4["t_gp"][-1])
+            rel = g["amsl"] - px4["home_amsl_m"]
+            return ok, g["lat"], g["lon"], g["amsl"], rel, a["roll"], a["pitch"], a["yaw"], \
+                g["gap_s"], "px4_log"
+        g = interp_track(t_utc - offset_s, lt, logged)
+        ok = ((t_utc - offset_s >= lt[0]) & (t_utc - offset_s <= lt[-1])
+              & (g["gap_s"] <= config.PULSE_LOG_TRACK_MAX_GAP_S))
+        return ok, g["lat"], g["lon"], home["home_amsl_m"] + g["rel"], g["rel"], g["roll"], \
+            g["pitch"], g["yaw_unwrapped"], g["gap_s"], "pulse_log"
+
+    primary_ids = flight["primary_ids"]
+    primary_of = {config.TAG_NAME_BY_ID[i]: i for i in primary_ids}
     confirmed = {}
     primary, secondary = [], []
-    primary_times = {tid: table.start_time_seconds[table.tag_id == tid]
-                     for tid in config.PRIMARY_IDS}
+    primary_times = {tid: table.start_time_seconds[table.tag_id == tid] for tid in primary_ids}
     for i in range(len(table)):
         tid = int(table.tag_id[i])
         r = {
@@ -336,8 +449,9 @@ def build_flight(flight, reader):
             "drone_lat_deg": table.lat[i], "drone_lon_deg": table.lon[i],
             # Height above mean sea level: the PX4 home position's GPS height, set when the
             # vehicle armed, plus the relative altitude logged with the pulse. checks.py shows
-            # this equals the PX4 log's own global altitude at the pulse time.
-            "drone_amsl_m": px4["home_amsl_m"] + table.alt_rel[i],
+            # this equals the PX4 log's own global altitude at the pulse time. For the range
+            # line the home height is log_177's (config.py).
+            "drone_amsl_m": home["home_amsl_m"] + table.alt_rel[i],
             "drone_above_takeoff_m": table.alt_rel[i],
             "roll_deg": roll[i], "pitch_deg": pitch[i], "yaw_deg": yaw[i],
             "snr_db": table.snr[i], "group_snr_db": table.group_snr[i],
@@ -345,10 +459,10 @@ def build_flight(flight, reader):
             "group_seq_counter": table.group_seq_counter[i], "group_ind": table.group_ind[i],
         }
         row = pulse_row(r)
-        if tid in config.PRIMARY_IDS:
+        if tid in primary_ids:
             primary.append(row)
         else:
-            others = primary_times[config.TAGS[config.TAG_NAME_BY_ID[tid]]["primary_id"]]
+            others = primary_times[primary_of[config.TAG_NAME_BY_ID[tid]]]
             same = bool(np.any(np.abs(others - table.start_time_seconds[i])
                                < config.SAME_PULSE_WINDOW_S))
             secondary.append(row + ["%.3f" % config.DETECTOR_INTERPULSE_S[tid],
@@ -365,17 +479,28 @@ def build_flight(flight, reader):
         conf_t = t_pi[is_conf]
         for j in np.where(~is_conf)[0]:
             t_utc = t_pi[j] + offset_s
-            inside = px4["t_gp"][0] <= t_utc <= px4["t_gp"][-1]
-            if inside:
-                lat = float(np.interp(t_utc, px4["t_gp"], px4["lat"]))
-                lon = float(np.interp(t_utc, px4["t_gp"], px4["lon"]))
-                amsl = float(np.interp(t_utc, px4["t_gp"], px4["alt"]))
-                rel = amsl - px4["home_amsl_m"]
-                ro = float(np.interp(t_utc, px4["t_att"], px4["roll"]))
-                pi_ = float(np.interp(t_utc, px4["t_att"], px4["pitch"]))
-                ya = float(np.interp(t_utc, px4["t_att"], px4["yaw_unwrapped"]))
-                ya = (ya + 180.0) % 360.0 - 180.0
+            if px4 is not None:
+                # Kept exactly as the survey flights were first built.
+                inside = px4["t_gp"][0] <= t_utc <= px4["t_gp"][-1]
+                if inside:
+                    lat = float(np.interp(t_utc, px4["t_gp"], px4["lat"]))
+                    lon = float(np.interp(t_utc, px4["t_gp"], px4["lon"]))
+                    amsl = float(np.interp(t_utc, px4["t_gp"], px4["alt"]))
+                    rel = amsl - px4["home_amsl_m"]
+                    ro = float(np.interp(t_utc, px4["t_att"], px4["roll"]))
+                    pi_ = float(np.interp(t_utc, px4["t_att"], px4["pitch"]))
+                    ya = float(np.interp(t_utc, px4["t_att"], px4["yaw_unwrapped"]))
+                    ya = (ya + 180.0) % 360.0 - 180.0
+                source = "px4_log"
             else:
+                ok, la_, lo_, am_, re_, ro_, pi__, ya_, _, source = position_at(t_utc)
+                inside = bool(ok[0])
+                if inside:
+                    lat, lon, amsl, rel = float(la_[0]), float(lo_[0]), float(am_[0]), \
+                        float(re_[0])
+                    ro, pi_ = float(ro_[0]), float(pi__[0])
+                    ya = (float(ya_[0]) + 180.0) % 360.0 - 180.0
+            if not inside:
                 lat = lon = amsl = rel = ro = pi_ = ya = None
             r = {
                 "flight_id": fid, "utc_unix_s": t_utc, "pi_clock_s": t_pi[j],
@@ -389,103 +514,205 @@ def build_flight(flight, reader):
             }
             repeat = j > 0 and (t_pi[j] - t_pi[j - 1]) < 0.02
             same_conf = bool(np.any(np.abs(conf_t - t_pi[j]) < 0.02))
-            unconfirmed.append(pulse_row(r) + ["px4_log" if inside else "none",
+            unconfirmed.append(pulse_row(r) + [source if inside else "none",
                                                "true" if repeat else "false",
                                                "true" if same_conf else "false"])
 
+    # The track at 1 Hz, on whole UTC seconds: over the PX4 log (arming to the end of the log),
+    # or, without one, over the pulse log.
+    if px4 is not None:
+        t0, t1 = px4["t_gp"][0], px4["t_gp"][-1]
+    else:
+        t0, t1 = lt[0] + offset_s, lt[-1] + offset_s
+    t_track = np.arange(np.ceil(t0), np.floor(t1) + 1.0)
+    ok, la_, lo_, am_, re_, ro_, pi__, ya_, gap, source = position_at(t_track)
+    if px4 is not None:
+        k = np.clip(np.searchsorted(px4["t_land"], t_track, side="right") - 1, 0, None)
+        in_air = np.where(px4["landed"][k] == 0, "true", "false")
+    else:
+        in_air = np.full(len(t_track), "")
+    track = []
+    for n in range(len(t_track)):
+        if ok[n]:
+            track.append(track_row(fid, t_track[n], la_[n], lo_[n], am_[n], re_[n], ro_[n],
+                                   pi__[n], (ya_[n] + 180.0) % 360.0 - 180.0, in_air[n],
+                                   source, gap[n]))
+        else:
+            track.append(track_row(fid, t_track[n], None, None, None, None, None, None, None,
+                                   in_air[n], "none", gap[n]))
+
+    if flight["kind"] == "survey":
+        survey_rel_m = float(np.median(table.alt_rel[table.alt_rel > 0.5 * flight[
+            "survey_altitude_ft"] * 0.3048]))
+    else:
+        survey_rel_m = [float(np.median(table.alt_rel[np.abs(table.alt_rel - ft * 0.3048)
+                                                      < 10.0])) for ft in flight["altitudes_ft"]]
     summary = {
-        "flight": flight, "px4": px4, "offset_s": offset_s, "fit_m": fit_m,
+        "flight": flight, "px4": px4, "home": home, "offset_s": offset_s, "fit_m": fit_m,
+        "session_lag_s": ground_s - pi_s - offset_s,
         "n_primary": len(primary), "n_secondary": len(secondary),
-        "n_unconfirmed": len(unconfirmed),
+        "n_unconfirmed": len(unconfirmed), "n_track": len(track),
         "counts": {tid: int(np.sum(table.tag_id == tid)) for tid in config.TAG_NAME_BY_ID},
-        "survey_rel_m": float(np.median(table.alt_rel[table.alt_rel > 0.5 * flight[
-            "survey_altitude_ft"] * 0.3048])),
+        "survey_rel_m": survey_rel_m,
     }
-    return primary, secondary, unconfirmed, summary
+    return primary, secondary, unconfirmed, track, summary
+
+
+COMMON_YAML = [
+    "# Common to all five flights. Sources are given per item; checks.py, section 11, shows the",
+    "# receiver, its command and the detector settings were the same on all five.",
+    "common:",
+    "  site: Graythwaite, west of Windermere, Cumbria, England  # notebook, 2025-11-21",
+    "  date: 2025-11-21",
+    "  aircraft: NAU VHF drone, CubePilot Cube Orange+ running PX4  # PX4 log header",
+    "  gps: CubePilot Here3+ on CAN  # uavrt hub, aircraft/NAU_VHF_DRONE.md",
+    "  receiver:",
+    "    model: Airspy Mini",
+    "    serial: '0x10A862DC344C5563'  # airspy_rx.log in each Pi log folder",
+    "    location: inside the drone's RF shield, plugged into the Raspberry Pi  "
+    "# uavrt hub, testing/2025-11-24-cumbria-mini-choke/README.md",
+    "    command: /usr/bin/airspy_rx -f 173.705000 -a 3000000 -r /dev/stdout -h 21 -t 0  "
+    "# MavlinkTagController.log",
+    "    gain: sensitivity preset 21 of 0-21 (the '-h 21' option; the maximum)",
+    "    center_frequency_hz: 173705000",
+    "    sample_rate_hz: 3000000",
+    "    processing: csdr-uavrt fir_decimate_cc 8 to 375 kHz, then airspy_channelize to "
+    "3750 Hz channels  # uavrt hub, docs/SOFTWARE_CONTEXT.md section 4",
+    "  antenna:",
+    "    model: Larsen (Pulse Electronics) PHW150C, end-fed half-wave for 144-174 MHz, "
+    "no ground plane  # uavrt hub, aircraft/NAU_VHF_DRONE.md",
+    "    whip: trimmed with a NanoVNA to about 173 MHz for Cumbria; exact frequency and "
+    "length not recorded  # same",
+    "    mounting: hangs below the aircraft on its coax  # same",
+    "    cable: RG-316, 15 ft (about 4.6 m)  # uavrt hub, testing/2025-11-24-cumbria-mini-"
+    "choke/README.md",
+    "    choke: common-mode choke at the receiver's SMA connector, fitted on every flight "
+    "from 2025-11-18 to 2025-11-24  # same",
+    "    changes_between_flights: none recorded  # notebook, 2025-11-21; README",
+    "    cable_loss_db: not measured for this cable at 173 MHz",
+    "  detector:",
+    "    software: \"uavrt_detection, built from a commit no later than 57668745 "
+    "(2025-03-18); 'ros2enable: false' in the configs\"  # detector_<id>.config",
+    "    pulse_width_s: 0.030  # 'tp' in detector_<id>.config (the detector's setting)",
+    "    pulses_per_group: 3  # 'K'",
+    "    false_alarm_probability: 0.01",
+    "    ids: {40: 'tag A, 1.505 s interval', 41: 'tag A, 1.000 s interval', "
+    "42: 'tag B, 1.505 s interval', 43: 'tag B, 1.000 s interval'}",
+    "  ground_station: TagTracker on a Herelink controller (writes the pulse logs)",
+    "  pulse_log_reader: uavrt_postflight %s, python/readpulsetable.py"
+    % config.READER_COMMIT[:7],
+    "  noise_calibration_db: %.2f  # noise_dbm_per_hz = 10*log10(noise_psd) + this; "
+    "uavrt hub tools/analysis/pulse_log_noise.py" % config.NOISE_CAL_DB,
+    "  launch_point_notebook: {lat_deg: %.6f, lon_deg: %.6f}  "
+    "# notebook, 2025-11-21 entry 3; the survey flights' launch point"
+    % (config.NOTEBOOK_LAUNCH["lat_deg"], config.NOTEBOOK_LAUNCH["lon_deg"]),
+]
+
+FLIGHT_NOTES = {
+    "range_line": [
+        "    what: from a launch point 330 to 440 m south of the tags, a 200 ft leg north past",
+        "      tag A (31 m) and back, then at 400 ft a leg southwest to 1 km from the tags and a",
+        "      straight 1.4 km leg northeast past both (75 and 92 m); checks.py section 12",
+        "    primary_detector_ids: [40, 42]",
+    ],
+    "long_range": [
+        "    what: a climb to 410 ft 1.9 to 2.0 km southwest of the tags, a few circles, then",
+        "      legs south to 2.1 km (tag A) and 2.2 km (tag B) and back; checks.py section 12",
+        "    primary_detector_ids: [41, 43]  # the tags pulsed every 1.007 s on this flight, "
+        "not 1.505 s (checks.py section 10); README",
+    ],
+}
 
 
 def flights_yaml(summaries):
     """flights.yaml. The fixed text is hand-written with its sources; the numbers are derived."""
     lines = [
-        "# The three Cumbria flights in this dataset: the same scan flown at 200, 300 and 400 ft",
-        "# over two test tags, 2025-11-21, from one launch point. Written by",
+        "# The five Cumbria flights in this dataset, 2025-11-21, over two test tags: the same",
+        "# scan flown at 200, 300 and 400 ft from one launch point, a range line at 200 and",
+        "# 400 ft from a second, and a long-range flight from a third. Written by",
         "# scripts/build_dataset.py; edit that script, not this file. Paths are relative to",
         "# FLIGHT_TESTING_DATA in Michael Shafer's OneDrive. Times are UTC.",
         "",
-        "# Common to all three flights. Sources are given per item.",
-        "common:",
-        "  site: Graythwaite, west of Windermere, Cumbria, England  # notebook, 2025-11-21",
-        "  date: 2025-11-21",
-        "  aircraft: NAU VHF drone, CubePilot Cube Orange+ running PX4  # PX4 log header",
-        "  gps: CubePilot Here3+ on CAN  # uavrt hub, aircraft/NAU_VHF_DRONE.md",
-        "  receiver:",
-        "    model: Airspy Mini",
-        "    serial: '0x10A862DC344C5563'  # airspy_rx.log in each Pi log folder",
-        "    location: inside the drone's RF shield, plugged into the Raspberry Pi  "
-        "# uavrt hub, testing/2025-11-24-cumbria-mini-choke/README.md",
-        "    command: /usr/bin/airspy_rx -f 173.705000 -a 3000000 -r /dev/stdout -h 21 -t 0  "
-        "# MavlinkTagController.log",
-        "    gain: sensitivity preset 21 of 0-21 (the '-h 21' option; the maximum)",
-        "    center_frequency_hz: 173705000",
-        "    sample_rate_hz: 3000000",
-        "    processing: csdr-uavrt fir_decimate_cc 8 to 375 kHz, then airspy_channelize to "
-        "3750 Hz channels  # uavrt hub, docs/SOFTWARE_CONTEXT.md section 4",
-        "  antenna:",
-        "    model: Larsen (Pulse Electronics) PHW150C, end-fed half-wave for 144-174 MHz, "
-        "no ground plane  # uavrt hub, aircraft/NAU_VHF_DRONE.md",
-        "    whip: trimmed with a NanoVNA to about 173 MHz for Cumbria; exact frequency and "
-        "length not recorded  # same",
-        "    mounting: hangs below the aircraft on its coax  # same",
-        "    cable: RG-316, 15 ft (about 4.6 m)  # uavrt hub, testing/2025-11-24-cumbria-mini-"
-        "choke/README.md",
-        "    choke: common-mode choke at the receiver's SMA connector, fitted on every flight "
-        "from 2025-11-18 to 2025-11-24  # same",
-        "    cable_loss_db: not measured for this cable at 173 MHz",
-        "  detector:",
-        "    software: uavrt_detection, built from a commit no later than 57668745 "
-        "(2025-03-18); 'ros2enable: false' in the configs  # detector_<id>.config",
-        "    pulse_width_s: 0.030  # 'tp' in detector_<id>.config (the detector's setting)",
-        "    pulses_per_group: 3  # 'K'",
-        "    false_alarm_probability: 0.01",
-        "    ids: {40: 'tag A, 1.505 s interval', 41: 'tag A, 1.000 s interval', "
-        "42: 'tag B, 1.505 s interval', 43: 'tag B, 1.000 s interval'}",
-        "  ground_station: TagTracker on a Herelink controller (writes the pulse logs)",
-        "  pulse_log_reader: uavrt_postflight %s, python/readpulsetable.py"
-        % config.READER_COMMIT[:7],
-        "  noise_calibration_db: %.2f  # noise_dbm_per_hz = 10*log10(noise_psd) + this; "
-        "uavrt hub tools/analysis/pulse_log_noise.py" % config.NOISE_CAL_DB,
-        "  launch_point_notebook: {lat_deg: %.6f, lon_deg: %.6f}  "
-        "# notebook, 2025-11-21 entry 3" % (config.NOTEBOOK_LAUNCH["lat_deg"],
-                                            config.NOTEBOOK_LAUNCH["lon_deg"]),
+    ] + COMMON_YAML + [
         "",
         "flights:",
     ]
     for s in summaries:
-        f, p = s["flight"], s["px4"]
-        ft = f["survey_altitude_ft"]
+        f, p, h = s["flight"], s["px4"], s["home"]
         lines += [
             "  - flight_id: %s" % f["flight_id"],
+            "    kind: %s" % f["kind"],
             "    notebook_entry: %d" % f["notebook_entry"],
-            "    survey_altitude: {ft: %d, m: %.1f, logged_median_above_takeoff_m: %.1f}"
-            % (ft, ft * 0.3048, s["survey_rel_m"]),
+        ]
+        if f["kind"] == "survey":
+            ft = f["survey_altitude_ft"]
+            lines.append("    survey_altitude: {ft: %d, m: %.1f, logged_median_above_takeoff_m: "
+                         "%.1f}" % (ft, ft * 0.3048, s["survey_rel_m"]))
+        else:
+            lines += FLIGHT_NOTES[f["kind"]]
+            lines.append("    altitudes: {ft: %s, m: %s, logged_median_above_takeoff_m: %s}" % (
+                list(f["altitudes_ft"]), [round(ft * 0.3048, 1) for ft in f["altitudes_ft"]],
+                [round(v, 1) for v in s["survey_rel_m"]]))
+        lines += [
             "    files:",
             "      pulse_log: %s" % f["pulse_log"],
-            "      px4_log: %s" % f["px4_log"],
-            "      pi_log_dir: %s" % f["pi_log_dir"],
-            "    utc:",
-            "      armed: %s" % utc_iso(p["armed_utc"]),
-            "      takeoff: %s" % utc_iso(p["takeoff_utc"]),
-            "      landing: %s" % utc_iso(p["landing_utc"]),
-            "    takeoff_point:  # PX4 home position in force during the flight",
-            "      lat_deg: %.7f" % p["home_lat"],
-            "      lon_deg: %.7f" % p["home_lon"],
-            "      amsl_m: %.2f  # GPS height above mean sea level; see README" % p["home_amsl_m"],
-            "    gps_in_flight: {eph_m: %.2f, epv_m: %.2f, satellites: %d, fix_types: %s}"
-            % (p["gps_eph_m"], p["gps_epv_m"], p["gps_sats"], p["gps_fix_types"]),
-            "    pi_clock_to_utc_offset_s: %.2f  # add to the Pi's time stamps" % s["offset_s"],
-            "    clock_fit_median_horizontal_m: %.2f" % s["fit_m"],
-            "    px4_boot_to_utc_spread_s: %.3f" % p["boot_to_utc_spread_s"],
-            "    px4: {version: %s, hardware: %s}" % (p["px4_version"], p["px4_hardware"]),
+        ]
+        if p is not None:
+            lines.append("      px4_log: %s" % f["px4_log"])
+        else:
+            lines += [
+                "      px4_log: null  # none in the archive; see README",
+                "      px4_home_log: %s  # photo flight from the same launch point, "
+                "for the take-off height only" % f["px4_home_log"],
+            ]
+        lines.append("      pi_log_dir: %s" % f["pi_log_dir"])
+        if p is not None:
+            lines += [
+                "    utc:",
+                "      armed: %s" % utc_iso(p["armed_utc"]),
+                "      takeoff: %s" % utc_iso(p["takeoff_utc"]),
+                "      landing: %s" % utc_iso(p["landing_utc"]),
+                "    takeoff_point:  # PX4 home position in force during the flight",
+                "      lat_deg: %.7f" % p["home_lat"],
+                "      lon_deg: %.7f" % p["home_lon"],
+                "      amsl_m: %.2f  # GPS height above mean sea level; see README"
+                % p["home_amsl_m"],
+            ]
+        else:
+            lines += [
+                "    utc:  # no PX4 log: times from the logged heights, on the session-start "
+                "clock",
+                "      first_logged_above_1m: %s" % utc_iso(h["first_above_1m_utc"]),
+                "      last_logged_above_1m: %s" % utc_iso(h["last_above_1m_utc"]),
+                "    takeoff_point:",
+                "      lat_deg: %.7f  # median position logged with the pulses before take-off"
+                % h["logged_lat"],
+                "      lon_deg: %.7f" % h["logged_lon"],
+                "      amsl_m: %.2f  # PX4 home height of px4_home_log, %.1f m away; see README"
+                % (h["home_amsl_m"], horizontal_distance_m(h["logged_lat"], h["logged_lon"],
+                                                           h["home_lat"], h["home_lon"])),
+            ]
+        if "notebook_launch" in f:
+            lines.append("    launch_point_notebook: {lat_deg: %.6f, lon_deg: %.7f}" % (
+                f["notebook_launch"]["lat_deg"], f["notebook_launch"]["lon_deg"]))
+        if p is not None:
+            lines += [
+                "    gps_in_flight: {eph_m: %.2f, epv_m: %.2f, satellites: %d, fix_types: %s}"
+                % (p["gps_eph_m"], p["gps_epv_m"], p["gps_sats"], p["gps_fix_types"]),
+                "    pi_clock_to_utc_offset_s: %.2f  # add to the Pi's time stamps"
+                % s["offset_s"],
+                "    clock_fit_median_horizontal_m: %.2f" % s["fit_m"],
+                "    px4_boot_to_utc_spread_s: %.3f" % p["boot_to_utc_spread_s"],
+                "    px4: {version: %s, hardware: %s}" % (p["px4_version"], p["px4_hardware"]),
+            ]
+        else:
+            lines += [
+                "    pi_clock_to_utc_offset_s: %.2f  # add to the Pi's time stamps; from the "
+                "session-start names, about +-1 s (README)" % s["offset_s"],
+                "    logged_track_longest_gap_s: %.2f  # between take-off and landing"
+                % h["track_gap_max_s"],
+            ]
+        lines += [
             "    confirmed_pulses_in_log: {40: %d, 41: %d, 42: %d, 43: %d}"
             % tuple(s["counts"][k] for k in (40, 41, 42, 43)),
             "    unconfirmed_pulses_in_detector_logs: %d" % s["n_unconfirmed"],
@@ -495,18 +722,29 @@ def flights_yaml(summaries):
 
 def build(out_dir):
     reader = load_reader()
-    primary, secondary, unconfirmed, summaries = [], [], [], []
+    # Flights with a PX4 log first: the one without needs their session-start lags.
+    results = {}
     for flight in config.FLIGHTS:
-        p, s, u, summary = build_flight(flight, reader)
+        if flight["px4_log"] is not None:
+            results[flight["flight_id"]] = build_flight(flight, reader)
+    lag_s = float(np.median([r[4]["session_lag_s"] for r in results.values()]))
+    for flight in config.FLIGHTS:
+        if flight["px4_log"] is None:
+            results[flight["flight_id"]] = build_flight(flight, reader, session_lag_s=lag_s)
+    primary, secondary, unconfirmed, tracks, summaries = [], [], [], [], []
+    for flight in config.FLIGHTS:
+        p, s, u, t, summary = results[flight["flight_id"]]
         primary += p
         secondary += s
         unconfirmed += u
+        tracks += t
         summaries.append(summary)
     write_csv(os.path.join(out_dir, "pulses.csv"), PULSE_COLUMNS, primary)
     write_csv(os.path.join(out_dir, "secondary_detector_pulses.csv"), SECONDARY_COLUMNS,
               secondary)
     write_csv(os.path.join(out_dir, "unconfirmed_pulses.csv"), UNCONFIRMED_COLUMNS,
               unconfirmed)
+    write_csv(os.path.join(out_dir, "tracks.csv"), TRACK_COLUMNS, tracks)
     with open(os.path.join(out_dir, "flights.yaml"), "w", newline="\n") as fh:
         fh.write(flights_yaml(summaries))
     with open(os.path.join(out_dir, "SHA256SUMS"), "w", newline="\n") as fh:
@@ -514,9 +752,12 @@ def build(out_dir):
             with open(os.path.join(out_dir, name), "rb") as g:
                 fh.write("%s  %s\n" % (hashlib.sha256(g.read()).hexdigest(), name))
     for s in summaries:
-        print("%s: offset %.2f s, fit %.2f m, %d primary, %d secondary, %d unconfirmed"
-              % (s["flight"]["flight_id"], s["offset_s"], s["fit_m"], s["n_primary"],
-                 s["n_secondary"], s["n_unconfirmed"]))
+        print("%s: offset %.2f s, %s, session lag %.2f s, %d primary, %d secondary, "
+              "%d unconfirmed, %d track rows"
+              % (s["flight"]["flight_id"], s["offset_s"],
+                 "fit %.2f m" % s["fit_m"] if s["fit_m"] is not None else "no fit",
+                 s["session_lag_s"], s["n_primary"], s["n_secondary"], s["n_unconfirmed"],
+                 s["n_track"]))
 
 
 def main(argv):

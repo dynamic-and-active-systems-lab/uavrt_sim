@@ -14,6 +14,15 @@ Sections:
   7. Tags: frequencies, intervals, distances.
   8. Optional: lidar and geoid cross-check of the take-off height (needs rasterio, pyproj, the
      cached lidar raster and internet access for the geoid grids; skipped otherwise).
+Sections 1 to 8 cover the three survey flights only, as when the dataset was first built.
+Sections 9 to 14 cover the range line and the long-range flight (task w2-4):
+  9. Clock, positions, heights and attitude of the two new flights.
+ 10. Pulse intervals per flight and detector: the tags' change of interval.
+ 11. Receiver, gain and detector settings on all five flights.
+ 12. What each flight did: legs, heights and distances to the tags.
+ 13. Pulses heard against distance, from the track and each tag's pulse interval.
+ 14. Elevation coverage: bounding boxes and the lidar tiles the tag-to-drone lines cross.
+ 15. Receiver saturation on the range line's closest points.
 """
 
 import csv
@@ -28,6 +37,8 @@ import config  # noqa: E402
 import build_dataset as bd  # noqa: E402
 
 FS_HZ = 3750.0  # channel sample rate, 'Fs' in every detector_<id>.config
+SURVEY_FLIGHTS = [f for f in config.FLIGHTS if f["kind"] == "survey"]
+NEW_FLIGHTS = [f for f in config.FLIGHTS if f["kind"] != "survey"]
 
 
 def read_csv(name):
@@ -43,19 +54,27 @@ def read_csv(name):
     return cols
 
 
+def subset(cols, mask):
+    return {k: v[mask] for k, v in cols.items()}
+
+
 def pct(a):
     return "median %.2f, 5th %.2f, 95th %.2f, max abs %.2f" % (
         np.median(a), np.percentile(a, 5), np.percentile(a, 95), np.max(np.abs(a)))
 
 
 def main():
-    p = read_csv("pulses.csv")
-    sec = read_csv("secondary_detector_pulses.csv")
-    unc = read_csv("unconfirmed_pulses.csv")
+    p_all = read_csv("pulses.csv")
+    sec_all = read_csv("secondary_detector_pulses.csv")
+    unc_all = read_csv("unconfirmed_pulses.csv")
     with open(os.path.join(config.OUT_DIR, "tags.yaml")) as fh:
         tags = {t["name"]: t for t in yaml.safe_load(fh)["tags"]}
+    survey_ids = [f["flight_id"] for f in SURVEY_FLIGHTS]
+    p = subset(p_all, np.isin(p_all["flight_id"], survey_ids))
+    sec = subset(sec_all, np.isin(sec_all["flight_id"], survey_ids))
+    unc = subset(unc_all, np.isin(unc_all["flight_id"], survey_ids))
     px4 = {f["flight_id"]: bd.load_px4(os.path.join(config.DATA_ROOT, f["px4_log"]))
-           for f in config.FLIGHTS}
+           for f in SURVEY_FLIGHTS}
 
     print("== 1. Clock alignment and positions (pulses.csv against the PX4 log)")
     for fid, x in px4.items():
@@ -137,7 +156,7 @@ def main():
         print("   the %d that are not: median %.2f s from the nearest primary pulse"
               % (len(other), np.median(gap)))
     print("Confirmed rows in the drone's detector logs that the ground station did not log:")
-    for f in config.FLIGHTS:
+    for f in SURVEY_FLIGHTS:
         fid = f["flight_id"]
         for tid in sorted(config.TAG_NAME_BY_ID):
             rows = bd.read_detector_log(os.path.join(config.DATA_ROOT, f["pi_log_dir"],
@@ -169,7 +188,7 @@ def main():
     geo = {}
     for name, tg in tags.items():
         tid = tg["detector_ids"]["primary"]
-        for f in config.FLIGHTS:
+        for f in SURVEY_FLIGHTS:
             fid = f["flight_id"]
             m = (p["tag_id"] == tid) & (p["flight_id"] == fid)
             survey = p["drone_above_takeoff_m"] > f["survey_altitude_ft"] * 0.3048 - 5
@@ -224,7 +243,7 @@ def main():
         tid = tg["detector_ids"]["primary"]
         m = p["tag_id"] == tid
         intervals = []
-        for f in config.FLIGHTS:
+        for f in SURVEY_FLIGHTS:
             s = m & (p["flight_id"] == f["flight_id"])
             d = np.diff(np.sort(p["pi_clock_s"][s]))
             intervals.append(d[d < 2.0])
@@ -249,11 +268,14 @@ def main():
     print("notebook launch point is %.1f m from the PX4 take-off point (200 ft flight)" % (
         bd.horizontal_distance_m(config.NOTEBOOK_LAUNCH["lat_deg"],
                                  config.NOTEBOOK_LAUNCH["lon_deg"],
-                                 px4[config.FLIGHTS[0]["flight_id"]]["home_lat"],
-                                 px4[config.FLIGHTS[0]["flight_id"]]["home_lon"])))
+                                 px4[SURVEY_FLIGHTS[0]["flight_id"]]["home_lat"],
+                                 px4[SURVEY_FLIGHTS[0]["flight_id"]]["home_lon"])))
 
     print("\n== 8. Lidar and geoid cross-check (optional)")
     lidar_check(px4, tags)
+
+    import checks_range  # noqa: E402  sections 9 to 15, for the two flights added later
+    checks_range.main(p_all, sec_all, unc_all, tags)
 
 
 def lidar_check(px4, tags):
