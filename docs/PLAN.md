@@ -47,6 +47,7 @@ Follow-ups from the wave 1 reports, each small:
 | w2-2 | `w2-2-cumbria-comparison.md` (`/w2-2`) | Cumbria comparison: predicted against measured signal at every pulse, per tag and altitude, with model variants | nothing more: w1-5's dataset, the Graythwaite site and its lidar are in place |
 | w2-4 | `w2-4-cumbria-range-flights.md` (`/w2-4`) | the 2025-11-21 range test and long-range flight added to the Cumbria dataset, with 1 Hz drone tracks and the lidar tiles they need | nothing: the dataset and its build are merged |
 | w2-5 | `w2-5-found-tag-datasets.md` (`/w2-5`) | validation datasets from three tags found on the ground after drone searches: Ponui kiwi under a bush (2025-03-20) and in a burrow (2025-03-23), and a dropped collar on a steep Cumbria slope (2025-11-20) | nothing: the Cumbria dataset is the pattern |
+| w2-6 | `w2-6-cover-fit.md` (`/w2-6`) | fit the ITU-R P.833 cover loss at each Cumbria tag on the surveys and test it on the range line | #28 (cover model and path clutter off) merged |
 
 ## Later waves
 
