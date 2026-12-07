@@ -89,7 +89,9 @@ def test_drone_height_follows_contract_gap_3():
 
 def test_pulses_load_with_signal_density_as_snr_plus_noise():
     pulses = C.load_pulses()
+    # The three survey flights only: the range flights added by task w2-4 are left out by default.
     assert len(pulses) == 3247
+    assert set(pulses.flight_id) == {f"cumbria-2025-11-21-{h}ft" for h in (200, 300, 400)}
     with open(REPO / "validation" / "cumbria" / "pulses.csv", newline="") as f:
         first = next(csv.DictReader(f))
     assert pulses.measured_dbm_per_hz[0] == pytest.approx(float(first["snr_db"]) + float(first["noise_dbm_per_hz"]))
@@ -133,8 +135,21 @@ def _lidar_available() -> bool:
     return any(folder.glob("*.tif"))
 
 
+def test_all_kinds_keep_every_flight():
+    every = C.load_pulses(kinds=None)
+    surveys = C.load_pulses()
+    assert len(every) >= len(surveys)
+    flights = C.load_flights()
+    assert set(every.flight_id) <= set(flights)
+
+
 @pytest.mark.skipif(not _lidar_available(), reason="needs the Graythwaite lidar in the shared data folder")
-def test_committed_baseline_predictions_reproduce():
+def test_current_predictions_reproduce_the_report():
+    """pulses_baseline.csv records task w2-2's run with the level ground plane (pull request #18)
+    and is kept as that record. The current link model (#19 onward) is checked against the
+    validation report's saved predictions instead, matched pulse by pulse."""
+    import gzip
+
     from uavrt_sim.models import link
 
     pulses = C.load_pulses()
@@ -145,8 +160,9 @@ def test_committed_baseline_predictions_reproduce():
     which = np.zeros(len(pulses), bool)
     which[::97] = True
     pred = C.predict(lk, {t.id: t for t in sc.tags}, pulses, amsl, which=which)
-    with open(HERE / "pulses_baseline.csv", newline="") as f:
-        rows = list(csv.DictReader(f))
-    committed = np.array([float(rows[i]["received_power_dbm"]) for i in np.flatnonzero(which)])
-    # The file holds two decimals.
-    np.testing.assert_allclose(pred["received_power_dbm"], committed, atol=0.006)
+    with gzip.open(REPO / "validation" / "cumbria" / "report" / "predictions.csv.gz", "rt", newline="") as f:
+        saved = {(r["flight_id"], r["utc_unix_s"], r["tag"]): float(r["full_forest__power_dbm"]) for r in csv.DictReader(f)}
+    idx = np.flatnonzero(which)
+    committed = np.array([saved[(pulses.flight_id[i], f"{pulses.utc_unix_s[i]:.3f}", pulses.tag[i])] for i in idx])
+    # The file holds four decimals.
+    np.testing.assert_allclose(pred["received_power_dbm"], committed, atol=1e-3)

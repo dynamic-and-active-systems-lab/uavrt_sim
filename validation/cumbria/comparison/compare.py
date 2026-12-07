@@ -110,9 +110,20 @@ class Pulses:
         return len(self.tag)
 
 
-def load_pulses(path: Path = DATASET / "pulses.csv") -> Pulses:
+SURVEY_KINDS = ("survey",)
+
+
+def load_pulses(path: Path = DATASET / "pulses.csv", kinds: tuple[str, ...] | None = SURVEY_KINDS,
+                flights_path: Path | None = None) -> Pulses:
+    """Confirmed pulses. By default only the survey flights (flights.yaml `kind: survey`), which
+    is what this comparison was built on; kinds=None keeps every flight. A flight with no `kind`
+    in flights.yaml counts as a survey (the dataset before task w2-4 had only surveys)."""
     with open(path, newline="") as f:
         rows = list(csv.DictReader(f))
+    if kinds is not None:
+        flights = load_flights(flights_path or path.parent / "flights.yaml")
+        keep = {fid for fid, fl in flights.items() if fl.get("kind", "survey") in kinds}
+        rows = [r for r in rows if r["flight_id"] in keep]
     col = lambda k, t=float: np.array([t(r[k]) for r in rows])  # noqa: E731
     return Pulses(
         flight_id=col("flight_id", str),
