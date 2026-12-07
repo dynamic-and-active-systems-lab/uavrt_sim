@@ -1,0 +1,86 @@
+Cumbria dropped-tag dataset: cross-checks (scripts/checks.py)
+
+====================================================================================================
+1. Which files belong together, and the clock
+====================================================================================================
+cumbria-2025-11-20-dropped-collar:
+   pulse-log name 2025-11-20 11:19:23 UTC; Pi folder name 2025-11-19 16:29:29 (Pi clock); first pulse 35.7 s after the folder name
+   no PX4 log. Offset = names' difference - 0.91 s (config.SESSION_LAG_S) = 67793.20 s
+
+====================================================================================================
+2. Heights and attitude against the PX4 log
+====================================================================================================
+cumbria-2025-11-20-dropped-collar: no PX4 log; drone_amsl_m is empty; attitude not checked
+   primary pulses logged before the drone first passed 5 m: 2; their median position is 2.2 m from the notebook's launch point
+
+====================================================================================================
+3. The detector's own formula: noise_psd = stft_score * dt^2 / T / (1 + 10^(snr/10))
+====================================================================================================
+window implied by the logged columns, pulses with stft_score >= 1e-4 (866 of 868): median 113.00 samples, 5-95% 113.00 to 113.00
+   detector pulse width 0.030 s -> 113-sample window, bin 33.2 Hz, one bin = 15.2 dB above a density
+
+====================================================================================================
+4. Pulse intervals: which detector heard the tag's real interval
+====================================================================================================
+cumbria-2025-11-20-dropped-collar detector 15 (set for 1.000 s): 868 confirmed, median SNR 44.2 dB, 99% of spacings within 0.1 s of the setting, median spacing 1.0040 s, train period 1.0071 s
+cumbria-2025-11-20-dropped-collar detector 14 (set for 1.505 s): 10 confirmed, median SNR 23.0 dB, 67% of spacings within 0.1 s of the setting, median spacing 1.5500 s, train period 1.5045 s
+cumbria-2025-11-20-dropped-collar secondary: 10 pulses, 5 the primary's heard again (median SNR 25.8), 5 not (median SNR -2.8)
+
+====================================================================================================
+5. Receiver, detector settings and noise, per flight
+====================================================================================================
+cumbria-2025-11-20-dropped-collar: airspy_rx -f 173.398000 -a 3000000 -r /dev/stdout -h 21 -t 0; serial 0x10A862DC344C5563; controller log ['MavlinkTagController.log']; channelizer buffer resets 3
+   detector 15: channelCenterFreqMHz 173.398000, tagFreqMHz 173.398000, Fs 3750, tp 0.030000, tip 1.000000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   detector 14: channelCenterFreqMHz 173.398000, tagFreqMHz 173.398000, Fs 3750, tp 0.030000, tip 1.505000, tipu 0.060000, tipj 0.020000, K 3, opMode freqSearchHardLock, excldFreqs [Inf, -Inf], falseAlarmProb 0.010000, ros2enable false, startInRunState true
+   primary detector's noise, dBm/Hz: median -160.1 in the air (861 pulses), -167.3 on the ground (3)
+cumbria-2025-11-20-dropped-collar pulse log: header starts '# 7, tag_id, frequency_hz, start_time_se', [21] fields per record (count: {21: 885})
+
+====================================================================================================
+6. Each flight against the found position
+====================================================================================================
+cumbria-2025-11-20-dropped-collar (tag position known during the flight):
+   launch (notebook) 95 m W of the found position; airborne 881 s; track 2 to 441 m from it, closest 2 m (at 59.9 m above take-off)
+   height above take-off in the air: median 59.9 m, 5.0 to 61.3 m
+   ten strongest pulses (signal density): 21 to 63 m from the found position, median 47 m; their mean position 42 m SE of it
+   heard pulses: 3 to 441 m from the found position
+
+====================================================================================================
+7. Pulses heard against ground distance from the found position
+====================================================================================================
+Expected = seconds the drone spent in the band in the air (by PX4's land detector, or more than 5 m above take-off without a PX4 log), from tracks.csv, over the primary detector's train period. Heard = the primary detector's pulses in the air, binned by their own logged position.
+cumbria-2025-11-20-dropped-collar (train period 1.0071 s; farthest heard 441 m):
+   0-25 m: 11/11 (101%); 25-50 m: 48/47 (103%); 50-75 m: 84/86 (97%); 75-100 m: 160/169 (95%); 100-150 m: 174/175 (100%); 150-200 m: 148/147 (101%); 200-300 m: 184/185 (100%); 300-400 m: 36/36 (101%); 400-500 m: 16/20 (81%)
+
+====================================================================================================
+8. The strongest pulses: saturation
+====================================================================================================
+Pulse power at the receiver input is roughly signal density + 15.2 dB (one 113-sample bin), approximate as in validation/cumbria/README.md.
+cumbria-2025-11-20-dropped-collar: strongest SNR 66.2 dB; strongest signal density -93.0 dBm/Hz (about -78 dBm at the input); five strongest 34 to 63 m from the found position, at 60, 60, 60, 60, 60 m above take-off; their noise -159.4 to -159.1 dBm/Hz against the flight's airborne median -160.1; pulses above -90 dBm at the input: 119
+   ten strongest signal densities, dBm/Hz: -93.0, -93.0, -94.4, -94.6, -94.8, -95.0, -95.3, -95.4, -95.4, -96.2
+
+====================================================================================================
+9. Could the tag have moved? Flight times and where each flight's signal peaked
+====================================================================================================
+cumbria-2025-11-20-dropped-collar: above 1 m from 11:19:58 to 11:34:45 UTC (about +-1 s); ten strongest pulses centered 42 m SE of the found position
+
+====================================================================================================
+10. Bounding boxes: found position, launch points and track
+====================================================================================================
+cumbria-2025-11-20-dropped-collar: lat 54.272796 to 54.276336, lon -2.969775 to -2.961124 (564 m east-west, 394 m north-south)
+all flights: lat 54.272796 to 54.276336, lon -2.969775 to -2.961124
+
+====================================================================================================
+11. The collar's position, lidar tiles, sites and the slope
+====================================================================================================
+MapLog.xlsx, sheet Record, 2025-11-20 order 3, 'Hazel Position': 3.3 m W of the notebook's found position
+notebook p7R, 2025-11-19 'For tomorrow': 'Hazel's dropped collar 54.27464, -2.9636': 12.9 m E of the notebook's found position
+found position in British National Grid (EPSG:27700): E 337337, N 486984, tile SD38ne
+track tiles: ['SD38ne']
+tiles crossed by the straight lines from the collar to every airborne track position: ['SD38ne']
+bounding box in BNG: E 336945 to 337514, N 486783 to 487169; plus 1 km, tiles: ['SD38ne']
+site cumbria-ambleside (bounds {'south_deg': 54.4, 'north_deg': 54.46, 'west_deg': -3.01, 'east_deg': -2.91}): flight inside: False; the collar is 14.0 km south of its south edge
+site cumbria-graythwaite (bounds {'south_deg': 54.312, 'north_deg': 54.345, 'west_deg': -3.007, 'east_deg': -2.933}): flight inside: False; the collar is 4.2 km south of its south edge
+site ponui (bounds {'south_deg': -36.92, 'north_deg': -36.82, 'west_deg': 175.13, 'east_deg': 175.25}): flight inside: False
+EA tiles in the data folder (cumbria-graythwaite): ['SD39ne', 'SD39nw', 'SD39se', 'SD39sw', 'SD49nw', 'SD49sw']
+GLO-30 at the collar (surface model, includes trees; EGM2008): 127.7 m; slope 27.5 deg, downhill toward 129 deg (SE); cells 27.1 m east-west by 30.9 m north-south, so this is the slope over about 60 m by 90 m
+GLO-30 at the notebook launch point: 147.8 m, 95 m from the collar: the collar lies 20.1 m below it

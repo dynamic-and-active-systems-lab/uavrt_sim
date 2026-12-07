@@ -1,0 +1,58 @@
+# The one tag of the Cumbria dropped-tag dataset. Hand-written; every value carries its source.
+# "Notebook" is FLIGHT_TESTING_DATA/2025-11-25-Cumbria-Processing/Scan from 2025-11-25 08_42_21
+# AM.pdf, read by eye; "p7R" is the right-hand page of PDF page 7. "MapLog" is MapLog.xlsx in
+# 2025-11-25-Cumbria-Processing/MAPPING/. Positions are taken as WGS84; neither source says.
+# checks.py is scripts/checks.py, whose output is checks_output.txt.
+
+tags:
+  hazel:
+    what: a VHF collar shed by a pine marten named Hazel  # notebook p7R, "Tracking Hazel's shed collar"
+    other_names: "Foxtrot"  # TagNames.xlsx, sheet LIST, the row for 173.398
+    detector_ids: {primary: 15, secondary: 14}
+    frequency_hz:
+      nominal: 173398000  # MapLog, sheet NameFreqs, "Hazel 173.398"; the detectors' tagFreqMHz
+      measured: 173396490  # the detector's most common estimate, 437 of 868 pulses; all within 173396457 to 173397353
+    pulse_interval_s:
+      measured: 1.007  # detector 15's train period, 1.0071 s (checks.py section 4)
+      normal: 1.505  # notebook p3R, 2025-11-17: "Should be 1505 ms/pulse normal and 1000 ms/pulse"
+      mortality: 1.000  # same; p3L names it "Mortality"
+      note: >-
+        The collar pulsed at its mortality rate throughout the flight. The two test tags of
+        2025-11-21 switched to the same 1.007 s on that day's last flight (validation/cumbria,
+        "The tags changed their pulse interval"); this notebook entry is the explanation that
+        README did not have.
+    pulse_width_s: 0.030  # notebook p4R, 2025-11-18: "30ms specified by the manufacturer" (for the tags that week)
+    make: >-
+      not recorded for this collar. The notebook names Lotek for another collar that week (p4L,
+      "1 kHz lower than quoted by Lotek").
+    transmit_power: not recorded
+    found:
+      lat_deg: 54.274651
+      lon_deg: -2.963797
+      source: >-
+        notebook p7R, 2025-11-20: "1) Planned Scan for Hazel. Will also listen to Doris. / 11:06am
+        / Found tag @ 54.274651 -2.963797 / found after rate change when ..." (the rest is too
+        faint to read)
+      other_records:
+        - {source: "MapLog, sheet Record, 2025-11-20 order 3, 'Hazel Position'", lat_deg: 54.274651, lon_deg: -2.963847, offset: 3.3 m west}
+        - {source: "notebook p7R, 2025-11-19 'For tomorrow': 'Hazel's dropped collar 54.27464, -2.9636'", lat_deg: 54.27464, lon_deg: -2.9636, offset: 12.9 m east}
+      how_measured: not recorded (phone, handheld GPS or watch is not said)
+      when: >-
+        after the flight, which was in the air from 11:19:58 to 11:34:45 UTC (local time is UTC).
+        The entry's "11:06am" comes before "Found tag" and before the flight began, so it is
+        probably when the scan was planned; the time of finding is not written.
+      under: on the ground on a steep slope; any cover is not recorded  # Michael, task brief w2-5
+      height_above_ground_m: 0  # assumed; a shed collar lying on the ground
+      slope: >-
+        27.5 degrees, falling to the southeast (129 degrees), from Copernicus GLO-30 over its
+        27 m by 31 m cells (a surface model, so trees are included; checks.py section 11). The
+        Environment Agency 1 m lidar tile for the spot, SD38ne, is not in the data folder, and
+        the notebook gives no slope. GLO-30 also puts the collar 20 m below the launch point,
+        95 m to its west.
+    could_it_have_moved: >-
+      Not during the flight, very probably. A shed collar has no animal to move it, it was
+      pulsing at its mortality rate the whole flight (which wildlife collars typically switch to
+      after lying still for some hours; this collar's trigger time is not recorded), and the day
+      before it was recorded 12.9 m from where it was found. The notebook's
+      "found after rate change" suggests the rate changed back when the collar was handled at
+      the finding, after the flight; that is a reading of a half-legible line, not checked.

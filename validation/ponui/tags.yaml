@@ -1,0 +1,80 @@
+# The two kiwi tags of the Ponui found-tag dataset. Hand-written; every value carries its source.
+# "Notebook" is FLIGHT_TESTING_DATA/2025-03-NZ-Notebook Record/New Zealand Field Notebook Record.pdf,
+# read by eye; "p9R" is the right-hand page of PDF page 9. The notebook writes southern latitudes
+# without a minus sign. Positions are taken as WGS84; the notebook does not say which datum.
+# checks.py is scripts/checks.py, whose output is checks_output.txt.
+
+tags:
+  ch19:
+    what: a VHF transmitter on a kiwi, the notebook's "CH 19"
+    notebook_list: "19 Hakopa 160.31"  # p9L, 2025-03-20: the birds to look for that day
+    bird: "not Hakopa: 'It was a different bird w/ CH 19 tag -> bird Meriam' (the name is hard to read)"  # p8R
+    detector_ids: {primary: 12, secondary: 13}
+    frequency_hz:
+      nominal: 160310000  # p9L, and the detectors' tagFreqMHz
+      measured: 160310650  # the detector's most common estimate, 534 of 1,023 pulses; all within 160310650 to 160310675
+    pulse_interval_s:
+      measured: 1.290  # the primary detector's train period, 1.2902 to 1.2917 s on the three flights (checks.py section 4)
+      detector_settings: [1.333, 2.000]  # 12 and 13; 1.290 s is inside 12's +-0.060 s allowance
+    pulse_width_s: unknown  # the detectors were set for 0.020 s
+    make_and_transmit_power: not recorded
+    found:
+      lat_deg: -36.887851
+      lon_deg: 175.184943
+      source: >-
+        notebook p8R: "Tracked w/ Stephen but bird @ 36.887851 175.184943 wasn't Hakopa. It was a
+        different bird w/ CH 19 tag -> bird Meriam", bracketed and marked "Wrong page - move 2 pgs
+        up"; p9R has the matching bracket, "Section 2 pages back", after the day's last flight
+        ("Reset + flew refined mission to map swamp").
+      agrees_with: >-
+        uavrt_postflight's field-review validation (CLAUDE.md, 2026-09-04), case 1, the same
+        coordinates from the same notebook. It notes the value was first supplied with a digit
+        wrong; this one is the corrected value.
+      how_measured: not recorded (phone, handheld GPS or watch is not said)
+      when: >-
+        not recorded. The notebook entry comes after the last flight of the day, which landed at
+        23:44:09 UTC on 2025-03-19 (12:44 NZDT on 2025-03-20), so the bird was found after it.
+      under: a bush, not in a burrow  # Michael, task brief w2-5; the notebook does not say
+      lidar_ground_m: 49.93  # LINZ 1 m DEM ground at the position, NZVD2016 (checks.py section 11)
+      height_above_ground_m: 0  # assumed; a kiwi under a bush is on the ground
+    could_it_have_moved: >-
+      Yes; it is a live bird. Flight 2 (21:11 to 21:23 UTC) is treated as not knowing the
+      position: its strongest pulses centered 144 m north of the found position, and in 29 s
+      within 50 to 100 m of the found position with a bare-earth line of sight to it, it heard
+      nothing, where flights 3 and 4 heard the tag at that range (checks.py sections 6, 7 and
+      11). Between flights 2 and 3 the team searched on foot for about an hour (p9R), which could
+      have moved the bird. Flights 3 and 4 (23:14 to 23:44 UTC) peaked 40 m and 14 m from the
+      found position. Whether the bird moved between them and being found is not known.
+
+  mauri:
+    what: a VHF transmitter on a kiwi named Mauri
+    notebook: "Found Mauri @ 160.171 (CH 5 is @ 160.170)"  # p12R, 2025-03-23; the last digit is written over
+    detector_ids: {primary: 24, secondary: 25}
+    frequency_hz:
+      nominal: 160171600  # the detectors' tagFreqMHz, 160.171600
+      measured: 160172075  # the detector's most common estimate, 556 of 759 pulses; all within 160172050 to 160172850
+    pulse_interval_s:
+      measured: 1.289  # train periods 1.2859 to 1.2910 s on the three flights (checks.py section 4)
+      detector_settings: [1.333, 2.000]  # 24 and 25
+    pulse_width_s: unknown  # the detectors were set for 0.020 s
+    make_and_transmit_power: not recorded
+    found:
+      lat_deg: -36.886383
+      lon_deg: 175.178570
+      source: >-
+        notebook p13L: "Planned refined plan, got good map. Walking to try to localize 11:32 pm.
+        Tracked Mauri to 36.886383 175.178570"
+      agrees_with: uavrt_postflight's field-review validation (CLAUDE.md, 2026-09-04), case 2
+      how_measured: not recorded
+      when: >-
+        "11:32 pm" as written, which can only be 11:32 am NZDT (22:32 UTC on 2025-03-22): the
+        walk began about 9 minutes after the last flight landed at 22:22:59 UTC. The third digit
+        could be read as 2. The time the bird was reached is not written.
+      under: in a burrow  # Michael, task brief w2-5; the notebook does not say
+      lidar_ground_m: 29.81  # LINZ 1 m DEM ground at the position, NZVD2016 (checks.py section 11)
+      height_above_ground_m: unknown  # in a burrow, so at or below the surface; depth not recorded
+    could_it_have_moved: >-
+      Unlikely during the flights: kiwi rest in a burrow by day, and the bird was found about an
+      hour after the first flight took off. Flights 2 and 3 peaked 47 m and 19 m from the found
+      position. Flight 1's strongest pulses were 147 m away, but that flight never came closer
+      than 108 m ("plan was too far east"), so it says nothing about movement.

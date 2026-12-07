@@ -1,0 +1,227 @@
+# The Ponui found-tag flights in this dataset: kiwi searches on Ponui Island, New Zealand,
+# on 2025-03-20 and 2025-03-23 (local dates), each over a tagged bird later found on the
+# ground. Written by scripts/build_dataset.py; edit that script or config.py, not this file.
+# Paths are relative to FLIGHT_TESTING_DATA in Michael Shafer's OneDrive. Times are UTC.
+
+# Common to all six flights. Per-flight receiver and detector settings, read from each
+# flight's own logs, are under each flight.
+common:
+  site: Ponui Island, Hauraki Gulf, New Zealand; Red Stony Gully and the Kauri area  # notebook
+  aircraft: NAU VHF drone, CubePilot Cube Orange+ running PX4  # PX4 log header
+  gps: CubePilot Here3+ on CAN  # uavrt hub, aircraft/NAU_VHF_DRONE.md; same GPS device id as the Cumbria flights' PX4 logs
+  receiver:
+    model: Airspy Mini
+    gain: sensitivity preset 20 of 0-21 (the '-h 20' option)  # each flight's controller log
+    location: hanging outside the drone's RF shield on a USB extension, plugged into a USB bulkhead not bonded to the shield  # uavrt hub, testing/2025-03-ponui-usb-ferrites/README.md
+    usb_ferrites: two snap-on ferrites on the USB extension (two and three passes), on every flight after 2025-03-17  # same
+    choke: none  # same
+    sample_rate_hz: 3000000
+    processing: csdr-uavrt fir_decimate_cc 8 to 375 kHz, then airspy_channelize to 3750 Hz channels  # uavrt hub, docs/SOFTWARE_CONTEXT.md section 4
+  antenna:
+    model: Larsen (Pulse Electronics) PHW150C, end-fed half-wave for 144-174 MHz, no ground plane  # uavrt hub, aircraft/NAU_VHF_DRONE.md
+    whip: untrimmed, at its as-sold length, so resonant near 144 MHz rather than at the tags' 160 MHz  # same, whip history (Michael, 2026-11-20)
+    mounting: hangs below the aircraft on its coax  # same
+    cable: RG-316, 15 ft (about 4.6 m)  # uavrt hub, testing/2025-03-ponui-usb-ferrites; notebook p6R, '15 ft coax + monopole'
+    changes_between_flights: none recorded  # notebook, 2025-03-20 and 2025-03-23
+    cable_loss_db: not measured
+  detector:
+    software: "uavrt_detection; 'ros2enable: false' in the configs; exact build not recorded"  # detector_<id>.config
+    pulse_width_s: 0.020  # 'tp' in detector_<id>.config; the Cumbria flights used 0.030
+  ground_station: TagTracker on a Herelink controller (writes the pulse logs)
+  pulse_log_format: "'# 7' header, 21 fields, the same as the Cumbria logs"
+  pulse_log_reader: uavrt_postflight 4844f61, python/readpulsetable.py
+  noise_calibration_db: -59.81  # noise_dbm_per_hz = 10*log10(noise_psd) + this; a gain-21 calibration, so probably 1 to 2 dB low at gain 20 (README)
+  utc_offset_local_h: 13  # NZDT; flight ids carry the local date
+
+flights:
+  - flight_id: ponui-2025-03-20-flight-2
+    kind: search
+    local_date: 2025-03-20
+    tag: ch19
+    tag_position_known: false
+    tag_position_note: "the bird was searched for on foot for about an hour after this flight and not found; Michael thinks it moved before the later flights (task brief w2-5). Use for testing an estimator only."
+    notebook: {ref: "p9L, second entry", quote: "Second flight @ 36.885781, 175.183456. Flew both sides PKG + Red Stony Gully. Got strongest pulses just on west side of ridge (PKG side) @ top. Will track manually."}
+    heights_above_takeoff_m: {median_airborne: -11.2, min: -40.0, max: 30.0}  # logged with the pulses; airborne = more than 5 m from take-off height
+    files:
+      pulse_log: 2025-03-20-Ponui-Day5-Thur/HERELINK LOGS/TagTracker Daily/Logs/Pulse-2025-03-19-21-11-08-338.csv
+      px4_log: Flight Controller Logs/2025-03-34-Offload/log_90_2025-3-20-10-23-14.ulg
+      pi_log_dir: 2025-03-20-Ponui-Day5-Thur/DRONE LOGS/Logs-Detectors-2025-03-19_03-13-23
+    utc:
+      armed: 2025-03-19T21:11:19.770Z
+      takeoff: 2025-03-19T21:11:22.925Z
+      landing: 2025-03-19T21:23:10.250Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: -36.8858136
+      lon_deg: 175.1834664
+      amsl_m: 105.35  # GPS height above mean sea level; see README
+    launch_point_notebook: {lat_deg: -36.885781, lon_deg: 175.183456}
+    gps_in_flight: {eph_m: 1.27, epv_m: 1.92, satellites: 14, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 64661.38  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.36
+    px4_boot_to_utc_spread_s: 0.036
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    receiver: {command: 'airspy_rx -f 160.310000 -a 3000000 -r /dev/stdout -h 20 -t 0', serial: '0x10A862DC344C5563'}  # from the Pi log folder
+    detectors:  # from detector_<id>.config
+      12: {role: primary, tag_freq_mhz: 160.310000, interpulse_s: 1.333000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+      13: {role: secondary, tag_freq_mhz: 160.310000, interpulse_s: 2.000000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+    confirmed_pulses_in_log: {12: 314, 13: 12}
+    unconfirmed_pulses_in_detector_logs: 573
+  - flight_id: ponui-2025-03-20-flight-3
+    kind: search
+    local_date: 2025-03-20
+    tag: ch19
+    tag_position_known: true
+    notebook: {ref: "p9R, first two entries", quote: "Search for ~1 hr. Couldn't locate. Came to other side of gully to launch + see drone w/ more refined + slower scan. Launch 36.888374, 175.185119 / One flight scanning east side PKG. Pulses strongest @ bottom in swampy area."}
+    heights_above_takeoff_m: {median_airborne: -5.9, min: -22.0, max: 29.9}  # logged with the pulses; airborne = more than 5 m from take-off height
+    files:
+      pulse_log: 2025-03-20-Ponui-Day5-Thur/HERELINK LOGS/TagTracker Daily/Logs/Pulse-2025-03-19-23-13-47-865.csv
+      px4_log: Flight Controller Logs/2025-03-34-Offload/log_91_2025-3-20-12-24-04.ulg
+      pi_log_dir: 2025-03-20-Ponui-Day5-Thur/DRONE LOGS/Logs-Detectors-2025-03-19_03-44-48
+    utc:
+      armed: 2025-03-19T23:13:57.405Z
+      takeoff: 2025-03-19T23:13:59.957Z
+      landing: 2025-03-19T23:23:59.785Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: -36.8883433
+      lon_deg: 175.1850610
+      amsl_m: 79.61  # GPS height above mean sea level; see README
+    launch_point_notebook: {lat_deg: -36.888374, lon_deg: 175.185119}
+    gps_in_flight: {eph_m: 1.11, epv_m: 1.76, satellites: 16, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 70135.74  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.38
+    px4_boot_to_utc_spread_s: 0.040
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    receiver: {command: 'airspy_rx -f 160.310000 -a 3000000 -r /dev/stdout -h 20 -t 0', serial: '0x10A862DC344C5563'}  # from the Pi log folder
+    detectors:  # from detector_<id>.config
+      12: {role: primary, tag_freq_mhz: 160.310000, interpulse_s: 1.333000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+      13: {role: secondary, tag_freq_mhz: 160.310000, interpulse_s: 2.000000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+    confirmed_pulses_in_log: {12: 346, 13: 20}
+    unconfirmed_pulses_in_detector_logs: 351
+  - flight_id: ponui-2025-03-20-flight-4
+    kind: search
+    local_date: 2025-03-20
+    tag: ch19
+    tag_position_known: true
+    notebook: {ref: "p9R, third entry", quote: "Reset + flew refined mission to map swamp."}
+    heights_above_takeoff_m: {median_airborne: -6.6, min: -19.0, max: 30.0}  # logged with the pulses; airborne = more than 5 m from take-off height
+    files:
+      pulse_log: 2025-03-20-Ponui-Day5-Thur/HERELINK LOGS/TagTracker Daily/Logs/Pulse-2025-03-19-23-34-26-893.csv
+      px4_log: Flight Controller Logs/2025-03-34-Offload/log_93_2025-3-20-12-44-14.ulg
+      pi_log_dir: 2025-03-20-Ponui-Day5-Thur/DRONE LOGS/Logs-Detectors-2025-03-19_04-05-27
+    utc:
+      armed: 2025-03-19T23:35:12.677Z
+      takeoff: 2025-03-19T23:35:15.768Z
+      landing: 2025-03-19T23:44:09.058Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: -36.8883584
+      lon_deg: 175.1850315
+      amsl_m: 81.92  # GPS height above mean sea level; see README
+    launch_point_notebook: {lat_deg: -36.888374, lon_deg: 175.185119}
+    gps_in_flight: {eph_m: 1.10, epv_m: 1.68, satellites: 14, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 70135.73  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.34
+    px4_boot_to_utc_spread_s: 0.049
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    receiver: {command: 'airspy_rx -f 160.310000 -a 3000000 -r /dev/stdout -h 20 -t 0', serial: '0x10A862DC344C5563'}  # from the Pi log folder
+    detectors:  # from detector_<id>.config
+      12: {role: primary, tag_freq_mhz: 160.310000, interpulse_s: 1.333000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+      13: {role: secondary, tag_freq_mhz: 160.310000, interpulse_s: 2.000000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+    confirmed_pulses_in_log: {12: 363, 13: 6}
+    unconfirmed_pulses_in_detector_logs: 399
+  - flight_id: ponui-2025-03-23-flight-1
+    kind: search
+    local_date: 2025-03-23
+    tag: mauri
+    tag_position_known: true
+    notebook: {ref: "p12R", quote: "Come to Kauri to get broader scan. Found Mauri @ 160.171 (CH 5 is @ 160.170). Launch @ 36.888781, 175.179775. Bearing between 345 + 25 best guess @ 4. ... Planned big scan. Got pulses but plan was too far east. RTL to replan."}
+    heights_above_takeoff_m: {median_airborne: 36.1, min: 35.1, max: 74.8}  # logged with the pulses; airborne = more than 5 m from take-off height
+    files:
+      pulse_log: 2025-03-23-Ponui-Day8-Sun/HERELINK_LOGS/TagTracker Daily/Logs/Pulse-2025-03-22-21-22-49-155.csv
+      px4_log: Flight Controller Logs/2025-03-34-Offload/log_106_2025-3-23-10-30-48.ulg
+      pi_log_dir: 2025-03-23-Ponui-Day8-Sun/DRONE_LOGS/Logs-Detectors-2025-03-22_04-17-55
+    utc:
+      armed: 2025-03-22T21:22:54.620Z
+      takeoff: 2025-03-22T21:22:57.089Z
+      landing: 2025-03-22T21:30:40.089Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: -36.8887368
+      lon_deg: 175.1797030
+      amsl_m: 78.89  # GPS height above mean sea level; see README
+    launch_point_notebook: {lat_deg: -36.888781, lon_deg: 175.179775}
+    gps_in_flight: {eph_m: 1.30, epv_m: 2.47, satellites: 12, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 61488.08  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.60
+    px4_boot_to_utc_spread_s: 0.034
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    receiver: {command: 'airspy_rx -f 160.171600 -a 3000000 -r /dev/stdout -h 20 -t 0', serial: '0x10A862DC344C5563'}  # from the Pi log folder
+    detectors:  # from detector_<id>.config
+      24: {role: primary, tag_freq_mhz: 160.171600, interpulse_s: 1.333000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+      25: {role: secondary, tag_freq_mhz: 160.171600, interpulse_s: 2.000000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+    confirmed_pulses_in_log: {24: 86, 25: 2}
+    unconfirmed_pulses_in_detector_logs: 138
+  - flight_id: ponui-2025-03-23-flight-2
+    kind: search
+    local_date: 2025-03-23
+    tag: mauri
+    tag_position_known: true
+    notebook: {ref: "p12R", quote: "Got good map. Flew 4 batts. Returned after 17:16 + 8:00 min (previous flight)"}
+    heights_above_takeoff_m: {median_airborne: 28.3, min: 2.0, max: 51.9}  # logged with the pulses; airborne = more than 5 m from take-off height
+    files:
+      pulse_log: 2025-03-23-Ponui-Day8-Sun/HERELINK_LOGS/TagTracker Daily/Logs/Pulse-2025-03-22-21-39-27-783.csv
+      px4_log: Flight Controller Logs/2025-03-34-Offload/log_107_2025-3-23-10-56-56.ulg
+      pi_log_dir: 2025-03-23-Ponui-Day8-Sun/DRONE_LOGS/Logs-Detectors-2025-03-22_04-34-33
+    utc:
+      armed: 2025-03-22T21:39:35.400Z
+      takeoff: 2025-03-22T21:39:37.893Z
+      landing: 2025-03-22T21:56:49.318Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: -36.8887408
+      lon_deg: 175.1797019
+      amsl_m: 75.82  # GPS height above mean sea level; see README
+    launch_point_notebook: {lat_deg: -36.888781, lon_deg: 175.179775}
+    gps_in_flight: {eph_m: 1.11, epv_m: 2.50, satellites: 14, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 61487.83  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.42
+    px4_boot_to_utc_spread_s: 0.064
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    receiver: {command: 'airspy_rx -f 160.171600 -a 3000000 -r /dev/stdout -h 20 -t 0', serial: '0x10A862DC344C5563'}  # from the Pi log folder
+    detectors:  # from detector_<id>.config
+      24: {role: primary, tag_freq_mhz: 160.171600, interpulse_s: 1.333000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+      25: {role: secondary, tag_freq_mhz: 160.171600, interpulse_s: 2.000000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+    confirmed_pulses_in_log: {24: 293, 25: 16}
+    unconfirmed_pulses_in_detector_logs: 423
+  - flight_id: ponui-2025-03-23-flight-3
+    kind: search
+    local_date: 2025-03-23
+    tag: mauri
+    tag_position_known: true
+    notebook: {ref: "p13L", quote: "Planned refined plan, got good map"}
+    heights_above_takeoff_m: {median_airborne: 8.4, min: -15.5, max: 30.1}  # logged with the pulses; airborne = more than 5 m from take-off height
+    files:
+      pulse_log: 2025-03-23-Ponui-Day8-Sun/HERELINK_LOGS/TagTracker Daily/Logs/Pulse-2025-03-22-22-09-11-170.csv
+      px4_log: Flight Controller Logs/2025-03-34-Offload/log_108_2025-3-23-11-23-08.ulg
+      pi_log_dir: 2025-03-23-Ponui-Day8-Sun/DRONE_LOGS/Logs-Detectors-2025-03-22_05-02-04
+    utc:
+      armed: 2025-03-22T22:09:20.710Z
+      takeoff: 2025-03-22T22:09:23.843Z
+      landing: 2025-03-22T22:22:59.863Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: -36.8887437
+      lon_deg: 175.1797005
+      amsl_m: 67.42  # GPS height above mean sea level; see README
+    launch_point_notebook: {lat_deg: -36.888781, lon_deg: 175.179775}
+    gps_in_flight: {eph_m: 1.06, epv_m: 2.03, satellites: 16, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 61620.30  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.25
+    px4_boot_to_utc_spread_s: 0.048
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    receiver: {command: 'airspy_rx -f 160.171600 -a 3000000 -r /dev/stdout -h 20 -t 0', serial: '0x10A862DC344C5563'}  # from the Pi log folder
+    detectors:  # from detector_<id>.config
+      24: {role: primary, tag_freq_mhz: 160.171600, interpulse_s: 1.333000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+      25: {role: secondary, tag_freq_mhz: 160.171600, interpulse_s: 2.000000, interpulse_uncertainty_s: 0.060000, pulse_width_s: 0.020000, pulses_per_group: 3, false_alarm_probability: 0.010000}
+    confirmed_pulses_in_log: {24: 380, 25: 14}
+    unconfirmed_pulses_in_detector_logs: 423
+
+not_included:
+  - pulse_log: Pulse-2025-03-19-20-43-41-207.csv
+    why: "day 5's first flight (notebook p9L, 'Flying to find Hakopa ... RTL because launch site was closer'); left out on Michael's instruction (task brief w2-5). PX4 log_89 and Pi folder Logs-Detectors-2025-03-19_02-45-55 belong to it."
