@@ -1,9 +1,11 @@
-# The three Cumbria flights in this dataset: the same scan flown at 200, 300 and 400 ft
-# over two test tags, 2025-11-21, from one launch point. Written by
+# The five Cumbria flights in this dataset, 2025-11-21, over two test tags: the same
+# scan flown at 200, 300 and 400 ft from one launch point, a range line at 200 and
+# 400 ft from a second, and a long-range flight from a third. Written by
 # scripts/build_dataset.py; edit that script, not this file. Paths are relative to
 # FLIGHT_TESTING_DATA in Michael Shafer's OneDrive. Times are UTC.
 
-# Common to all three flights. Sources are given per item.
+# Common to all five flights. Sources are given per item; checks.py, section 11, shows the
+# receiver, its command and the detector settings were the same on all five.
 common:
   site: Graythwaite, west of Windermere, Cumbria, England  # notebook, 2025-11-21
   date: 2025-11-21
@@ -24,9 +26,10 @@ common:
     mounting: hangs below the aircraft on its coax  # same
     cable: RG-316, 15 ft (about 4.6 m)  # uavrt hub, testing/2025-11-24-cumbria-mini-choke/README.md
     choke: common-mode choke at the receiver's SMA connector, fitted on every flight from 2025-11-18 to 2025-11-24  # same
+    changes_between_flights: none recorded  # notebook, 2025-11-21; README
     cable_loss_db: not measured for this cable at 173 MHz
   detector:
-    software: uavrt_detection, built from a commit no later than 57668745 (2025-03-18); 'ros2enable: false' in the configs  # detector_<id>.config
+    software: "uavrt_detection, built from a commit no later than 57668745 (2025-03-18); 'ros2enable: false' in the configs"  # detector_<id>.config
     pulse_width_s: 0.030  # 'tp' in detector_<id>.config (the detector's setting)
     pulses_per_group: 3  # 'K'
     false_alarm_probability: 0.01
@@ -34,10 +37,11 @@ common:
   ground_station: TagTracker on a Herelink controller (writes the pulse logs)
   pulse_log_reader: uavrt_postflight 4844f61, python/readpulsetable.py
   noise_calibration_db: -59.81  # noise_dbm_per_hz = 10*log10(noise_psd) + this; uavrt hub tools/analysis/pulse_log_noise.py
-  launch_point_notebook: {lat_deg: 54.327917, lon_deg: -2.970628}  # notebook, 2025-11-21 entry 3
+  launch_point_notebook: {lat_deg: 54.327917, lon_deg: -2.970628}  # notebook, 2025-11-21 entry 3; the survey flights' launch point
 
 flights:
   - flight_id: cumbria-2025-11-21-200ft
+    kind: survey
     notebook_entry: 3
     survey_altitude: {ft: 200, m: 61.0, logged_median_above_takeoff_m: 61.0}
     files:
@@ -60,6 +64,7 @@ flights:
     confirmed_pulses_in_log: {40: 490, 41: 65, 42: 520, 43: 36}
     unconfirmed_pulses_in_detector_logs: 1542
   - flight_id: cumbria-2025-11-21-300ft
+    kind: survey
     notebook_entry: 4
     survey_altitude: {ft: 300, m: 91.4, logged_median_above_takeoff_m: 91.4}
     files:
@@ -82,6 +87,7 @@ flights:
     confirmed_pulses_in_log: {40: 541, 41: 70, 42: 576, 43: 40}
     unconfirmed_pulses_in_detector_logs: 1704
   - flight_id: cumbria-2025-11-21-400ft
+    kind: survey
     notebook_entry: 5
     survey_altitude: {ft: 400, m: 121.9, logged_median_above_takeoff_m: 121.9}
     files:
@@ -103,3 +109,55 @@ flights:
     px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
     confirmed_pulses_in_log: {40: 559, 41: 102, 42: 561, 43: 22}
     unconfirmed_pulses_in_detector_logs: 1695
+  - flight_id: cumbria-2025-11-21-range-line
+    kind: range_line
+    notebook_entry: 1
+    what: from a launch point 330 to 440 m south of the tags, a 200 ft leg north past
+      tag A (31 m) and back, then at 400 ft a leg southwest to 1 km from the tags and a
+      straight 1.4 km leg northeast past both (75 and 92 m); checks.py section 12
+    primary_detector_ids: [40, 42]
+    altitudes: {ft: [200, 400], m: [61.0, 121.9], logged_median_above_takeoff_m: [60.9, 122.9]}
+    files:
+      pulse_log: 2025-11-21-Cumbria-Day5-Fri/HERELINK_LOGS/Pulse-2025-11-21-09-35-00-804.csv
+      px4_log: null  # none in the archive; see README
+      px4_home_log: 2026-11-29-PX4_LOG_ARCHIVE/log_177_2025-11-21-02-59-44.ulg  # photo flight from the same launch point, for the take-off height only
+      pi_log_dir: 2025-11-21-Cumbria-Day5-Fri/DRONE_LOGS/Logs-Detectors-2025-11-19_19-46-19
+    utc:  # no PX4 log: times from the logged heights, on the session-start clock
+      first_logged_above_1m: 2025-11-21T09:35:28.350Z
+      last_logged_above_1m: 2025-11-21T09:48:20.789Z
+    takeoff_point:
+      lat_deg: 54.3239115  # median position logged with the pulses before take-off
+      lon_deg: -2.9705800
+      amsl_m: 118.03  # PX4 home height of px4_home_log, 1.1 m away; see README
+    launch_point_notebook: {lat_deg: 54.323921, lon_deg: -2.9706140}
+    pi_clock_to_utc_offset_s: 136120.89  # add to the Pi's time stamps; from the session-start names, about +-1 s (README)
+    logged_track_longest_gap_s: 1.52  # between take-off and landing
+    confirmed_pulses_in_log: {40: 522, 41: 99, 42: 545, 43: 48}
+    unconfirmed_pulses_in_detector_logs: 1545
+  - flight_id: cumbria-2025-11-21-long-range
+    kind: long_range
+    notebook_entry: 6
+    what: a climb to 410 ft 1.9 to 2.0 km southwest of the tags, a few circles, then
+      legs south to 2.1 km (tag A) and 2.2 km (tag B) and back; checks.py section 12
+    primary_detector_ids: [41, 43]  # the tags pulsed every 1.007 s on this flight, not 1.505 s (checks.py section 10); README
+    altitudes: {ft: [400], m: [121.9], logged_median_above_takeoff_m: [125.0]}
+    files:
+      pulse_log: 2025-11-21-Cumbria-Day5-Fri/HERELINK_LOGS/Pulse-2025-11-21-15-32-45-768.csv
+      px4_log: 2026-11-29-PX4_LOG_ARCHIVE/log_181_2025-11-21-08-45-50.ulg
+      pi_log_dir: 2025-11-21-Cumbria-Day5-Fri/DRONE_LOGS/Logs-Detectors-2025-11-19_21-57-02
+    utc:
+      armed: 2025-11-21T15:32:57.084Z
+      takeoff: 2025-11-21T15:32:58.989Z
+      landing: 2025-11-21T15:45:47.661Z
+    takeoff_point:  # PX4 home position in force during the flight
+      lat_deg: 54.3126640
+      lon_deg: -2.9846346
+      amsl_m: 150.40  # GPS height above mean sea level; see README
+    launch_point_notebook: {lat_deg: 54.312693, lon_deg: -2.9847120}
+    gps_in_flight: {eph_m: 0.64, epv_m: 0.92, satellites: 16, fix_types: [3]}
+    pi_clock_to_utc_offset_s: 149742.63  # add to the Pi's time stamps
+    clock_fit_median_horizontal_m: 0.26
+    px4_boot_to_utc_spread_s: 0.049
+    px4: {version: 1dacb4cdef2d7145754fc788fa8dc482eed74b40, hardware: CUBEPILOT_CUBEORANGEPLUS}
+    confirmed_pulses_in_log: {40: 9, 41: 72, 42: 44, 43: 646}
+    unconfirmed_pulses_in_detector_logs: 753

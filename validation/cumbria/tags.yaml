@@ -1,10 +1,12 @@
-# The two test tags flown over on 2025-11-21 near Graythwaite, Cumbria. Hand-written; every value
-# says where it came from. "Notebook" is Michael Shafer's field notebook, scanned in
+# The two test tags flown over on 2025-11-21 near Graythwaite, Cumbria, on all five flights.
+# Hand-written; every value says where it came from. "Notebook" is Michael Shafer's field notebook, scanned in
 # FLIGHT_TESTING_DATA/2025-11-25-Cumbria-Processing/Scan from 2025-11-25 08_42_21 AM.pdf.
 #
-# Each tag was heard by two detectors on its frequency: the primary one, set for the tag's
-# 1.505 s pulse interval, and a secondary one set for 1.000 s. The secondary detectors' extra
-# detections are mostly noise (see README.md); pulses.csv holds the primary detectors only.
+# Each tag was heard by two detectors on its frequency, one set for the tag's usual 1.505 s pulse
+# interval and one set for 1.000 s. The primary detector is the one matching the interval the tag
+# actually used: ids 40 and 42 on four flights, 41 and 43 on the long-range flight, when both
+# tags pulsed every 1.007 s (below). pulses.csv holds the primary detectors only; the other
+# detector's extra detections are mostly noise (see README.md).
 
 tags:
   - name: A
@@ -14,8 +16,14 @@ tags:
     logged_frequency_hz: {min: 173703158, max: 173703241}  # the detector's per-pulse estimates
                                                            # in pulses.csv; checks.py prints them
     pulse_interval_s: 1.505                  # detector setting 'tip'; the logged pulses agree
-                                             # (median interval between consecutive pulses)
+                                             # (median interval between consecutive pulses),
+                                             # except on the long-range flight (below)
     pulse_width_s: 0.030                     # detector setting 'tp', not measured
+    pulse_interval_changed: >-
+      On the long-range flight (15:33 to 15:46 UTC) this tag pulsed every 1.007 s, heard by the
+      detector set for 1.000 s (id 41), not 1.505 s. The last 1.505 s pulse from either tag was
+      heard at 14:26:43 UTC, at the end of the 400 ft survey. Why the interval changed is not
+      recorded; README.md, "The tags changed their pulse interval".
     position:
       lat_deg: 54.326601                     # notebook, 2025-11-21: "Tag 173.705 @ 54.326601,
       lon_deg: -2.9684094                    # -2.9684094"
@@ -46,6 +54,11 @@ tags:
     logged_frequency_hz: {min: 173873285, max: 173873385}
     pulse_interval_s: 1.505                  # detector setting 'tip'; the logged pulses agree
     pulse_width_s: 0.030                     # detector setting 'tp', not measured
+    pulse_interval_changed: >-
+      On the long-range flight (15:33 to 15:46 UTC) this tag pulsed every 1.007 s, heard by the
+      detector set for 1.000 s (id 43), not 1.505 s. The last 1.505 s pulse from either tag was
+      heard at 14:26:43 UTC, at the end of the 400 ft survey. Why the interval changed is not
+      recorded; README.md, "The tags changed their pulse interval".
     position:
       lat_deg: 54.327254                     # notebook, 2025-11-21: "Tag 173.874 @ 54.327254,
       lon_deg: -2.966997                     # -2.966997"
