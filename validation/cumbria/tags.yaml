@@ -49,8 +49,10 @@ tags:
       2026-12-07: the tag lay in the hollow under the upturned root plate of a fallen conifer, with
       soil and roots overhead and the whip on the ground in the hollow. Tall conifers around. The
       1 m lidar gives a slope of about 28 degrees rising to the west (282 degrees) within 5 m, and
-      ground up to 27 degrees above the tag to the west and northwest within 30 m. The camera's
-      compass heading is not known, so which side the root plate overhangs is not known.
+      ground up to 27 degrees above the tag to the west and northwest within 30 m. Michael marked
+      the camera direction on a Google Earth view (2026-12-07): about northwest, from the track to
+      the southeast. So the hollow opens to the southeast and the root plate and its soil lie above
+      the tag and to its northwest. Reading of the photos, not measured.
     orientation: not recorded                # the whip's direction matters (horizontal or not)
     transmit_power: not recorded
     make_and_model: not recorded
@@ -97,9 +99,14 @@ tags:
       ground, partly under the slab's edge. Tall, thin conifer canopy; the ground falls away from the
       outcrop into a more open patch. The 1 m lidar gives a gentle slope, 8 to 11 degrees rising
       to the north, and ground no more than about 6 degrees above the tag within 30 m (highest to
-      the north and northeast). The camera's compass heading is not known, so which side the slab
-      leans from is not known; that matters for the 11 dB north-south difference at steep angles
-      found by task w2-6.
+      the north and northeast). Michael marked the camera direction on a Google Earth view
+      (2026-12-07): about east-northeast for all four photos. So, reading the photos: the root ball
+      is on the crevice's north-northwest side, the slab leans over it from the south-southeast,
+      the crevice opens to the west-southwest, and the whip runs out under the slab's edge toward
+      the southeast. A steep path south from the whip would pass through the slab, one north would
+      rise clear of the root ball; that fits the 11 dB north-south difference at steep angles
+      found by task w2-6 (stronger from the north), but it is a reading of photos with approximate
+      directions, not a measurement.
     orientation: >-
       whip pointing southeast (Michael, 2026-12-07), lying on the ground
     transmit_power: not recorded
