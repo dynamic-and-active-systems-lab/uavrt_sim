@@ -45,6 +45,7 @@ Follow-ups from the wave 1 reports, each small:
 | w2-1 | `w2-1-signal-volumes.md` (`/w2-1`) | volumes, cross-sections, offline prefetch, GeoTIFF and KMZ export, scenarios for Cumbria and Ponui | w1-4 merged (antenna patterns), w1-1b merged (tiled lidar) |
 | w2-3 | `w2-3-viewer.md` (`/w2-3`) | the offline browser viewer and paper figures | running |
 | w2-2 | `w2-2-cumbria-comparison.md` (`/w2-2`) | Cumbria comparison: predicted against measured signal at every pulse, per tag and altitude, with model variants | nothing more: w1-5's dataset, the Graythwaite site and its lidar are in place |
+| w2-4 | `w2-4-cumbria-range-flights.md` (`/w2-4`) | the 2025-11-21 range test and long-range flight added to the Cumbria dataset, with 1 Hz drone tracks and the lidar tiles they need | nothing: the dataset and its build are merged |
 
 ## Later waves
 
@@ -78,3 +79,6 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
   set up (task w1-5). New site `cumbria-graythwaite` with its own lidar tiles; Ambleside kept for
   the other Cumbria flights. Drone heights in comparisons are anchored to the elevation model at
   the take-off point, not to GPS height (contract section 9, gap 3).
+- 2026-12-07: The 2025-11-21 range test (09:35) and long-range flight (15:32), left out of the first
+  dataset, are to be used too (Michael): they are the only measurements beyond 650 m. Task w2-4
+  adds them; the coordinator then extends the site's lidar and reruns the validation report.
