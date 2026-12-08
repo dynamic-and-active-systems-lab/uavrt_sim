@@ -89,3 +89,10 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
   P.1812 clutter along the path by default, and a separate loss at the tag, possibly depending on
   the angle, as a scenario setting, fitted on the Cumbria surveys and checked on the range line.
   Three found-tag datasets (task w2-5) follow as further validation, including a steep slope.
+- 2026-12-07: Validation conclusions (validation report, "Conclusions" and "What comes next"):
+  the model is good enough to build the simulator on within 1 km and 30 to 120 m drone heights
+  (scatter 3.5 to 6 dB MAD at two sites, five tags); what remains is random (pulse-to-pulse
+  fading with a deep low tail, slower shadowing over tens of meters, about 10 dB of
+  direction-dependent effect from a tag's surroundings) or untested (beyond 1 km; terrain-blocked
+  paths; mortality-mode power). Next: fit the fading and shadowing model and a detection model
+  from these residuals, then the fast simulator; field tests in docs/field-test-plan.md.
