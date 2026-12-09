@@ -132,6 +132,8 @@ the meaning of each argument; this section adds only what a docstring cannot hol
 | `models/terrain_model.py` | task w1-3 | done |
 | `models/antenna.py` | task w1-4 | stub |
 | `models/link.py` | coordinator | done; real antenna patterns once task w1-4 merges |
+| `models/tag_signal.py` | task w3-1 | new: pulse envelope, pulse times and receiver noise as IQ, shared later with the fast simulator; the task proposes its signatures and the coordinator adds them here after review |
+| `sitl/` | task w3-1 | new: the SITL injector (section 7, "HF+ IQ stream", "Truth log", "Detection events") |
 
 ### `terrain.terrain_profile`
 
@@ -276,8 +278,26 @@ A tag may have a `cover` (section 6, rule 9), for example
 `cover: {canopy_height_m: 15, extent_m: 30}`; `propagation.path_clutter` (true or false, default
 false) puts the site's clutter on the terrain model's path (rule 3).
 
-The `pulse`, `timing` and `fading` sections are carried through unread for now; later waves
-define their keys here before using them.
+**Pulses and timing** (only tools that make pulses read these; a scenario for maps can leave them
+out). `frequency_hz` is the tag's stamped (nominal) frequency.
+
+```yaml
+pulse:  {width_s: 0.017, rise_s: 0.001, frequency_offset_hz: 600}
+timing: {interval_s: 2.0, interval_error_s: 0.003, jitter: {type: uniform, low_s: 0, high_s: 0.12}}
+```
+
+- `pulse.width_s`: from the start of the rise to the end of the fall. `rise_s`: each
+  raised-cosine edge, inside the width, at most half of it; 0 (the default) is rectangular.
+  `frequency_offset_hz`: the true carrier minus the stamped frequency (default 0).
+- `timing.interval_s`: the stamped interval, start to start. `interval_error_s`: the true interval
+  minus the stamped one, fixed for the tag (default 0). `jitter`: a further delay for each pulse,
+  uniform between `low_s` and `high_s`, drawn independently per pulse from stream `tag_timing`
+  (only `uniform` is defined). Two-rate and mortality-mode tags are not defined yet.
+- `receiver.tuned_frequency_hz` (optional): what the receiver is tuned to, used only when the
+  operator's start of detection has not been seen ("HF+ IQ stream" below). Left out, the first
+  tag's stamped frequency, which is how the operator tunes.
+
+The `fading` section is carried through unread for now; phase 3 defines its keys here first.
 
 ### Antenna pattern CSV
 
@@ -328,6 +348,66 @@ with made-up values for building a viewer before real ones exist.
 - **Attitude:** volumes and sections are computed with the drone level, heading north, unless the
   file's attributes say otherwise.
 
+### HF+ IQ stream (SITL injector)
+
+What `MavlinkTagController2` expects from a program that replaces Don's `iq_simulator.py` under
+`--simulator external`. Every rule comes from the code, with file and line, in
+`docs/reports/w1-6-external-source-pr.md`.
+
+- **Socket:** a ZeroMQ publisher that **binds** `tcp://127.0.0.1:5555`; the decimator connects.
+- **Packet:** Don's 40-byte little-endian header (`shared/tagtracker_wireformat/zmq_iq_packet.h`:
+  magic `0x5a514941`, version 1, sequence, timestamp in microseconds, sample rate, sample count,
+  payload bytes, flags) then interleaved float32 I and Q. Take the layout from that header, not
+  from this summary. Packet size is free; Don's simulator sends 4,096 samples.
+- **Rate and pacing:** 768,000 samples per second, paced by the wall clock, never by PX4's clock.
+  The sequence number rises by exactly one per packet; a jump is read as lost samples. The
+  decimator times every frame from its own sample count, so pacing is what keeps a pulse's
+  stream time near the wall-clock time at which the controller attaches the drone's position.
+- **Frequency:** the decimator runs with no shift in simulator mode, so a tag appears at (true
+  carrier − tuned frequency) hertz in the stream, and must lie within about ±1.7 kHz of zero to
+  pass its filters. The true carrier is the scenario's `frequency_hz + pulse.frequency_offset_hz`.
+  The **tuned frequency** comes from the operator's start of detection as seen on the injector's
+  own PX4 MAVLink stream; until one is seen, from `receiver.tuned_frequency_hz`. The scenario is
+  the truth about the tag; what the operator uploaded is only logged (DESIGN.md section 2,
+  decision 5).
+- **One tag.** The controller serves one tag on this path (UDP ports 10000 and 10001); the
+  injector refuses a scenario with more than one.
+- **Pose:** from a separate PX4 MAVLink stream (position and attitude, about 50 Hz), not the
+  controller's link on UDP 14540. Each pulse uses the latest pose received.
+
+### Truth log
+
+CSV, one row per pulse the simulator sends, heard or not, written by the SITL injector now and by
+the fast simulator later. It is what detection, search and estimation are scored against. First,
+comment lines starting `#`: `tool` (`sitl` or `fast`), `scenario` (its name), `seed`,
+`code_version` (git commit), `created_utc`. The scenario and site files used are copied beside it.
+Then one header row and these columns, in order:
+
+| Column | Meaning |
+|---|---|
+| `tag_id` | the scenario's tag id |
+| `pulse_index` | counts from 0 per tag at each start of detection |
+| `emit_wall_unix_s` | wall-clock time of the pulse's start |
+| `emit_px4_boot_s` | PX4's time since boot at the same moment, from the latest pose; empty in the fast simulator |
+| `emit_stream_s` | the pulse's start in samples since the stream began, over 768,000; empty in the fast simulator |
+| `drone_lat_deg`, `drone_lon_deg`, `drone_amsl_m` | the pose used |
+| `roll_deg`, `pitch_deg`, `yaw_deg` | the attitude used (section 2) |
+| `pose_age_s` | wall time from receiving that pose to the pulse's start |
+| `tag_carrier_hz`, `tuned_frequency_hz`, `stream_offset_hz` | true carrier, tuning in effect, and their difference |
+| `slant_range_m`, `elevation_at_drone_deg` | from `LinkResult` |
+| `near_loss_db`, `far_loss_db`, `blend_weight`, `rx_gain_direct_dbi`, `polarization_loss_db`, `tag_cover_loss_db`, `cable_loss_db` | from `LinkResult` |
+| `shadowing_db`, `fading_db` | 0 until phase 3 defines them |
+| `received_power_dbm` | at the receiver input, after shadowing and fading |
+| `noise_dbm_per_hz` | the noise density put into the samples |
+
+### Detection events (SITL injector)
+
+JSON Lines beside the truth log, one object per start or stop of detection the injector sees or
+assumes: `wall_unix_s`, `event` (`start` or `stop`), `source` (`mavlink` when read off the PX4
+stream, `scenario` when assumed from the scenario), `tuned_frequency_hz`, and `uploaded_tags`, the
+tags as the operator sent them (the operator's belief, not the truth), in a form the task
+documents in its report.
+
 ### Pulse logs
 
 Output pulse logs use TagTracker's CSV format exactly, as described in the hub's
@@ -344,6 +424,7 @@ Every random draw comes from `rng.stream(seed, name)` with the scenario's seed. 
 | `fast_fading` | Rician fading |
 | `tag_timing` | Per-pulse jitter, drift, rate switching |
 | `tag_phase` | Each tag's random starting point in its cycle |
+| `carrier_phase` | Each pulse's carrier phase |
 
 Add a name here before using it. A stream is shared by all tags; components that need one draw
 per tag take them in the scenario's tag order.
