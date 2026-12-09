@@ -26,6 +26,9 @@ dependencies = [
   "scipy>=1.10",
   # ITU-R P.1812-8 reference implementation (task w1-3); not on PyPI, pinned to a reviewed commit.
   "Py1812 @ git+https://github.com/eeveetza/Py1812@6c9061dd022e93c84169059a016643926ce89964",
+  # The SITL injector (task w3-1, uavrt_sim/sitl/): ZeroMQ out to the decimator, MAVLink in from PX4.
+  "pyzmq>=25",
+  "pymavlink>=2.4.40",
 ]
 
 [project.optional-dependencies]

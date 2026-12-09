@@ -1,0 +1,52 @@
+# The SITL injector's end-to-end scenario (task w3-1): Cumbria test tag B, under rocks at
+# Graythwaite, received on the Airspy HF+ through MavlinkTagController2 --simulator external.
+# PX4's home is the site's reference point, which is the 2025-11-21 take-off point
+# (python -m uavrt_sim.sitl home scenarios/sitl-graythwaite.yaml prints it with the ground height).
+# The scripted ground station's defaults fly a line on bearing 109 degrees (take-off toward the
+# tag) from 450 m before the tag to 900 m past it, 60 m above take-off; further west the ground
+# rises above that height. Everything marked GUESS was not measured or recorded; change it when
+# better values exist.
+name: sitl-graythwaite
+seed: 20261208
+site: ../sites/cumbria-graythwaite/site.yaml
+tags:
+  - id: tag-b                       # TestTagB, under rocks (validation/cumbria/tags.yaml, tag B)
+    lat_deg: 54.327254              # tags.yaml (the field notebook)
+    lon_deg: -2.966997
+    height_agl_m: 0.05              # GUESS, as in scenarios/cumbria-validation.yaml
+    frequency_hz: 173.874e6         # tags.yaml nominal_frequency_hz (stamped)
+    eirp_dbm: -20                   # GUESS: transmit power and make not recorded (tags.yaml)
+    polarization: horizontal        # lying on the ground (INTERFACES section 6, rule 2)
+    polarization_loss_max_db: 10    # GUESS, as in cumbria-validation.yaml
+    pulse:
+      width_s: 0.030                # tags.yaml pulse_width_s: the detector's setting, not measured; GUESS
+      rise_s: 0.002                 # GUESS: not measured
+      frequency_offset_hz: -648     # median of the detector's per-pulse frequency, 173,873,352 Hz, minus the
+                                    # stamped 173,874,000 Hz: validation/cumbria/pulses.csv, tag 42, 2202 pulses.
+                                    # Measured on the Airspy Mini, so it includes that receiver's own error
+                                    # (about -100 Hz if it matches the Minis of the hub's 2026-11-18 bench test)
+    timing:
+      interval_s: 1.505             # tags.yaml pulse_interval_s (the detector's setting)
+      interval_error_s: -0.0002     # median interval between consecutive pulses in pulses.csv, tag 42, on each of
+                                    # the four flights: 1.5048 s; the detector's time resolution limits this
+      # jitter: none. GUESS: these test tags are not known to add any; the spread of the logged
+      # intervals (4.4 ms standard deviation) is about the detector's time resolution.
+receiver:
+  type: hf_plus
+  noise_floor_dbm_per_hz: -163.5    # HF+ in flight, 2026-11-14 flight 2 (choke, 15 ft coax): hub
+                                    # testing/2026-11-18-bench-mini-vs-hf/README.md, "The flight floors"
+  cable_loss_db: 1.0                # GUESS, as in cumbria-validation.yaml
+  tuned_frequency_hz: 173.874e6     # the tag's stamped frequency, how the operator tunes; used only until the
+                                    # injector sees the operator's start of detection
+  antenna:
+    pattern: half_wave_dipole       # PHW150C on its coax, textbook pattern (DESIGN.md section 10)
+    mount: hanging
+    height_below_drone_m: 4.6       # 15 ft of RG-316, as at Cumbria (validation/cumbria/flights.yaml)
+propagation:
+  # The site's default elevation order: Environment Agency 1 m lidar, then GLO-30. The flight line
+  # and every path to the tag lie inside lidar tile SD39se.
+  terrain_model: p1812
+  blend_start_m: 250
+  blend_end_m: 500
+  location_pct: 50
+  time_pct: 50
