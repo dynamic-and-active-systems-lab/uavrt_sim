@@ -28,7 +28,7 @@ assert struct.calcsize(HEADER_FORMAT) == HEADER_SIZE
 # The decimator subscribes to this endpoint (decimator/src/main.cpp:63) and Don's simulator binds
 # it (simulator/iq_simulator.py:605-610), so the injector binds it too.
 ENDPOINT = "tcp://127.0.0.1:5555"
-# controller/CommandHandler.cpp:376 (on 808e270): airspyhf_decimator --input-rate 768000.
+# controller/CommandHandler.cpp:386 on 808e270 (:376 on Don's main): airspyhf_decimator --input-rate 768000.
 SAMPLE_RATE_HZ = 768_000
 # Don's simulator's packet size (simulator/iq_simulator.py:146); nothing requires it.
 SAMPLES_PER_PACKET = 4096
