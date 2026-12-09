@@ -13,7 +13,7 @@ tags:
     eirp_dbm: -20                   # GUESS
     polarization: vertical
     polarization_loss_max_db: 0     # vertical whip on a vertical drone antenna
-    pulse: {width_ms: 17, rise_ms: 1.0, frequency_offset_hz: 600}   # 17 ms measured at Ponui (DESIGN.md
+    pulse: {width_s: 0.017, rise_s: 0.001, frequency_offset_hz: 600}   # 17 ms measured at Ponui (DESIGN.md
                                                                     # section 10); the rest GUESS
   - id: kiwi-horizontal
     lat_deg: -36.875                # the same spot
@@ -23,7 +23,7 @@ tags:
     eirp_dbm: -20                   # GUESS
     polarization: horizontal
     polarization_loss_max_db: 10    # GUESS
-    pulse: {width_ms: 17, rise_ms: 1.0, frequency_offset_hz: 600}
+    pulse: {width_s: 0.017, rise_s: 0.001, frequency_offset_hz: 600}
 receiver:
   type: hf_plus
   noise_floor_dbm_per_hz: -160      # GUESS

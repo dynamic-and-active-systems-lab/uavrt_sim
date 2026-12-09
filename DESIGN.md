@@ -162,6 +162,25 @@ whether the detector's check for stale data (which compares frame timestamps aga
 expectations) behaves when timestamps come from a synthetic source. Read the decimator before
 writing the SITL injector.
 
+**Answered 2026-12-06 (task w1-6) and settled 2026-12-08.** The decimator times every frame from
+its own count of samples, anchored to its clock once at start, and the detectors compare frames
+with each other, never with the wall clock. So wall-clock pacing with the sequence number rising
+by one per packet is right. The rules are in `docs/INTERFACES.md` section 7, "HF+ IQ stream".
+Decided with Michael on 2026-12-08:
+
+- **Tuning.** The tag sits in the stream at (true carrier − tuned frequency). The injector reads
+  the tuned frequency, and the tags as the operator uploaded them, from TagTracker's start of
+  detection on its own PX4 MAVLink stream, and falls back to the scenario when it sees none. The
+  scenario stays the truth about the tag; the uploaded tags are logged as the operator's belief.
+  In simulator mode the controller does not tune off the tag (no 10 kHz shift); a check after
+  each run compares the injector's tuning with the controller's log, so any change there shows.
+- **Pose.** The second PX4 MAVLink stream above (it has roll and pitch; the controller's own
+  pose feed on port 6001 does not, and updates at 5 Hz).
+- **One tag** through this path, as the controller allows.
+- **Don's code** needs only the `--simulator external` change from task w1-6. Its pull request
+  goes to Don after the injector has run end to end through it, with one diagram showing his
+  simulator's place in the chain and ours replacing it.
+
 ## 5. The fast simulator
 
 Real-time IQ through PX4, the decimator and the detector runs at the speed of a real flight, so a
@@ -239,11 +258,11 @@ tags:
     frequency_offset_hz: 600                # error from nominal
     eirp_dbm: -20                           # effective isotropic radiated power, section 10
     polarization_loss_db: 10                # maximum, with clear line of sight
-    pulse: {width_ms: 17, rise_ms: 1.0}
+    pulse: {width_s: 0.017, rise_s: 0.001}
     timing:
-      interval_ms: 2000
-      interval_error_ms: 3                  # fixed manufacturing error
-      jitter: {type: uniform, low_ms: 0, high_ms: 120}
+      interval_s: 2.0
+      interval_error_s: 0.003               # fixed manufacturing error
+      jitter: {type: uniform, low_s: 0, high_s: 0.120}
 receiver:
   type: hf_plus
   noise_floor_dbm_per_hz: -165
@@ -577,6 +596,10 @@ says what was built, what was checked and how, and what was not checked.
 **Out of scope:** fading, timing, IQ generation, the fast simulator, the SITL injector, NEC.
 
 ## 16. SITL injector task brief (phase 4)
+
+**Superseded 2026-12-08 by `docs/tasks/w3-1-sitl-injector.md`,** which builds the plumbing now,
+with the current link model and no fading, rather than waiting for phase 3. The outline below is
+kept for the record.
 
 For a Claude Code session on Michael's Mac, with ssh access to the Parallels VM.
 

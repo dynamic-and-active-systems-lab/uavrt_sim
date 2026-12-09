@@ -49,10 +49,16 @@ Follow-ups from the wave 1 reports, each small:
 | w2-5 | `w2-5-found-tag-datasets.md` (`/w2-5`) | validation datasets from three tags found on the ground after drone searches: Ponui kiwi under a bush (2025-03-20) and in a burrow (2025-03-23), and a dropped collar on a steep Cumbria slope (2025-11-20) | nothing: the Cumbria dataset is the pattern |
 | w2-6 | `w2-6-cover-fit.md` (`/w2-6`) | fit the ITU-R P.833 cover loss at each Cumbria tag on the surveys and test it on the range line | #28 (cover model and path clutter off) merged |
 
+## Wave 3: the SITL injector's plumbing (phase 4, early)
+
+| Task | Brief (command) | What | Waits on |
+|---|---|---|---|
+| w3-1 | `w3-1-sitl-injector.md` (`/w3-1`) | the SITL injector: pose from a second PX4 MAVLink stream, tuning from the operator's start of detection, IQ from the link model on Don's port 5555 under `--simulator external`, truth log, end-to-end run in the VM; then the pull request to Don with the results | the coordinator's contract update (`coord-sitl-contract`) merged |
+
 ## Later waves
 
-Fading and the fast simulator (phase 3), the SITL injector (phase 4) and realism (phase 5),
-broken into tasks when wave 2 is done. Two pieces are separate enough to start any time someone
+Fading and the fast simulator (phase 3) and realism (phase 5), broken into tasks when wave 2 is
+done. The SITL injector's plumbing moved ahead of phase 3 as wave 3. Two pieces are separate enough to start any time someone
 is free: the NEC model of the hanging antenna, and the cable-swing model.
 
 ## Decisions log
@@ -96,3 +102,10 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
   direction-dependent effect from a tag's surroundings) or untested (beyond 1 km; terrain-blocked
   paths; mortality-mode power). Next: fit the fading and shadowing model and a detection model
   from these residuals, then the fast simulator; field tests in docs/field-test-plan.md.
+- 2026-12-08: The SITL injector's plumbing is built now with the current link model, before
+  fading (Michael). Don's code needs only task w1-6's `--simulator external`; its pull request goes
+  to Don after the injector has run end to end through it, with one diagram of his chain and ours
+  in place of his simulator. The scenario is the tag's truth; the injector takes the receiver's
+  tuning and the uploaded tags (logged as the operator's belief) from TagTracker's start of
+  detection on a second PX4 MAVLink stream, which also gives the pose with roll and pitch,
+  falling back to the scenario's tuning. One tag; multi-tag through SITL later.
