@@ -24,8 +24,14 @@
 4. Noise. The detector's noise density (noise_psd, IQ units squared per hertz) in dBm/Hz with
    the HF+ calibration, against the truth log's noise_dbm_per_hz.
 5. Position. From the scripted ground station's pulse reports (if given): the position the
-   controller attached to each report, against the truth log's pose for the report's first
-   pulse.
+   controller attached to each report (it looks the drone's position up at the report's start
+   time, the segment start: TunnelProtocol.h, PythonPulseInfo_t), against (a) the truth log's
+   pose for the report's first folded pulse, which the drone reaches up to a second later;
+   (b) the truth log's track, interpolated linearly between pulses, at the report's start time
+   as the controller read it (the detector's clock), which isolates the controller's own lookup;
+   and (c) the same track at the true time the segment began (the detector's time minus the
+   offset of step 2), which adds the decimator's clock lag: the error a user of the pulse log
+   actually sees.
 """
 
 from __future__ import annotations
@@ -192,7 +198,8 @@ def rise_and_fall(matches: list[dict], truth: list[dict]) -> dict:
             "range_first_closest_last_m": [float(rng_m[0]), float(rng_m[c]), float(rng_m[-1])]}
 
 
-def positions(gcs_pulses: Path, matches: list[dict], truth: list[dict], home_amsl_m: float | None) -> dict:
+def positions(gcs_pulses: Path, matches: list[dict], truth: list[dict], home_amsl_m: float | None,
+              offset_s: float | None) -> dict:
     """Step 5: the controller's attached position against the truth log's pose."""
     with open(gcs_pulses, newline="") as f:
         reports = [r for r in csv.DictReader(f) if r["detection_status"] in ("1", "2") and r["confirmed_status"] == "1"]
@@ -200,8 +207,23 @@ def positions(gcs_pulses: Path, matches: list[dict], truth: list[dict], home_ams
     for m in matches:
         if m["within_tolerance"] and m["fold"] == 0:
             first[m["cycle"]] = truth[m["truth_row"]]
-    horiz, vert, dt = [], [], []
+    horiz, vert, dt, horiz_track, vert_track, horiz_lookup = [], [], [], [], [], []
+    tt = np.array([float(t["emit_wall_unix_s"]) for t in truth])
+    lat = np.array([float(t["drone_lat_deg"]) for t in truth])
+    lon = np.array([float(t["drone_lon_deg"]) for t in truth])
+    amsl = np.array([float(t["drone_amsl_m"]) for t in truth])
     for r in reports:
+        lookup = float(r["start_time_seconds"])
+        if len(tt) > 1 and tt[0] <= lookup <= tt[-1]:
+            horiz_lookup.append(float(geometry.ground_distance_m(
+                float(r["latitude"]), float(r["longitude"]), np.interp(lookup, tt, lat), np.interp(lookup, tt, lon))))
+        if offset_s is not None and len(tt) > 1:
+            when = lookup - offset_s
+            if tt[0] <= when <= tt[-1]:
+                horiz_track.append(float(geometry.ground_distance_m(
+                    float(r["latitude"]), float(r["longitude"]), np.interp(when, tt, lat), np.interp(when, tt, lon))))
+                if home_amsl_m is not None:
+                    vert_track.append(home_amsl_m + float(r["altitude_rel"]) - float(np.interp(when, tt, amsl)))
         t = first.get(int(r["cycle_counter"]))
         if t is None:
             continue
@@ -210,8 +232,12 @@ def positions(gcs_pulses: Path, matches: list[dict], truth: list[dict], home_ams
         dt.append(float(t["emit_wall_unix_s"]) - float(r["start_time_seconds"]))
         if home_amsl_m is not None:
             vert.append(home_amsl_m + float(r["altitude_rel"]) - float(t["drone_amsl_m"]))
-    return {"reports_compared": len(horiz), "horizontal_m": _stats(horiz), "vertical_m": _stats(vert) if vert else None,
-            "truth_first_pulse_minus_attached_time_s": _stats(dt)}
+    return {"reports_compared": len(horiz),
+            "vs_first_pulse_pose": {"horizontal_m": _stats(horiz), "vertical_m": _stats(vert) if vert else None,
+                                    "pulse_time_minus_attached_time_s": _stats(dt)},
+            "vs_track_at_lookup_time": {"horizontal_m": _stats(horiz_lookup)},
+            "vs_track_at_true_time": {"horizontal_m": _stats(horiz_track),
+                                      "vertical_m": _stats(vert_track) if vert_track else None}}
 
 
 def _stats(x) -> dict | None:
@@ -243,7 +269,7 @@ def run_check(run_dir: Path, controller_log: Path, detector_dir: Path, gcs_pulse
     result["snr"] = snr_comparison(m["matches"], truth, startup["n_w"], startup["fs"])
     result["rise_and_fall"] = rise_and_fall(m["matches"], truth)
     if gcs_pulses is not None:
-        result["position"] = positions(Path(gcs_pulses), m["matches"], truth, home_amsl_m)
+        result["position"] = positions(Path(gcs_pulses), m["matches"], truth, home_amsl_m, m["offset_s"])
     result["ok"] = result["tuning"]["ok"] and result["pulses"]["ok"]
     return result
 
