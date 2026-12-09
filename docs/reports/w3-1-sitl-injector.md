@@ -1,8 +1,10 @@
 # w3-1-sitl-injector: the SITL injector, end to end through Don's chain
 
 **Status:** Done. **Date:** 2026-12-08. **Branch:** w3-1-sitl-injector (uavrt_sim and the hub).
-**Commit:** see the pull request (code at `3381801`; the end-to-end runs used `b846cc3`, whose
-injector code is the same). **Pull request:** PULL_REQUEST_LINK. Hub: HUB_PULL_REQUEST_LINK.
+**Commit:** the branch's head (code at `3381801`; the end-to-end runs used `b846cc3`, whose
+injector code is the same; hub `a7407ec`). **Pull request:**
+https://github.com/dynamic-and-active-systems-lab/uavrt_sim/pull/37 (draft). Hub:
+https://github.com/dynamic-and-active-systems-lab/uavrt/pull/1 (draft).
 
 The injector works end to end. Flying a straight line over Cumbria tag B in PX4 software in the
 loop (SITL), with Don Gagne's controller in `--simulator external` mode and his Python detector,
