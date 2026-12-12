@@ -9,7 +9,7 @@ import inspect
 
 import pytest
 
-from uavrt_sim.models import antenna, blend, geometry, link, rng, scenario, terrain, terrain_model, tworay
+from uavrt_sim.models import antenna, blend, geometry, link, rng, scenario, tag_signal, terrain, terrain_model, tworay
 
 CONTRACT = {
     geometry: {
@@ -60,6 +60,14 @@ CONTRACT = {
         "data_dir": [],
     },
     link: {"received_power": ["scenario", "tag", "drone", "attitude"]},
+    tag_signal: {
+        "true_interval_s": ["timing"],
+        "tag_phases_s": ["tags", "rng"],
+        "pulse_envelope": ["t_s", "width_s", "rise_s"],
+        "pulse_iq": ["t_s", "pulse", "stream_offset_hz", "power_iq2", "carrier_phase_rad"],
+        "noise_iq": ["n_samples", "noise_iq2_per_hz", "sample_rate_hz", "rng"],
+        "dbm_to_iq2": ["power_dbm", "scale_db"],
+    },
 }
 
 CASES = [(mod, name, params) for mod, funcs in CONTRACT.items() for name, params in funcs.items()]
@@ -82,6 +90,14 @@ def test_dem_methods():
 def test_link_class():
     assert list(inspect.signature(link.Link).parameters) == ["scenario", "dem"]
     assert list(inspect.signature(link.Link.received_power).parameters) == ["self", "tag", "drone", "attitude"]
+
+
+def test_pulse_train_class():
+    assert list(inspect.signature(tag_signal.PulseTrain).parameters) == ["timing", "phase_s", "timing_rng", "phase_rng"]
+    for name in ("peek", "next"):
+        assert list(inspect.signature(getattr(tag_signal.PulseTrain, name)).parameters) == ["self"]
+    assert list(inspect.signature(tag_signal.PulseTrain.until).parameters) == ["self", "end_s"]
+    assert [f for f in tag_signal.Pulse.__dataclass_fields__] == ["index", "start_s", "carrier_phase_rad"]
 
 
 def test_cli_dispatches_known_commands():
