@@ -30,6 +30,8 @@ is dimensionless. This is the rule that prevents most integration bugs, so it ha
 | `_dbm_per_hz` | dBm in 1 Hz of bandwidth | Noise density. |
 | `_pct` | percent, 0 to 100 | Never a 0-to-1 fraction. |
 | `_iq2_per_hz` | receiver digital units: IQ sample units squared per hertz | Raw detector noise levels, before conversion to dBm/Hz. |
+| `_iq2` | receiver digital units: IQ sample units squared | A power in receiver units (task w3-1). |
+| `_rad` | radians | Only for the phase of a complex signal (`carrier_phase_rad`); angles in space stay in degrees. |
 | `_s_per_m` | siemens per meter | Ground conductivity. |
 
 Heights add a reference before the unit: `_amsl_m` (above mean sea level), `_agl_m` (above
@@ -132,8 +134,8 @@ the meaning of each argument; this section adds only what a docstring cannot hol
 | `models/terrain_model.py` | task w1-3 | done |
 | `models/antenna.py` | task w1-4 | stub |
 | `models/link.py` | coordinator | done; real antenna patterns once task w1-4 merges |
-| `models/tag_signal.py` | task w3-1 | new: pulse envelope, pulse times and receiver noise as IQ, shared later with the fast simulator; the task proposes its signatures and the coordinator adds them here after review |
-| `sitl/` | task w3-1 | new: the SITL injector (section 7, "HF+ IQ stream", "Truth log", "Detection events") |
+| `models/tag_signal.py` | task w3-1 | done: pulse times, envelope, the tag's IQ and receiver noise as IQ, shared with the fast simulator; signatures below, checked by `tests/test_contract.py` |
+| `sitl/` | task w3-1 | done: the SITL injector (section 7, "HF+ IQ stream", "Truth log", "Detection events") |
 
 ### `terrain.terrain_profile`
 
@@ -177,6 +179,24 @@ strange value can be reproduced against the reference code directly.
 The reference implementation refuses some inputs, and the wrapper raises `ValueError` for them
 rather than altering the reference: a terminal height below 1 m, a time percentage outside 1 to
 50, and a profile with fewer than 5 points. Section 6 says how the link module avoids each.
+
+
+### `models/tag_signal.py` (task w3-1)
+
+Times are seconds on the caller's axis. Random generators come from `rng.stream` with the names
+in section 8.
+
+```python
+true_interval_s(timing: TimingSpec) -> float                    # interval_s + interval_error_s
+tag_phases_s(tags: Sequence[TagSpec], rng) -> np.ndarray         # stream "tag_phase", one draw per tag
+class PulseTrain(timing: TimingSpec, phase_s: float, timing_rng, phase_rng)  # "tag_timing", "carrier_phase"
+    .peek() -> Pulse; .next() -> Pulse; .until(end_s: float) -> list[Pulse]
+Pulse(index: int, start_s: float, carrier_phase_rad: float)      # frozen dataclass
+pulse_envelope(t_s, width_s: float, rise_s: float = 0.0) -> np.ndarray
+pulse_iq(t_s, pulse: PulseSpec, stream_offset_hz: float, power_iq2: float, carrier_phase_rad: float) -> np.ndarray
+noise_iq(n_samples: int, noise_iq2_per_hz: float, sample_rate_hz: float, rng) -> np.ndarray  # complex64, stream "noise"
+dbm_to_iq2(power_dbm, scale_db: float) -> np.ndarray             # 10^((power_dbm + scale_db) / 10)
+```
 
 ## 6. The link module (wave 2)
 
@@ -365,7 +385,9 @@ What `MavlinkTagController2` expects from a program that replaces Don's `iq_simu
   stream time near the wall-clock time at which the controller attaches the drone's position.
 - **Frequency:** the decimator runs with no shift in simulator mode, so a tag appears at (true
   carrier − tuned frequency) hertz in the stream, and must lie within about ±1.7 kHz of zero to
-  pass its filters. The true carrier is the scenario's `frequency_hz + pulse.frequency_offset_hz`.
+  pass its filters (their −5 dB point, by task w3-1's model of the three filters: −3.45 dB at
+  1,648 Hz, −5.0 dB at 1,700 Hz; near the edge they cut tag and noise alike, so the SNR barely
+  changes). The injector refuses an offset beyond 1.7 kHz. The true carrier is the scenario's `frequency_hz + pulse.frequency_offset_hz`.
   The **tuned frequency** comes from the operator's start of detection as seen on the injector's
   own PX4 MAVLink stream; until one is seen, from `receiver.tuned_frequency_hz`. The scenario is
   the truth about the tag; what the operator uploaded is only logged (DESIGN.md section 2,
@@ -374,19 +396,32 @@ What `MavlinkTagController2` expects from a program that replaces Don's `iq_simu
   injector refuses a scenario with more than one.
 - **Pose:** from a separate PX4 MAVLink stream (position and attitude, about 50 Hz), not the
   controller's link on UDP 14540. Each pulse uses the latest pose received.
+- **Seeing the operator's commands (decided 2026-12-12).** PX4 forwards messages addressed to
+  the controller only to links where it has seen the controller's component, so the injector
+  listens on its own stream (UDP 14591) as component 191, the controller's. It sends nothing as
+  that component except replies to PX4's pings, which PX4 consumes; the controller was
+  unaffected in every run of task w3-1. Simulation only: the injector must never be pointed at a
+  real vehicle (a check that refuses unless PX4 is the simulator is a follow-up). Its option
+  `--component-id` switches this off.
+- **Receiver scale:** dBm at the receiver input to IQ units squared, `IQ2_DB_ABOVE_DBM = 24.1`
+  in `uavrt_sim/sitl/hfplus.py`, from the hub's HF+ bench calibration of 2026-11-18. It holds on
+  the 768,000 samples/s stream because the decimator's filters have unity gain at zero frequency.
 
 ### Truth log
 
 CSV, one row per pulse the simulator sends, heard or not, written by the SITL injector now and by
 the fast simulator later. It is what detection, search and estimation are scored against. First,
 comment lines starting `#`: `tool` (`sitl` or `fast`), `scenario` (its name), `seed`,
-`code_version` (git commit), `created_utc`. The scenario and site files used are copied beside it.
+`code_version` (git commit), `created_utc`, then any further `#` lines the tool needs (the
+injector adds its mode, the IQ scale, the sample rate, the packet size and how its two clock
+columns are made); readers skip comment lines they do not know. The scenario and site files used
+are copied beside it.
 Then one header row and these columns, in order:
 
 | Column | Meaning |
 |---|---|
 | `tag_id` | the scenario's tag id |
-| `pulse_index` | counts from 0 per tag at each start of detection |
+| `pulse_index` | counts from 0 per tag at each start of detection, including the start the injector assumes from the scenario when it begins; a pulse due before the first pose is neither sent nor logged, and the log says how many |
 | `emit_wall_unix_s` | wall-clock time of the pulse's start |
 | `emit_px4_boot_s` | PX4's time since boot at the same moment, from the latest pose; empty in the fast simulator |
 | `emit_stream_s` | the pulse's start in samples since the stream began, over 768,000; empty in the fast simulator |
@@ -466,6 +501,22 @@ These are open. A task that runs into one says so in its report rather than deci
    everywhere. Per-site values change the loss by up to 2 dB on deeply shadowed paths at Ponui and
    much less elsewhere (task w1-3). Decided 2026-12-06: site settings, passed by the link module
    (task w1-3b). Closed.
+8. **The decimator's clock lag** (task w3-1). The decimator reads the wall clock once, when its
+   first output frame (1,023 samples, 0.266 s) is complete, and counts samples from there
+   (`decimator/src/main.cpp:312-315` in MavlinkTagController2). Every pulse time downstream,
+   and the drone position the controller attaches, is about 0.25 s late, on the real HF+ chain
+   as well (plus any USB delay): about 1.3 m at 5 m/s. The Python detector also reports the
+   start of the segment it searched, up to one pulse interval before the pulse. Not checked on
+   hardware. Comparisons of simulated and real pulse logs, and the tag estimator, must allow
+   for both; the truth log's own times are exact.
+9. **Random streams for several tags.** With one tag the per-pulse draws (`tag_timing`,
+   `carrier_phase`) come in pulse order. How several tags share those streams is not defined;
+   the fast simulator needs it decided first.
+10. **A take-off point.** The SITL run sets PX4's home to the site's reference point (at
+    Graythwaite, the take-off point). A site with several launch points needs a scenario key.
+11. **The frequency the detector reports** is the tag's channel center plus its measured offset
+    (`CommandHandler.cpp:185`), not the radio center. They were equal in every run so far; a
+    ground station that sets them differently would shift reported frequencies by the difference.
 
 ## 10. Dependencies
 

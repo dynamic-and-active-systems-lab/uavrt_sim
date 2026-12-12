@@ -53,7 +53,7 @@ Follow-ups from the wave 1 reports, each small:
 
 | Task | Brief (command) | What | Waits on |
 |---|---|---|---|
-| w3-1 | `w3-1-sitl-injector.md` (`/w3-1`) | the SITL injector: pose from a second PX4 MAVLink stream, tuning from the operator's start of detection, IQ from the link model on Don's port 5555 under `--simulator external`, truth log, end-to-end run in the VM; then the pull request to Don with the results | the coordinator's contract update (`coord-sitl-contract`) merged |
+| w3-1 | `w3-1-sitl-injector.md` (`/w3-1`) | the SITL injector: pose from a second PX4 MAVLink stream, tuning from the operator's start of detection, IQ from the link model on Don's port 5555 under `--simulator external`, truth log, end-to-end run in the VM; then the pull request to Don with the results | done: #37 merged 2026-12-12; hub #1 (rig scripts) open; pull request to Don, DonLakeFlyer/MavlinkTagController2 #210, opened 2026-12-12 |
 
 ## Later waves
 
@@ -109,3 +109,9 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
   tuning and the uploaded tags (logged as the operator's belief) from TagTracker's start of
   detection on a second PX4 MAVLink stream, which also gives the pose with roll and pitch,
   falling back to the scenario's tuning. One tag; multi-tag through SITL later.
+- 2026-12-12: Task w3-1 done. The injector listens on its own PX4 stream as the controller's
+  component (191), sending only ping replies, because PX4 forwards the operator's commands only
+  to links where it has seen that component; accepted for simulation only, with a check that
+  refuses a real vehicle as a follow-up. The decimator's 0.25 s clock lag, which reaches real
+  flights, is recorded in the contract (section 9, gap 8). The `--simulator external` pull
+  request went to Don as #210.
