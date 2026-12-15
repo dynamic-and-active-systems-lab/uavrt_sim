@@ -303,7 +303,7 @@ other package: ask first.
 ## 12. rf_prop
 
 uavrt_sim depends on rf_prop through `pyproject.toml`, pinned to a release tag or a commit on
-rf_prop's `main` (now 86a22de, rf_prop 0.1.0). Rules:
+rf_prop's `main` (now the tag `v0.1.0`, commit 86a22de). Rules:
 
 - **Only the coordinator changes the pin,** in a pull request that runs this repository's tests
   and reruns the validation report (`validation/cumbria/report/build_report.py --rerun`) and
