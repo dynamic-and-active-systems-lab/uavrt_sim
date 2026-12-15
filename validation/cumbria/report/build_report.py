@@ -5,7 +5,7 @@ Two steps, run from the repository root:
     python validation/cumbria/report/build_report.py --rerun   # models at every pulse (needs the lidar)
     python validation/cumbria/report/build_report.py           # figures, HTML and PDF from saved results
 
---rerun evaluates the current link model (uavrt_sim/models/link.py) at all 3,247 pulses of
+--rerun evaluates the current link model (rf_prop's link.py) at all 3,247 pulses of
 validation/cumbria/pulses.csv for each variant in VARIANTS, with the Graythwaite lidar from the
 shared data folder (~/uavrt_sim_data), and writes:
 
@@ -102,8 +102,9 @@ def _scenarios():
 
 
 def rerun() -> None:
-    from uavrt_sim.models import link, terrain
-    from uavrt_sim.models.types import Attitude, GeoPoint
+    from rf_prop import link, terrain
+    from rf_prop.types import Attitude, GeoPoint
+    from uavrt_sim.models import link_fields
 
     pulses = compare.load_pulses(kinds=None)
     flights = compare.load_flights()
@@ -129,7 +130,7 @@ def rerun() -> None:
             out["slope_deg"][i] = r.notes.get("near_plane_slope_deg", np.nan)
             out["clamped"][i] = float("near_rx_height_clamped_from_m" in r.notes)
             for k in GEOMETRY:
-                geo[k][i] = amsl[i] if k == "drone_amsl_m" else getattr(r, k)
+                geo[k][i] = amsl[i] if k == "drone_amsl_m" else link_fields.value(r, k)
         for k, v in out.items():
             cols[f"{name}__{k}"] = v
         if name == "full_forest":
@@ -163,8 +164,8 @@ def _write_track_predictions(scenarios, dem, flights) -> None:
     both tags: where pulses were expected, heard or not."""
     import csv
 
-    from uavrt_sim.models import link
-    from uavrt_sim.models.types import Attitude, GeoPoint
+    from rf_prop import link
+    from rf_prop.types import Attitude, GeoPoint
 
     tr = load_tracks()
     n = len(tr["utc_unix_s"])
@@ -211,11 +212,11 @@ def _write_predictions(pulses, cols) -> None:
 
 
 def _write_terrain(dem, pulses, base) -> None:
-    from uavrt_sim.models import geometry
+    from rf_prop import geometry
 
     ref = base.site.reference
     lat0, lon0 = float(ref.lat_deg), float(ref.lon_deg)
-    from uavrt_sim.models.types import GeoPoint
+    from rf_prop.types import GeoPoint
 
     e, nn, _ = geometry.geodetic_to_enu(pulses.lat_deg, pulses.lon_deg, np.zeros(len(pulses)), GeoPoint(lat0, lon0, 0.0))
     pad = 150.0
@@ -480,8 +481,8 @@ def fig_site(d) -> str:
 
 
 def _enu(d):
-    from uavrt_sim.models import geometry
-    from uavrt_sim.models.types import GeoPoint
+    from rf_prop import geometry
+    from rf_prop.types import GeoPoint
 
     import yaml
 
@@ -505,12 +506,12 @@ def _enu(d):
 
 
 def _track_enu():
-    from uavrt_sim.models import geometry
+    from rf_prop import geometry
 
     tr = load_tracks()
     import yaml
 
-    from uavrt_sim.models.types import GeoPoint
+    from rf_prop.types import GeoPoint
 
     site = yaml.safe_load((REPO / "sites/cumbria-graythwaite/site.yaml").read_text())
     ref = GeoPoint(site["reference"]["lat_deg"], site["reference"]["lon_deg"], 0.0)
@@ -1910,9 +1911,9 @@ def _found_pulses(folder):
 def rerun_found() -> None:
     import csv
 
-    from uavrt_sim.models import geometry, link
+    from rf_prop import geometry, link
     from uavrt_sim.models import scenario as scn
-    from uavrt_sim.models.types import Attitude, GeoPoint
+    from rf_prop.types import Attitude, GeoPoint
 
     rows = []
     grids = {}
@@ -1941,9 +1942,9 @@ def rerun_found() -> None:
                 "tag": pulses.tag[i], "lat_deg": f"{pulses.lat_deg[i]:.7f}", "lon_deg": f"{pulses.lon_deg[i]:.7f}",
                 "above_takeoff_m": f"{pulses.above_takeoff_m[i]:.2f}",
                 "measured_dbm_per_hz": f"{pulses.measured_dbm_per_hz[i]:.4f}",
-                "ground_distance_m": f"{g.ground_distance_m:.3f}", "elevation_at_drone_deg": f"{g.elevation_at_drone_deg:.4f}",
-                "azimuth_drone_to_tag_deg": f"{g.azimuth_drone_to_tag_deg:.3f}",
-                "rx_height_above_tag_ground_m": f"{g.rx_height_above_tag_ground_m:.3f}",
+                "ground_distance_m": f"{g.ground_distance_m:.3f}", "elevation_at_drone_deg": f"{g.elevation_at_rx_deg:.4f}",
+                "azimuth_drone_to_tag_deg": f"{g.azimuth_rx_to_tx_deg:.3f}",
+                "rx_height_above_tag_ground_m": f"{g.rx_height_above_tx_ground_m:.3f}",
                 "near_plane_slope_deg": f"{g.notes.get('near_plane_slope_deg', float('nan')):.3f}",
                 **{f"{n}__power_dbm": f"{per[n][i].received_power_dbm:.4f}" for n in per},
                 **{f"{n}__far_minus_near_db": f"{per[n][i].far_loss_db - per[n][i].near_loss_db:.4f}" for n in per},
@@ -2000,8 +2001,8 @@ class FoundData:
 
 def fig_found_maps(fd) -> str:
     g = np.load(FOUND_TERRAIN)
-    from uavrt_sim.models import geometry
-    from uavrt_sim.models.types import GeoPoint
+    from rf_prop import geometry
+    from rf_prop.types import GeoPoint
     from uavrt_sim.models import scenario as scn
 
     pos = {}
@@ -2123,8 +2124,8 @@ def scatter_stats(d, fd=None, model="full_bare"):
     Pairs of pulses from the same tag and flight, at most 60 s and 40 pulses apart; the
     correlation of their residuals (each flight's median removed) in bins of how far the drone
     moved between them. Pearson correlation, so the deep low tail weighs heavily."""
-    from uavrt_sim.models import geometry
-    from uavrt_sim.models.types import GeoPoint
+    from rf_prop import geometry
+    from rf_prop.types import GeoPoint
 
     out = {"dist": {}, "corr": []}
     res = d.var[model]["residual"]

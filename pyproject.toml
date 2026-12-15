@@ -15,17 +15,16 @@ dependencies = [
   "pyyaml>=6",
   "pyproj>=3.6",
   "rasterio>=1.3",
-  # Signal volume and section files (coordinator, uavrt_sim/io): NetCDF-4 through xarray.
+  # The propagation model, maps and viewer, split out on 2026-12-15 (public repository). Pinned
+  # to rf_prop 0.1.0 (its main after pull request #1): change the pin only with a coordinator
+  # pull request that reruns the validation (docs/INTERFACES.md section 12).
+  "rf_prop[viz] @ git+https://github.com/dynamic-and-active-systems-lab/rf_prop@86a22de65accd8531df7e40a144f3b3269e19f4f",
+  # Signal volume and section files are rf_prop's; validation scripts read them with xarray.
   "xarray>=2024.1",
-  "h5netcdf>=1.3",
-  "h5py>=3.10",
-  # Viewer and figures (task w2-3): plotly carries plotly.js, which the offline page embeds.
-  "plotly>=5.18",
+  # Figures in the validation report.
   "matplotlib>=3.7",
   # Fitting the cover over the Graythwaite tags (task w2-6, validation/cumbria/cover_fit/).
   "scipy>=1.10",
-  # ITU-R P.1812-8 reference implementation (task w1-3); not on PyPI, pinned to a reviewed commit.
-  "Py1812 @ git+https://github.com/eeveetza/Py1812@6c9061dd022e93c84169059a016643926ce89964",
   # The SITL injector (task w3-1, uavrt_sim/sitl/): ZeroMQ out to the decimator, MAVLink in from PX4.
   "pyzmq>=25",
   "pymavlink>=2.4.40",

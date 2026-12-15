@@ -23,7 +23,7 @@ import threading
 import time
 from pathlib import Path
 
-from ..models.link import Link
+from rf_prop.link import Link
 from ..models.scenario import ScenarioSpec
 from . import hfplus, tunnel
 from .injector import Injector, Pose, RunFiles, check_scenario, truth_comments

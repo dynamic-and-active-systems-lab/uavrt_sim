@@ -1,7 +1,8 @@
 """The interface contract, as a test. Owned by the coordinator; tasks never edit it.
 
 Checks that every public function in docs/INTERFACES.md exists with exactly the agreed argument
-names, in order. Passes for stubs and must keep passing once a module is implemented. If a task
+names, in order: uavrt_sim's own (the tag scenario format, tag_signal), and the parts of rf_prop
+that uavrt_sim relies on, so a new rf_prop version that changes them fails here first. If a task
 believes a signature is wrong, it says so in its report (docs/reports/) instead of changing it.
 """
 
@@ -9,7 +10,8 @@ import inspect
 
 import pytest
 
-from uavrt_sim.models import antenna, blend, geometry, link, rng, scenario, tag_signal, terrain, terrain_model, tworay
+from rf_prop import antenna, blend, geometry, link, rng, terrain, terrain_model, tworay
+from uavrt_sim.models import scenario, tag_signal
 
 CONTRACT = {
     geometry: {
@@ -59,7 +61,7 @@ CONTRACT = {
         "with_elevation": ["scenario", "names"],
         "data_dir": [],
     },
-    link: {"received_power": ["scenario", "tag", "drone", "attitude"]},
+    link: {"received_power": ["scenario", "transmitter", "platform", "attitude"]},
     tag_signal: {
         "true_interval_s": ["timing"],
         "tag_phases_s": ["tags", "rng"],
@@ -89,7 +91,21 @@ def test_dem_methods():
 
 def test_link_class():
     assert list(inspect.signature(link.Link).parameters) == ["scenario", "dem"]
-    assert list(inspect.signature(link.Link.received_power).parameters) == ["self", "tag", "drone", "attitude"]
+    assert list(inspect.signature(link.Link.received_power).parameters) == ["self", "transmitter", "platform", "attitude"]
+
+
+def test_tag_layer_on_rf_prop():
+    from rf_prop import scenario as core
+
+    assert issubclass(scenario.TagSpec, core.TransmitterSpec)
+    assert issubclass(scenario.ReceiverSpec, core.ReceiverSpec)
+    assert issubclass(scenario.ScenarioSpec, core.ScenarioSpec)
+    assert list(scenario.TagSpec.__dataclass_fields__)[-2:] == ["pulse", "timing"]
+    assert list(scenario.ReceiverSpec.__dataclass_fields__)[-1] == "tuned_frequency_hz"
+    from uavrt_sim.models import link_fields
+
+    fields = set(link.LinkResult.__dataclass_fields__)
+    assert set(link_fields.COLUMN_TO_FIELD.values()) <= fields
 
 
 def test_pulse_train_class():
@@ -108,7 +124,7 @@ def test_cli_dispatches_known_commands():
 
 
 def test_signal_file_layout_names():
-    from uavrt_sim.io import signal_files as sf
+    from rf_prop.io import signal_files as sf
 
     assert sf.VOLUME_SCHEMA == "signal_volume/1" and sf.SECTION_SCHEMA == "signal_section/1"
 

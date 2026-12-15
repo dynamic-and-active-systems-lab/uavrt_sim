@@ -1,6 +1,13 @@
 # uavrt_sim: instructions for any agent working here
 
 Radio propagation simulator for UAV-RT. `DESIGN.md` says what it is for and how it is built.
+
+**The propagation model itself is a separate package, rf_prop** (public repository
+dynamic-and-active-systems-lab/rf_prop, split out on 2026-12-15): terrain, two-ray, ITU-R P.1812,
+antennas, the link, maps, signal files and the viewer. uavrt_sim depends on it, pinned in
+`pyproject.toml`, and keeps what is UAV-RT's own: the tag scenario format, tag signals, the SITL
+injector, validation against field data, and the plans and reports. Everything in rf_prop is
+read-only to a uavrt_sim task (rule 1); `docs/INTERFACES.md` section 12 says how the two meet.
 This file says how to work in this repository. It applies to Claude Code, Codex, Copilot,
 Cursor or a person.
 
@@ -13,9 +20,8 @@ file formats. `tests/test_contract.py` enforces the signatures, and GitHub runs 
 every pull request.
 
 The **coordinator** is a Claude chat session that Michael Shafer (the PI) talks to. It owns the
-contract, `DESIGN.md`, `docs/PLAN.md`, the shared code (`models/types.py`, `models/rng.py`,
-`models/scenario.py`, `models/blend.py`, `models/link.py`), the task briefs, and the CI
-workflow. It reviews every task's report and pull request and decides what happens next.
+contract, `DESIGN.md`, `docs/PLAN.md`, the shared code (`models/scenario.py`, `models/link_fields.py`, `cli.py`, and rf_prop and
+its pin), the task briefs, and the CI workflow. It reviews every task's report and pull request and decides what happens next.
 Michael merges.
 
 A **task** is one Claude Code run. Michael starts it by opening Claude Code in
@@ -39,7 +45,7 @@ git fetch origin
 git worktree add ~/Developer/uavrt_sim_worktrees/<task id> -b <task id> origin/main
 cd ~/Developer/uavrt_sim_worktrees/<task id>
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e '.[test]'
+pip install -e '.[test]'      # also installs rf_prop at the pinned version, from GitHub
 python -m pytest -m "not network"
 ```
 

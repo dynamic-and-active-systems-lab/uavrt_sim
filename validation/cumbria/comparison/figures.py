@@ -209,7 +209,7 @@ def make_all(folder, pulses, fit_mask, baseline, runs, pos_rows, bin_db, bench_d
     plt.close(fig)
 
     # 5. Residuals in plan view.
-    from uavrt_sim.models import geometry  # noqa: PLC0415
+    from rf_prop import geometry  # noqa: PLC0415
 
     ref = scenario.site.reference
     origin = type(ref)(ref.lat_deg, ref.lon_deg, 0.0)

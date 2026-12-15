@@ -50,8 +50,9 @@ REPO = HERE.parents[2]
 DATASET = HERE.parent  # validation/cumbria
 sys.path.insert(0, str(REPO))
 
-from uavrt_sim.models import geometry, link, scenario as scn  # noqa: E402
-from uavrt_sim.models.types import Attitude, GeoPoint  # noqa: E402
+from rf_prop import geometry, link  # noqa: E402
+from uavrt_sim.models import link_fields, scenario as scn  # noqa: E402
+from rf_prop.types import Attitude, GeoPoint  # noqa: E402
 
 log = logging.getLogger("cumbria_comparison")
 
@@ -187,7 +188,7 @@ def predict(lk: link.Link, tags: dict, pulses: Pulses, amsl_m: np.ndarray, which
         att = Attitude(float(pulses.roll_deg[i]), float(pulses.pitch_deg[i]), float(pulses.yaw_deg[i]))
         r = lk.received_power(tags[pulses.tag[i]], drone, att)
         for k in RESULT_FIELDS:
-            out[k][j] = float(getattr(r, k))
+            out[k][j] = float(link_fields.value(r, k))
         out["elevation_sources"][j] = "+".join(r.elevation_sources)
         out["rx_clamped_to_ground"][j] = "near_rx_height_clamped_from_m" in r.notes
         out["far_skipped"][j] = "skipped" in r.notes.get("far", {}) or "far_unavailable" in r.notes
@@ -287,9 +288,9 @@ def variants(base: scn.ScenarioSpec) -> list[tuple[str, str, scn.ScenarioSpec]]:
     return [
         ("baseline", "lidar then GLO-30; horizontal; tag 0.05 m; wet ground; half-wave dipole", base),
         ("glo30_only", "elevation from GLO-30 only (drone heights too)", scn.with_elevation(base, ["glo30"])),
-        ("vertical_pol", "tag polarization vertical", replace(base, tags=tags_with(polarization="vertical"))),
-        ("tag_0.3m", "tag height 0.3 m", replace(base, tags=tags_with(height_agl_m=0.3))),
-        ("tag_1m", "tag height 1 m", replace(base, tags=tags_with(height_agl_m=1.0))),
+        ("vertical_pol", "tag polarization vertical", replace(base, transmitters=tags_with(polarization="vertical"))),
+        ("tag_0.3m", "tag height 0.3 m", replace(base, transmitters=tags_with(height_agl_m=0.3))),
+        ("tag_1m", "tag height 1 m", replace(base, transmitters=tags_with(height_agl_m=1.0))),
         ("medium_dry_ground", "ground medium_dry_ground",
          replace(base, site=replace(base.site, ground_type="medium_dry_ground"))),
         ("isotropic_rx", "drone antenna isotropic", replace(base, receiver=antenna("isotropic"))),

@@ -1,41 +1,34 @@
 """The `uavrt-sim` command. Owned by the coordinator.
 
-Each task's commands live in its own module; this file only dispatches to them, so tasks never
-edit it. A subcommand whose module is not written yet says which task provides it.
+Since the split (2026-12-15) the commands are rf_prop's (`rf-prop`), run with UAV-RT's scenario
+loader, so they read UAV-RT scenario files (tags, pulses, height_below_drone_m) as before. The
+SITL injector has its own entry point, `python -m uavrt_sim.sitl`.
 """
 
 from __future__ import annotations
 
-import importlib
 import sys
 
-# subcommand: (module providing main(argv), task that writes it, one-line help)
-COMMANDS = {
-    "prefetch": ("uavrt_sim.maps.cli", "w2-1", "download everything a site needs, for offline use"),
-    "volume": ("uavrt_sim.maps.cli", "w2-1", "compute a signal volume for a scenario"),
-    "section": ("uavrt_sim.maps.cli", "w2-1", "compute a signal cross-section along a line"),
-    "export": ("uavrt_sim.maps.cli", "w2-1", "write GeoTIFF and KMZ slices of a volume"),
-    "view": ("uavrt_sim.viz.cli", "w2-3", "build the offline browser viewer for a volume"),
-    "figures": ("uavrt_sim.viz.cli", "w2-3", "draw paper figures from a volume or section"),
-}
+from rf_prop import cli as _rf_cli
+from rf_prop.maps import cli as _maps_cli
+
+from .models.scenario import load_scenario
+
+PROG = "uavrt-sim"
+COMMANDS = dict(_rf_cli.COMMANDS)
+
+
+def _maps(argv: list[str], prog: str) -> int:
+    return int(_maps_cli.main(argv, prog=prog, scenario_loader=load_scenario) or 0)
+
+
+# The commands that read scenario files use UAV-RT's loader; view and figures read only signal files.
+_OWN = {name: _maps for name in ("prefetch", "volume", "section", "export")}
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    if not argv or argv[0] in ("-h", "--help") or argv[0] not in COMMANDS:
-        print("usage: uavrt-sim <command> [options]\n\ncommands:")
-        for name, (_, _, text) in COMMANDS.items():
-            print(f"  {name:10s} {text}")
-        return 0 if (not argv or argv[0] in ("-h", "--help")) else 2
-    module, task, _ = COMMANDS[argv[0]]
-    try:
-        mod = importlib.import_module(module)
-    except ModuleNotFoundError as exc:
-        if exc.name and module.startswith(exc.name):
-            print(f"uavrt-sim {argv[0]}: not built yet (task {task} provides {module})", file=sys.stderr)
-            return 2
-        raise
-    return int(mod.main(argv) or 0)
+    return _rf_cli.main(argv, prog=PROG, commands=_OWN)
 
 
 if __name__ == "__main__":

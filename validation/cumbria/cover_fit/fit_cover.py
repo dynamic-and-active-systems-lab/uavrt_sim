@@ -60,8 +60,9 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(COMPARISON))
 
 import compare  # noqa: E402  (validation/cumbria/comparison/compare.py)
-from uavrt_sim.models import cover, geometry, link, scenario as scn  # noqa: E402
-from uavrt_sim.models.types import Attitude, GeoPoint  # noqa: E402
+from rf_prop import cover, geometry, link  # noqa: E402
+from uavrt_sim.models import scenario as scn  # noqa: E402
+from rf_prop.types import Attitude, GeoPoint  # noqa: E402
 
 log = logging.getLogger("cumbria_cover_fit")
 
@@ -109,7 +110,7 @@ def base_scenario() -> scn.ScenarioSpec:
     """The comparison's scenario with clutter off the path and no cover: the brief's baseline."""
     sc = scn.load_scenario(compare.SCENARIO_PATH)
     return replace(sc, propagation=replace(sc.propagation, path_clutter=False),
-                   tags=tuple(replace(t, cover=None) for t in sc.tags))
+                   transmitters=tuple(replace(t, cover=None) for t in sc.tags))
 
 
 def variant_scenario(base: scn.ScenarioSpec, name: str) -> scn.ScenarioSpec:
@@ -118,7 +119,7 @@ def variant_scenario(base: scn.ScenarioSpec, name: str) -> scn.ScenarioSpec:
     if name == "isotropic_rx":
         return replace(base, receiver=replace(base.receiver, antenna=replace(base.receiver.antenna, pattern="isotropic")))
     if name == "vertical_pol":
-        return replace(base, tags=tuple(replace(t, polarization="vertical") for t in base.tags))
+        return replace(base, transmitters=tuple(replace(t, polarization="vertical") for t in base.tags))
     raise ValueError(name)
 
 
@@ -149,7 +150,7 @@ def rerun_predictions(path: Path) -> None:
             drone = GeoPoint(float(pulses.lat_deg[i]), float(pulses.lon_deg[i]), float(amsl[i]))
             att = Attitude(float(pulses.roll_deg[i]), float(pulses.pitch_deg[i]), float(pulses.yaw_deg[i]))
             r = lk.received_power(tags[pulses.tag[i]], drone, att)
-            p[i], el[i], dist[i] = r.received_power_dbm, r.elevation_at_drone_deg, r.ground_distance_m
+            p[i], el[i], dist[i] = r.received_power_dbm, r.elevation_at_rx_deg, r.ground_distance_m
         cols[f"{name}__power_dbm"] = p
         if name == "baseline":
             cols["elevation_at_drone_deg"], cols["ground_distance_m"], cols["drone_amsl_m"] = el, dist, amsl
@@ -198,7 +199,7 @@ def canopy_estimates(sc: scn.ScenarioSpec) -> list[dict]:
     and around it, and at the take-off points (open grass, where the difference is the two
     models' disagreement, not vegetation). The lidar ground here is the Environment Agency's
     composite DTM; no lidar surface model (DSM) was available for this task."""
-    from uavrt_sim.models import terrain
+    from rf_prop import terrain
 
     dem_l = terrain.Dem.from_site(sc.site, ["ea_lidar_dtm_1m"])
     dem_g = terrain.Dem.from_site(sc.site, ["glo30"])
@@ -578,7 +579,7 @@ def tag_b_moves(d: Data) -> list[dict]:
             for j, i in enumerate(idx):
                 r = lk.received_power(moved, GeoPoint(float(p.lat_deg[i]), float(p.lon_deg[i]), float(amsl[i])),
                                       Attitude(float(p.roll_deg[i]), float(p.pitch_deg[i]), float(p.yaw_deg[i])))
-                pred[j], ang[j] = r.received_power_dbm, -r.elevation_at_drone_deg
+                pred[j], ang[j] = r.received_power_dbm, -r.elevation_at_rx_deg
             m = d.measured[idx]
             res = m - pred - compare.fit_offset_db(m, pred)
             st = compare.spread(res)
