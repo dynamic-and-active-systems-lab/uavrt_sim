@@ -80,7 +80,7 @@ def main(argv=None) -> int:
             return check.main(args)
         scenario = load_scenario(args.scenario)
         if args.cmd == "home":
-            from ..models.link import Link
+            from rf_prop.link import Link
             check_scenario(scenario)
             ref = scenario.site.reference
             ground = float(Link(scenario).dem.elevation_amsl_m(ref.lat_deg, ref.lon_deg))

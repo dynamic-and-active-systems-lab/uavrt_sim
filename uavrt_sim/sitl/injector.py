@@ -23,10 +23,11 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from ..models import rng, tag_signal
-from ..models.link import Link, LinkResult
+from rf_prop import rng
+from ..models import tag_signal
+from rf_prop.link import Link, LinkResult
 from ..models.scenario import ScenarioSpec, TagSpec, data_dir
-from ..models.types import Attitude, GeoPoint
+from rf_prop.types import Attitude, GeoPoint
 from . import hfplus
 
 logger = logging.getLogger(__name__)
@@ -345,10 +346,10 @@ class Injector:
             "drone_amsl_m": pose.amsl_m, "roll_deg": pose.roll_deg, "pitch_deg": pose.pitch_deg,
             "yaw_deg": pose.yaw_deg, "pose_age_s": pose_age_s, "tag_carrier_hz": self.carrier_hz,
             "tuned_frequency_hz": self.tuned_frequency_hz, "stream_offset_hz": offset_hz,
-            "slant_range_m": r.slant_range_m, "elevation_at_drone_deg": r.elevation_at_drone_deg,
+            "slant_range_m": r.slant_range_m, "elevation_at_drone_deg": r.elevation_at_rx_deg,
             "near_loss_db": r.near_loss_db, "far_loss_db": r.far_loss_db, "blend_weight": r.blend_weight,
             "rx_gain_direct_dbi": r.rx_gain_direct_dbi, "polarization_loss_db": r.polarization_loss_db,
-            "tag_cover_loss_db": r.tag_cover_loss_db, "cable_loss_db": r.cable_loss_db,
+            "tag_cover_loss_db": r.tx_cover_loss_db, "cable_loss_db": r.cable_loss_db,
             "shadowing_db": shadowing_db, "fading_db": fading_db, "received_power_dbm": power_dbm,
             "noise_dbm_per_hz": self.noise_dbm_per_hz,
         })

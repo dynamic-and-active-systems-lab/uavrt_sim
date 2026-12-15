@@ -45,7 +45,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..models import geometry
+from rf_prop import geometry
 from . import hfplus
 
 logger = logging.getLogger(__name__)

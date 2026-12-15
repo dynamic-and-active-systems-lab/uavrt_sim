@@ -18,9 +18,9 @@ import threading
 import time
 from pathlib import Path
 
-from ..models import geometry
+from rf_prop import geometry
 from ..models.scenario import ScenarioSpec
-from ..models.types import GeoPoint
+from rf_prop.types import GeoPoint
 from . import tunnel
 
 logger = logging.getLogger(__name__)

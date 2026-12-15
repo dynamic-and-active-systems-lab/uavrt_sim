@@ -150,7 +150,7 @@ def test_current_predictions_reproduce_the_report():
     validation report's saved predictions instead, matched pulse by pulse."""
     import gzip
 
-    from uavrt_sim.models import link
+    from rf_prop import link
 
     pulses = C.load_pulses()
     flights = C.load_flights()

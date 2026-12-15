@@ -115,3 +115,12 @@ is free: the NEC model of the hanging antenna, and the cable-swing model.
   refuses a real vehicle as a follow-up. The decimator's 0.25 s clock lag, which reaches real
   flights, is recorded in the contract (section 9, gap 8). The `--simulator external` pull
   request went to Don as #210.
+- 2026-12-15: The propagation model moved to its own private repository, rf_prop
+  (Michael: other work needs it). Moved with their history: the models (less tag_signal), maps,
+  the signal file format, the viewer and their tests. Generic Python names in rf_prop
+  (TransmitterSpec, received_power(transmitter, platform, attitude), five LinkResult fields
+  renamed); the signal file format kept as schema 1. uavrt_sim keeps a tag layer (TagSpec and
+  friends subclass rf_prop's) and its file column names, and depends on rf_prop pinned. uavrt_sim
+  stays public (option b): only people with access to rf_prop can install it. Follow-ups: a new
+  signal file schema with transmitter names, and the viewer's measured-pulse layer moved behind a
+  generic point-layer hook.

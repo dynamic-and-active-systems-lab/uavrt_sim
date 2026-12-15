@@ -17,6 +17,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Let pip read the private rf_prop repository
+        # RF_PROP_TOKEN: a fine-grained token with read access to rf_prop's contents only.
+        env:
+          RF_PROP_TOKEN: ${{ secrets.RF_PROP_TOKEN }}
+        run: |
+          if [ -z "$RF_PROP_TOKEN" ]; then echo "::error::the RF_PROP_TOKEN secret is not set"; exit 1; fi
+          git config --global url."https://x-access-token:${RF_PROP_TOKEN}@github.com/dynamic-and-active-systems-lab/rf_prop".insteadOf "https://github.com/dynamic-and-active-systems-lab/rf_prop"
       - name: Install
         run: python -m pip install -e '.[test]'
       - name: Tests (offline, including the interface contract)

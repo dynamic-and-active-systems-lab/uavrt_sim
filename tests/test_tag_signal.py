@@ -10,9 +10,10 @@ import numpy as np
 import pytest
 from scipy import signal
 
-from uavrt_sim.models import rng, tag_signal
+from rf_prop import rng
+from uavrt_sim.models import tag_signal
 from uavrt_sim.models.scenario import PulseSpec, TagSpec, TimingSpec
-from uavrt_sim.models.types import GeoPoint
+from rf_prop.types import GeoPoint
 
 FS = 768_000
 

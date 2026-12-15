@@ -18,9 +18,9 @@ rasterio = pytest.importorskip("rasterio")
 from rasterio.transform import from_origin  # noqa: E402
 from scipy import signal  # noqa: E402
 
-from uavrt_sim.models import geometry  # noqa: E402
+from rf_prop import geometry  # noqa: E402
 from uavrt_sim.models.scenario import load_scenario  # noqa: E402
-from uavrt_sim.models.types import GeoPoint  # noqa: E402
+from rf_prop.types import GeoPoint  # noqa: E402
 from uavrt_sim.sitl import hfplus, injector  # noqa: E402
 
 LAT0, LON0 = 54.43, -2.96
@@ -150,7 +150,7 @@ def test_pulse_times_against_scenario(tmp_path):
     # plus a jitter uniform in [low, high] from stream tag_timing, drawn in order.
     out, _ = run(tmp_path, make_scenario(tmp_path, seed=11), "run", seconds=12)
     _, rows, _ = truth(out)
-    from uavrt_sim.models import rng
+    from rf_prop import rng
     true_interval = 1.0 + 0.002
     phase = rng.stream(11, "tag_phase").random(1)[0] * true_interval
     jitter = rng.stream(11, "tag_timing")
@@ -205,7 +205,7 @@ def test_operator_tuning_changes_the_offset_and_restarts_pulse_index(tmp_path, c
     sc = load_scenario(make_scenario(tmp_path))
     files = injector.RunFiles(tmp_path / "ev", sc, "sitl", {})
     poses = injector.TrackPoses(make_track(tmp_path), 1.8e9)
-    from uavrt_sim.models.link import Link
+    from rf_prop.link import Link
     inj = injector.Injector(sc, Link(sc), files, poses, 1.8e9)
     while inj.pulses_logged < 2:
         inj.make_packet()
