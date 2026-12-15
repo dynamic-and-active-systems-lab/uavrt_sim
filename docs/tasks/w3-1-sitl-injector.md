@@ -57,8 +57,10 @@ Decided with Michael on 2026-12-08 (DESIGN.md section 4):
 - Their tests, `tests/test_tag_signal.py` and `tests/test_sitl_*.py`, and fixtures in
   `tests/data/sitl/` with a `SOURCE.md`.
 - `scenarios/sitl-graythwaite.yaml` (new), for the end-to-end run.
-- In the hub, `~/Developer/uavrt`, only `tools/sim/sim_rig.sh`, on a branch named
-  `w3-1-sitl-injector` there, as the hub's `CLAUDE.md` says.
+- In the hub, `~/Developer/uavrt`, only `tools/sim/sim_rig.sh` and its VM half
+  `tools/sim/sim_rig_vm.sh` (the second added with Michael's approval on 2026-12-08, since the
+  start and stop logic lives there), on a branch named `w3-1-sitl-injector` there, as the hub's
+  `CLAUDE.md` says.
 
 Read everything else; change nothing outside these. Nothing in `MavlinkTagController2`, PX4 or
 TagTracker.
