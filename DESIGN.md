@@ -93,7 +93,7 @@ formats) are in `docs/INTERFACES.md`. The tasks and their status are in `docs/PL
 work that needs the model, so the propagation code (geometry, terrain and elevation data,
 two-ray, ITU-R P.1812, antennas, the blend, vegetation loss, the link), the maps, the signal file
 format and the viewer moved with their history to github.com/dynamic-and-active-systems-lab/rf_prop
-(private), with generic names: transmitter for the tag, platform for the drone. uavrt_sim depends
+(public), with generic names: transmitter for the tag, platform for the drone. uavrt_sim depends
 on it, pinned, and keeps the tag scenario format, tag signals, the SITL injector, the fast
 simulator (to come) and validation. Fading and shadowing are physics and go into rf_prop. The
 rule below still holds, with "rf_prop" for "`models/`" where the effect is propagation.

@@ -2,7 +2,7 @@
 
 Radio propagation simulator for UAV-RT. `DESIGN.md` says what it is for and how it is built.
 
-**The propagation model itself is a separate package, rf_prop** (private repository
+**The propagation model itself is a separate package, rf_prop** (public repository
 dynamic-and-active-systems-lab/rf_prop, split out on 2026-12-15): terrain, two-ray, ITU-R P.1812,
 antennas, the link, maps, signal files and the viewer. uavrt_sim depends on it, pinned in
 `pyproject.toml`, and keeps what is UAV-RT's own: the tag scenario format, tag signals, the SITL
@@ -45,12 +45,9 @@ git fetch origin
 git worktree add ~/Developer/uavrt_sim_worktrees/<task id> -b <task id> origin/main
 cd ~/Developer/uavrt_sim_worktrees/<task id>
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e '.[test]'      # also installs rf_prop at the pinned version; needs read access to it
+pip install -e '.[test]'      # also installs rf_prop at the pinned version, from GitHub
 python -m pytest -m "not network"
 ```
-
-If pip cannot read rf_prop (a private repository), run `gh auth setup-git` once and try again;
-if it still fails, stop and say so in your last message.
 
 Use Python 3.10 or later. On Michael's Mac plain `python3` is Apple's 3.9, so use `python3.12`
 (Homebrew) as above. If that worktree already exists, an earlier run of your task made it:

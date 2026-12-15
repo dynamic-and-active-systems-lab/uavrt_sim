@@ -5,7 +5,7 @@ signs, function signatures and file formats. Tasks build their own module to thi
 without seeing anyone else's code, so a disagreement here becomes a bug at integration.
 
 **Since 2026-12-15 the propagation model is a separate package, rf_prop**
-(github.com/dynamic-and-active-systems-lab/rf_prop, private), with its own contract in its
+(github.com/dynamic-and-active-systems-lab/rf_prop, public), with its own contract in its
 `docs/INTERFACES.md`. That contract governs frames, the link, terrain, antennas, site files,
 signal files and the viewer; this one governs uavrt_sim's own parts (the tag scenario format,
 tag signals, the SITL injector and its files, validation) and how uavrt_sim uses rf_prop
@@ -302,7 +302,8 @@ other package: ask first.
 
 ## 12. rf_prop
 
-uavrt_sim depends on rf_prop through `pyproject.toml`, pinned to a release tag or commit. Rules:
+uavrt_sim depends on rf_prop through `pyproject.toml`, pinned to a release tag or a commit on
+rf_prop's `main` (now 86a22de, rf_prop 0.1.0). Rules:
 
 - **Only the coordinator changes the pin,** in a pull request that runs this repository's tests
   and reruns the validation report (`validation/cumbria/report/build_report.py --rerun`) and
@@ -311,6 +312,5 @@ uavrt_sim depends on rf_prop through `pyproject.toml`, pinned to a release tag o
   here says so under "For the coordinator".
 - **Working on both at once:** `pip install -e ~/Developer/rf_prop` after installing uavrt_sim
   uses a local checkout instead of the pin. Say so in a report if results depend on it.
-- **Access:** rf_prop is private. Installing uavrt_sim needs read access to it (on the Mac,
-  `gh auth setup-git` once); the tests on GitHub read it with the repository secret
-  `RF_PROP_TOKEN`.
+- **Access:** rf_prop is public, so pip installs it from GitHub with no credentials, on the Mac,
+  in the VM and in the tests on GitHub.
