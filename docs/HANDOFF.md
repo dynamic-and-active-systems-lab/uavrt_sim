@@ -78,7 +78,7 @@ new chat. Read this first, then the files it points to. Update it, or retire it 
 | The VM rig's venv needs reinstalling (uavrt_sim now installs rf_prop) | Michael's Parallels VM, `~/uavrt-rig/repos/uavrt_sim/.venv` | before the next SITL run; `~/uavrt-w31` and `~/uavrt-w16` can go after Don merges #210 |
 | The decimator's 0.25 s clock lag, on real flights too | uavrt_sim contract, gap 8 | not checked on hardware |
 | rf_prop v0.2.0 | rf_prop | released 2026-12-16 (fading, batch); uavrt_sim pinned to it after a rerun check (predictions identical) |
-| Faster batch for the localization project | rf_prop | waiting on Michael: worker processes, an approximate far model, or both (rf_prop `docs/PLAN.md`) |
+| Faster batch for the localization project | rf_prop | `workers` added by the coordinator, release v0.3.0 (2026-12-16); an approximate far model only if the localization project still needs more speed (rf_prop `docs/PLAN.md`) |
 | Fading and shadowing | rf_prop (model), uavrt_sim (fit) | model built and merged (rp1-1); uavrt_sim pinned to rf_prop v0.2.0 (rerun checks passed 2026-12-16: predictions identical); fit task w4-1 ready to run |
 | Detection model, fast simulator | uavrt_sim | after fading and shadowing |
 | Signal file schema 2, viewer point layer, default heights to 250 m, link speedups, NEC antenna | rf_prop | its `docs/PLAN.md` |
