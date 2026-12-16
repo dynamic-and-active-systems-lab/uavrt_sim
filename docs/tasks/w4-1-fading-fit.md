@@ -55,21 +55,35 @@ values are upper bounds on fading and shadowing. Say that where you state them.
    to 40, 40 to 80 and 80 to 160 m. Use the pairs only within one flight.
 4. **Simulated statistics.** For a candidate (K, sigma, correlation distance), build a scenario with
    fading enabled, evaluate the two losses at the pulses' own positions (the drone positions, as
-   the rest of the validation uses them) for many seeds (at least 100), and compute the same
-   statistics with the median residual taken as zero. Average over seeds. The tag's direction term
-   and the rest are not simulated, so say how the fit treats them.
+   the rest of the validation uses them) for many seeds (at least 100). Turn each seed's losses into
+   residuals exactly as the measured ones are made: subtract a per-tag offset fitted the same way
+   (`compare.fit_offset_db` is a median) on the same pulses. The offset absorbs part of the shadowing
+   when the correlation distance is long against the survey, and the measured residuals have lost
+   that part too. Then compute the same statistics and average them over seeds. The tag's direction
+   term and the rest are not simulated, so say how the fit treats them.
+4a. **Hovering.** Where the drone hovered, or moved less than a quarter wavelength (0.5 m) between
+   pulses, the model's two losses do not change, so the measured pulse-to-pulse scatter there is
+   receiver measurement noise or change over time (vegetation or the whip moving), which the model
+   does not have. Measure it where the data allow and compare it with the scatter you fit. If it is
+   not small, add it to the simulation as independent noise of that size and say so.
 5. **Fit.** Choose the three values that make the simulated statistics closest to the measured
    ones: say what distance you minimize and why, and make it robust to the few extreme pulses. Search
    with a coarse grid first and refine, and show the surface so a reader can see how sharply the data
    fix each number. Give each value an uncertainty by leaving out one flight at a time and by
-   resampling pulses within flights, and say which of the two is larger.
+   resampling blocks of track within flights, each block longer than the fitted correlation
+   distance (resampling single pulses would treat correlated pulses as independent and understate
+   the uncertainty), and say which of the two is larger. Also give, at the fitted values, how much
+   each statistic varies from seed to seed: the measured data are one realization of the field, so
+   a match closer than that variation means nothing. Use it to weight the distance you minimize.
 6. **Test on what was not fitted.** Keep the three values and compare the simulated and measured
    statistics on the range line (refit only each tag's offset) and on the three found-tag datasets.
    Does the fraction more than 10 dB off, and the spread, come out right?
 7. **Adequacy.** Say whether any combination in the model reproduces the measured heavy low tail
    and the correlation at 5 to 40 m together, or whether the best fit trades one against the other.
-   If K runs to its limit (Rayleigh, or very large) or the fit is poor, say so and say what the data
-   would need. Do not add terms to the model; propose them under "For the coordinator".
+   Search K from Rayleigh (`-.inf`) up to 30 dB, which is practically no fast fading (rf_prop 0.2.0
+   also accepts `.inf` for none). If K runs to either end or the fit is poor, say so and say what the
+   data would need. If your rf_prop has `fading.shadowing_covariance_db2` (0.2.0 and later), its
+   analytic covariance is a check on the shadowing part of your simulated semivariogram. Do not add terms to the model; propose them under "For the coordinator".
 8. **Write the values** to `validation/cumbria/fading_fit/fading.yaml`, one `fading:` block a
    scenario can use (contract section 13), with a comment line giving the data, the date and the
    level from item 2. Write the full numbers to `results.csv`, re-created by a script with a

@@ -35,12 +35,15 @@ new chat. Read this first, then the files it points to. Update it, or retire it 
   (`~/Developer/uavrt/`).
 - He runs tasks himself in Claude Code on his Mac (`/w3-1` and so on) and tells you when one is
   done; then review its report and pull request.
-- Photos he sent of the Cumbria tag sites (tag A under a root plate, tag B's whip southeast under
-  a leaning slab, confirmed by him) are not in either repository; he has not said whether they
-  may go in a public one. Ask before adding any. Copies are on his Mac in
-  `~/uavrt_sim_data/site_photos/cumbria-graythwaite/` (six photos, the two labeled copies of tag
-  B, his Google Earth view with the camera directions, and a README); what they show is written
-  in `validation/cumbria/tags.yaml`.
+- Photos of the Cumbria tag sites (tag A under a root plate, tag B's whip southeast under a
+  leaning slab) are in `validation/cumbria/site_photos/`, approved by him for the public
+  repository on 2026-12-16 (checked: no GPS or camera data in them). His Google Earth view with the
+  camera directions is left out until he says whether Google's imagery terms allow it; it is in
+  `~/uavrt_sim_data/site_photos/cumbria-graythwaite/`.
+- **Coordinator changes** (contract, plan, briefs, shared code) are committed straight to `main` in
+  his Mac checkouts through the device shell: no branch, no pull request (decided 2026-12-15). Write
+  the commit messages and do any merges yourself; he pushes. Push before he starts a task, because
+  tasks branch from `origin/main`. No CI to be built or changed: it uses his GitHub minutes.
 
 ## Tools and limits learned the hard way
 
@@ -50,7 +53,9 @@ new chat. Read this first, then the files it points to. Update it, or retire it 
   command.
 - **Michael's Mac:** reached through the device tools, with `~/Developer` and `~/uavrt_sim_data`
   connected. The device shell is a Linux VM on the Mac, not macOS: no SSH, no Mac `gh` login,
-  so pushes over his SSH remotes are his to run.
+  so pushes over his SSH remotes are his to run. It can fetch from GitHub over HTTPS
+  (`git fetch https://github.com/<owner>/<repo>.git main`): do that and merge before asking him to
+  push, in case something reached GitHub's `main` by pull request (PR #42 did, 2026-12-16).
 - **Terrain data in the cloud session** must be staged from `~/uavrt_sim_data` (set
   `UAVRT_SIM_DATA` or `RF_PROP_DATA` to the staged folder). PROJ's grid server, cdn.proj.org, is
   blocked: fetch grids from `raw.githubusercontent.com/OSGeo/PROJ-data`.
@@ -58,19 +63,23 @@ new chat. Read this first, then the files it points to. Update it, or retire it 
   minutes) rebuilds every prediction. Compare the decompressed `.csv.gz` files and the `.npz` and
   `.json` files with the committed ones; then restore the report folder with `git checkout`
   unless the change is meant to move the numbers. Do not restore with a blanket checkout of the
-  folder while `build_report.py` itself has uncommitted edits: that once undid them.
+  folder while `build_report.py` itself has uncommitted edits: that once undid them. The
+  `.npz` terrain arrays and `meta.json` can differ in the last digits (one float32 step at a single
+  grid post, at most 15 µm) when the rerun is on a different machine; the predictions are what
+  must match (seen 2026-12-16 on his Mac, cause not traced).
 
 ## Open, across both repositories
 
 | Item | Where | State |
 |---|---|---|
-| `--simulator external` for Don's controller | DonLakeFlyer/MavlinkTagController2 #210 (draft, from Michael's fork) | Michael reviewing before marking it ready; Don has not seen it |
+| `--simulator external` for Don's controller | DonLakeFlyer/MavlinkTagController2 #210 (draft, from Michael's fork) | submitted; waiting on Don's review |
 | SITL rig scripts (`start external`) | hub, dynamic-and-active-systems-lab/uavrt #1 | open, unmerged |
 | SITL injector refuses to run unless PX4 is the simulator | uavrt_sim | follow-up from w3-1; goes in the next task that touches `sitl/` |
 | The VM rig's venv needs reinstalling (uavrt_sim now installs rf_prop) | Michael's Parallels VM, `~/uavrt-rig/repos/uavrt_sim/.venv` | before the next SITL run; `~/uavrt-w31` and `~/uavrt-w16` can go after Don merges #210 |
 | The decimator's 0.25 s clock lag, on real flights too | uavrt_sim contract, gap 8 | not checked on hardware |
-| rf_prop v0.1.1 | rf_prop | the v0.1.0 tag reports version `0.1.0.dev0`; release v0.1.1 with the next merge |
-| Fading and shadowing | rf_prop (model), uavrt_sim (fit) | contract written (rf_prop section 13); rp1-1 builds the model (running 2026-12-16); the fit brief `w4-1-fading-fit.md` waits on rp1-1 merged, tagged and pinned |
+| rf_prop v0.2.0 | rf_prop | prepared on `main` 2026-12-16 (fading, batch); Michael pushes the tag, then the pin moves to it after a rerun check |
+| Faster batch for the localization project | rf_prop | waiting on Michael: worker processes, an approximate far model, or both (rf_prop `docs/PLAN.md`) |
+| Fading and shadowing | rf_prop (model), uavrt_sim (fit) | model built and merged (rp1-1); uavrt_sim pinned to rf_prop 31b2c43 (rerun check passed 2026-12-16: predictions identical); fit task w4-1 ready to run |
 | Detection model, fast simulator | uavrt_sim | after fading and shadowing |
 | Signal file schema 2, viewer point layer, default heights to 250 m, link speedups, NEC antenna | rf_prop | its `docs/PLAN.md` |
 | Ponui example scenario on lidar | uavrt_sim `scenarios/example-ponui.yaml` | forces GLO-30 today |
