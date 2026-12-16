@@ -67,7 +67,7 @@ new chat. Read this first, then the files it points to. Update it, or retire it 
 | The VM rig's venv needs reinstalling (uavrt_sim now installs rf_prop) | Michael's Parallels VM, `~/uavrt-rig/repos/uavrt_sim/.venv` | before the next SITL run; `~/uavrt-w31` and `~/uavrt-w16` can go after Don merges #210 |
 | The decimator's 0.25 s clock lag, on real flights too | uavrt_sim contract, gap 8 | not checked on hardware |
 | rf_prop v0.1.1 | rf_prop | the v0.1.0 tag reports version `0.1.0.dev0`; release v0.1.1 with the next merge |
-| Fading and shadowing | rf_prop (model), uavrt_sim (fit) | first next brief; contract section needed first |
+| Fading and shadowing | rf_prop (model), uavrt_sim (fit) | contract written (rf_prop section 13); rp1-1 builds the model (running 2026-12-16); the fit brief `w4-1-fading-fit.md` waits on rp1-1 merged, tagged and pinned |
 | Detection model, fast simulator | uavrt_sim | after fading and shadowing |
 | Signal file schema 2, viewer point layer, default heights to 250 m, link speedups, NEC antenna | rf_prop | its `docs/PLAN.md` |
 | Ponui example scenario on lidar | uavrt_sim `scenarios/example-ponui.yaml` | forces GLO-30 today |
