@@ -5,7 +5,7 @@ The phases are defined in `DESIGN.md` section 12; this file breaks them into tas
 at the same time.
 
 **Starting a task:** open Claude Code in `~/Developer/uavrt_sim` and type the task's short command
-(`/w1-1` to `/w1-6`), or say `Do the task in docs/tasks/<task id>.md`. The task makes its own worktree and branch, and finishes
+(`/w1-1`, `/w3-1` and so on), or say `Do the task in docs/tasks/<task id>.md`. The task makes its own worktree and branch, and finishes
 by pushing the branch and opening a draft pull request with its report
 (`docs/reports/<task id>.md`). The coordinator reviews the report and the pull request; Michael
 merges.
@@ -23,31 +23,31 @@ Michael's review time is the real limit, so three or four at a time is the sugge
 
 | Task | Brief (command) | Builds | Owns | Status |
 |---|---|---|---|---|
-| w1-1 | `w1-1-geometry-and-terrain.md` (`/w1-1`) | Geometry; elevation sources, cache and terrain profiles | `models/geometry.py`, `models/terrain.py`, their tests | merged (#5) |
-| w1-2 | `w1-2-two-ray.md` (`/w1-2`) | Two-ray model with ITU-R P.527 ground constants | `models/tworay.py`, its tests | merged (#3) |
-| w1-3 | `w1-3-terrain-model.md` (`/w1-3`) | Wrapper for ITU-R P.1812 (and NTIA ITM if quick), checked against the ITU's test data | `models/terrain_model.py`, its tests | approved, pull request #4 |
-| w1-4 | `w1-4-antenna.md` (`/w1-4`) | Antenna patterns, pattern files, mounting geometry | `models/antenna.py`, its tests | not started |
-| w1-5 | `w1-5-cumbria-dataset.md` (`/w1-5`) | A clean dataset from the Cumbria flights over tags at known positions | `validation/cumbria/` | not started |
-| w1-6 | `w1-6-external-source-pr.md` (`/w1-6`) | The pull request to Don Gagne's controller adding an external simulator source; answers the open plumbing questions | a branch in `~/Developer/uavrt/MavlinkTagController2` | not started |
+| w1-1 | `w1-1-geometry-and-terrain.md` (`/w1-1`) | Geometry; elevation sources, cache and terrain profiles | `models/geometry.py`, `models/terrain.py`, their tests | merged (#5); moved to rf_prop |
+| w1-2 | `w1-2-two-ray.md` (`/w1-2`) | Two-ray model with ITU-R P.527 ground constants | `models/tworay.py`, its tests | merged (#3); moved to rf_prop |
+| w1-3 | `w1-3-terrain-model.md` (`/w1-3`) | Wrapper for ITU-R P.1812 (and NTIA ITM if quick), checked against the ITU's test data | `models/terrain_model.py`, its tests | merged (#4); moved to rf_prop |
+| w1-4 | `w1-4-antenna.md` (`/w1-4`) | Antenna patterns, pattern files, mounting geometry | `models/antenna.py`, its tests | merged (#9); moved to rf_prop |
+| w1-5 | `w1-5-cumbria-dataset.md` (`/w1-5`) | A clean dataset from the Cumbria flights over tags at known positions | `validation/cumbria/` | merged (#13) |
+| w1-6 | `w1-6-external-source-pr.md` (`/w1-6`) | The pull request to Don Gagne's controller adding an external simulator source; answers the open plumbing questions | a branch in `~/Developer/uavrt/MavlinkTagController2` | merged (#11); its branch is Don's pull request #210 |
 
 Follow-ups from the wave 1 reports, each small:
 
 | Task | Brief (command) | Builds | Needs |
 |---|---|---|---|
-| w1-1b | `w1-1b-tiled-sources-and-data-folder.md` (`/w1-1b`) | Lidar sources made of many tiles; the shared data folder; Ponui and Cumbria lidar in place | the Cumbria tiles in `~/uavrt_sim_data/cumbria-ambleside/ea_lidar_dtm_1m/` (else it skips that measurement) |
-| w1-3b | `w1-3b-site-refractivity.md` (`/w1-3b`) | Each site's refractivity passed to the P.1812 wrapper | pull request #4 merged |
+| w1-1b | `w1-1b-tiled-sources-and-data-folder.md` (`/w1-1b`) | Lidar sources made of many tiles; the shared data folder; Ponui and Cumbria lidar in place | merged (#10) |
+| w1-3b | `w1-3b-site-refractivity.md` (`/w1-3b`) | Each site's refractivity passed to the P.1812 wrapper | merged (#8) |
 
 ## Wave 2: signal volumes, viewing and the Cumbria check (phases 1 and 2)
 
-| Task | Brief (command) | Builds | Needs |
+| Task | Brief (command) | Builds | Status |
 |---|---|---|---|
 | coordinator | `models/link.py`, `io/signal_files.py`, `cli.py` | received power for one tag and drone position; the volume and section file layout; the `uavrt-sim` command | done |
-| w2-1 | `w2-1-signal-volumes.md` (`/w2-1`) | volumes, cross-sections, offline prefetch, GeoTIFF and KMZ export, scenarios for Cumbria and Ponui | w1-4 merged (antenna patterns), w1-1b merged (tiled lidar) |
-| w2-3 | `w2-3-viewer.md` (`/w2-3`) | the offline browser viewer and paper figures | running |
-| w2-2 | `w2-2-cumbria-comparison.md` (`/w2-2`) | Cumbria comparison: predicted against measured signal at every pulse, per tag and altitude, with model variants | nothing more: w1-5's dataset, the Graythwaite site and its lidar are in place |
-| w2-4 | `w2-4-cumbria-range-flights.md` (`/w2-4`) | the 2025-11-21 range test and long-range flight added to the Cumbria dataset, with 1 Hz drone tracks and the lidar tiles they need | nothing: the dataset and its build are merged |
-| w2-5 | `w2-5-found-tag-datasets.md` (`/w2-5`) | validation datasets from three tags found on the ground after drone searches: Ponui kiwi under a bush (2025-03-20) and in a burrow (2025-03-23), and a dropped collar on a steep Cumbria slope (2025-11-20) | nothing: the Cumbria dataset is the pattern |
-| w2-6 | `w2-6-cover-fit.md` (`/w2-6`) | fit the ITU-R P.833 cover loss at each Cumbria tag on the surveys and test it on the range line | #28 (cover model and path clutter off) merged |
+| w2-1 | `w2-1-signal-volumes.md` (`/w2-1`) | volumes, cross-sections, offline prefetch, GeoTIFF and KMZ export, scenarios for Cumbria and Ponui | merged (#16) |
+| w2-3 | `w2-3-viewer.md` (`/w2-3`) | the offline browser viewer and paper figures | merged (#17) |
+| w2-2 | `w2-2-cumbria-comparison.md` (`/w2-2`) | Cumbria comparison: predicted against measured signal at every pulse, per tag and altitude, with model variants | merged (#18) |
+| w2-4 | `w2-4-cumbria-range-flights.md` (`/w2-4`) | the 2025-11-21 range test and long-range flight added to the Cumbria dataset, with 1 Hz drone tracks and the lidar tiles they need | merged (#22) |
+| w2-5 | `w2-5-found-tag-datasets.md` (`/w2-5`) | validation datasets from three tags found on the ground after drone searches: Ponui kiwi under a bush (2025-03-20) and in a burrow (2025-03-23), and a dropped collar on a steep Cumbria slope (2025-11-20) | merged (#26) |
+| w2-6 | `w2-6-cover-fit.md` (`/w2-6`) | fit the ITU-R P.833 cover loss at each Cumbria tag on the surveys and test it on the range line | merged (#31) |
 
 ## Wave 3: the SITL injector's plumbing (phase 4, early)
 
@@ -55,12 +55,20 @@ Follow-ups from the wave 1 reports, each small:
 |---|---|---|---|
 | w3-1 | `w3-1-sitl-injector.md` (`/w3-1`) | the SITL injector: pose from a second PX4 MAVLink stream, tuning from the operator's start of detection, IQ from the link model on Don's port 5555 under `--simulator external`, truth log, end-to-end run in the VM; then the pull request to Don with the results | done: #37 merged 2026-12-12; hub #1 (rig scripts) open; pull request to Don, DonLakeFlyer/MavlinkTagController2 #210, opened 2026-12-12 |
 
-## Later waves
+## Next (as of 2026-12-16)
 
-Fading and the fast simulator (phase 3) and realism (phase 5), broken into tasks when wave 2 is
-done. The SITL injector's plumbing moved ahead of phase 3 as wave 3. Two pieces are separate enough to start any time someone
-is free: the NEC model of the hanging antenna, and the cable-swing model.
+Physics goes to rf_prop (its own plan: rf_prop's `docs/PLAN.md`); UAV-RT's own parts stay here.
+`docs/HANDOFF.md` lists everything open across both repositories.
 
+| Work | Repository | Notes |
+|---|---|---|
+| Fading and shadowing: fit Rician fading and a spatially correlated shadowing field to the validation residuals | model in rf_prop, fit and data here | the report's first next step; residual MAD 3.5 to 6 dB, heavy low tail, correlation 0.3 at 5 to 40 m |
+| Detection model: probability of hearing a pulse against predicted SNR | here | from the 1 Hz track records of heard and missed pulses (w2-4) |
+| Fast simulator | here, on rf_prop | needs fading, shadowing and detection; shares `models/tag_signal.py` |
+| SITL injector guard: refuse to run unless PX4 is the simulator | here | follow-up from w3-1 (contract section 7) |
+| Viewer: measured minus predicted, default heights to 250 m, Ponui example on lidar | rf_prop (viewer) and here (pulses, scenario) | from the review of 2026-12-08 |
+| The hanging antenna: NEC model of whip, coax and chokes; cable swing | rf_prop (pattern), here (swing from flight logs) | the null overhead is shallower than modeled |
+| Field tests | Michael | `docs/field-test-plan.md`; the bench test of mortality-mode power settles the 2 km result |
 ## Decisions log
 
 - 2026-12-05: Model first, maps first (Michael). Plumbing and SITL after the physics.

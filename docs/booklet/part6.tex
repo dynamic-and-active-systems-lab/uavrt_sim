@@ -1,0 +1,186 @@
+\part{The random part and the receiver}
+
+\section{Fading, shadowing, and missed pulses}
+
+\subsection{Why the signal flickers: sums of random phasors}
+
+Besides the direct and ground-reflected rays, energy reaches the drone by scattering off trees, rocks and the uneven ground. Each scattered contribution is a phasor with its own amplitude and a phase set by its path length modulo a wavelength. A few meters of path difference is several wavelengths, so those phases are effectively random. The scattered field is a sum of many random phasors, and by the central limit theorem its real and imaginary parts are Gaussian. The amplitude of a complex Gaussian is Rayleigh distributed; its power is exponential. That is \textbf{Rayleigh fading}, the case with no direct path.
+
+With a direct path as well, the field is a fixed phasor plus that complex Gaussian. Its amplitude is \textbf{Rician}, described by the K-factor, the ratio of power in the steady part to power in the random part. Large $K$ means a strong direct path and little fading; $K\to 0$ is Rayleigh.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig/rician.pdf}
+\caption{The distribution of the fading gain, mean power normalized to 0~dB (400,000 draws each).}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Fading gain below which & 1\% & 10\% & 50\% of pulses \\
+\midrule
+Rayleigh (no direct path) & $-20.2$ & $-9.8$ & $-1.6$ \\
+Rician, $K = 3$~dB & $-16.2$ & $-7.0$ & $-0.8$ \\
+Rician, $K = 10$~dB & $-6.2$ & $-3.0$ & $-0.2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The tail is the point. With no direct path, one pulse in ten is 10~dB down and one in a hundred is 20~dB down. A least-squares estimator treats a 20~dB fade as a 3-sigma event telling it something important about geometry; it is not. The measured residuals had exactly this heavy low tail (10 to 18\% of pulses more than 10~dB off), which is why the estimator needs a robust likelihood rather than a Gaussian one.
+
+\subsection{Over what scale: a wavelength, not a second}
+
+The pattern of constructive and destructive sums changes when the drone moves far enough to change the relative path lengths by a fraction of a wavelength. Deep fades are spaced about $\lambda/2\approx 0.9$~m apart. Our drone flies 5 to 10~m/s and a tag pulses every 1 to 2~s, so successive pulses are 5 to 20~m apart: many fades apart. Each pulse sees an essentially independent fade. The residuals agree: pulses within 2~m of each other correlate at only 0.18.
+
+Within one pulse, nothing changes. The Doppler spread is $v/\lambda$: 4.6~Hz at 8~m/s, so over a 30~ms pulse the phases move by at most a seventh of a cycle. And the echoes arrive within about a microsecond of each other, which is nothing against a 30~ms pulse, so the channel does not smear the pulse in time. Radio people call this flat, slow fading. For the simulator it means \textbf{one complex gain multiplies each pulse}; there is no need to model individual echoes.
+
+\subsection{Tied to position, not time}
+
+A subtle design choice: the fading is a function of the drone's \emph{position}, not of time. A hovering drone in the field sees a steady signal; a drone that returns to the same spot sees about the same value. If the simulator drew a fresh random number every pulse regardless of position, a planner would learn that hovering and waiting changes the signal, which is false, and would exploit it. So the random field is frozen in space and the drone flies through it. That is Taylor's frozen-turbulence hypothesis, and the same thing you do with a Dryden or von K\'arm\'an gust model: a spatial random field, converted to time by the vehicle's motion.
+
+\subsection{Shadowing: the slow layer}
+
+On top of fast fading sits shadowing: slower variation from larger obstacles, roughly normal in decibels (log-normal in power), correlated over tens of meters. The residuals show it: correlation up to 0.32 for pulses 5 to 40~m apart, falling to 0.06 beyond 80~m. A common model (Gudmundson's) is an exponentially decaying correlation, $\rho(\Delta x) = e^{-\Delta x/d_c}$, which is a first-order Gauss--Markov process in space.
+
+A practical way to build such a field so that it is fast to evaluate anywhere and reproducible from a seed is the spectral method: a sum of a few hundred sinusoids in space with random directions, wavenumbers drawn from the target spectrum, and random phases. It is how gust fields and ocean surfaces are synthesized. That is phase 3's design task.
+
+\subsection{The per-tag layer}
+
+Two more random terms belong to each tag rather than to each position: its effective power (tags differed by 8.7~dB), and a direction-dependent term for its surroundings (tag B's 11~dB from a rock slab). Both are drawn once per tag per trial. The estimator must estimate the first; the second is a nuisance it must be robust to.
+
+\subsection{Which pulses are heard}
+
+The detector does not hear every pulse above some sharp threshold. Detection is probabilistic: the chance of hearing a pulse rises from near zero to near one over several decibels of SNR, an S-curve like a sensor's probability of detection curve in tracking. Missed pulses are information too (silence near a tag is surprising), so the simulator must miss pulses as the receiver does. The plan is to fit that curve against predicted SNR from the second-by-second records of what was heard and not heard on the validation flights.
+
+\begin{keybox}
+\textbf{Keep.} Scattered energy makes Rayleigh or Rician fading: one pulse in ten 10~dB down without a direct path. Fades are $\sim$1~m apart, pulses 5--20~m apart, so fading is independent pulse to pulse, constant within a pulse. The random fields are frozen in space, like gust models. Shadowing is correlated over tens of meters. Per tag: an effective power and a direction term. Detection is an S-curve in SNR.
+\end{keybox}
+
+\section{From power to samples}
+
+This section is about what the SITL injector built this week actually computes, and what Don's chain does with it.
+
+\subsection{Complex baseband: the rotating frame}
+
+The receiver tunes to a center frequency $f_c$ near the tag's and mixes the radio signal down. What it delivers is the \textbf{complex envelope} $s(t)$, defined by
+\[
+x(t) = \mathrm{Re}\left\{s(t)\, e^{j2\pi f_c t}\right\}.
+\]
+This is the same move as analyzing a rotating machine in a rotating frame, or describing a lightly damped oscillator by its slowly varying amplitude and phase: factor out the fast rotation and keep the slow part. The receiver samples the real and imaginary parts of $s(t)$, called I and Q (in-phase and quadrature), 768,000 times a second. A tag whose true carrier is 648~Hz below $f_c$ appears in $s(t)$ as a slow rotation, $e^{-j2\pi\cdot 648\, t}$. The decimator then keeps only a band about $\pm 1.7$~kHz wide around zero and lowers the rate to 3,840 samples a second.
+
+\subsection{One pulse}
+
+For each pulse, the injector:
+\begin{enumerate}
+\item reads the drone's latest position and attitude from PX4 (50 times a second);
+\item calls the link model for the median received power at that pose (equation~\ref{eq:link});
+\item converts dBm to the receiver's IQ units through a calibration constant (from the hub's bench calibration of the HF+);
+\item writes the pulse into the sample stream: a raised-cosine-edged envelope of the tag's width, at the offset (true carrier minus tuned frequency), with a random carrier phase;
+\item adds complex white Gaussian noise at the floor's density. For a two-sided complex stream sampled at $f_s$, the noise variance per sample is $N_0 f_s$;
+\item logs everything: the pose, every loss term, the blend weight, the received power, the noise density, the tuning.
+\end{enumerate}
+
+\subsection{What the detector does with it}
+
+Don's Python detector computes a spectrogram (short Fourier transforms over windows about the pulse's length), estimates the noise in each frequency bin from the data, and looks for energy at the tag's frequency at times spaced by the tag's interval. It ``folds'' $K$ pulses: adds the energy of $K$ pulses at their predicted times, which raises the detectability of a weak tag by up to $10\log K$, the same gain you get by averaging $K$ independent measurements. Its thresholds depend only on SNR, not on the absolute level of the samples, which the task confirmed by reading the code.
+
+In the first end-to-end run (task w3-1, a straight line over the simulated tag B), the detector confirmed 41 of 41 detections, every one of the 123 pulses it used matched a pulse the injector sent to within 13~ms, and its measured SNR sat 1.6~dB below the true value, a bias the task reproduced with a model of how the detector's windows straddle a pulse. The detector's estimate of the noise matched the injected noise to 0.02~dB.
+
+\subsection{A clock finding that reaches real flights}
+
+The decimator reads the wall clock once, when its first output frame is complete (1,023 samples, 0.27~s), and counts samples from there. So every timestamp downstream, including the time at which the controller looks up the drone's position for a pulse, is about 0.25~s late. At 5~m/s that is about 1.3~m of position error on every pulse, on the real HF+ chain as well as in simulation. It is small against 3.5--6~dB of scatter, but it is a bias, not noise, and an estimator should know about it. It has not been checked on hardware.
+
+\subsection{The truth log}
+
+For every pulse sent, heard or not, the injector writes one row: the time on both clocks, the pose, every loss and gain, the received power, the noise, and the tuning. That log is what detectors, planners and estimators will be scored against. Nothing in the field ever gives you this; it is the main reason the simulator exists.
+
+\begin{keybox}
+\textbf{Keep.} The receiver delivers the complex envelope (a rotating-frame description), sampled as I and Q. The injector computes each pulse's power from the link model, writes it at the right offset with noise, and logs the truth. Don's detector folds $K$ pulses and thresholds on SNR. The decimator's clock makes every pulse time about 0.25~s late, on real flights too.
+\end{keybox}
+
+\part{Where it stands}
+
+\section{Known, guessed, next}
+
+\subsection{What we know}
+\begin{itemize}
+\item Within 1~km and 30 to 120~m up, the signal's trend is geometry: the direct and ground-reflected rays for a tag in the dirt, and the receiving antenna's pattern. The grazing-angle law, $P\propto\sin^2\psi/r^2$, is the heart of it.
+\item The scatter is 3.5 to 6~dB (MAD), heavy-tailed, mostly independent pulse to pulse with a slower correlated part.
+\item Effective power varies by tag.
+\end{itemize}
+
+\subsection{What we guess, and whether it matters}
+\begin{center}\small
+\begin{tabular}{p{1.55in}p{0.55in}p{1.6in}}
+\toprule
+Guessed & Constant? & Consequence \\
+\midrule
+EIRP, polarization loss, cable loss & yes & folds into effective power \\
+tag height, ground constants & nearly & folds into effective power (the bracket in eq.~\ref{eq:grazing}) \\
+depth of the antenna null & no & biases data taken overhead \\
+the tag's surroundings & no & direction-dependent, $\sim$10~dB \\
+terrain-blocked paths & no & untested \\
+mortality-mode power & per mode & the 2~km puzzle \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pattern: whatever is constant along a flight costs nothing, because one unknown absorbs it. Only geometry-dependent errors hurt.
+
+\subsection{What is next}
+\begin{enumerate}
+\item \textbf{Fading and shadowing}: fit the random layers to the validation residuals.
+\item \textbf{Detection}: fit the probability of hearing a pulse against predicted SNR.
+\item \textbf{The antenna}: a NEC model of the whip, its coax and chokes, and a field test with overhead passes, to settle the null; a pendulum model of the swing.
+\item \textbf{Field tests}: a bench test of power in mortality mode (cheap, and settles the 2~km result); the same spot open, with the whip turned and under cover; a line across a ridge (the first real test of P.1812 on a blocked path).
+\item \textbf{The fast simulator}, built on the model plus the random layers. The SITL injector's plumbing already runs end to end; it inherits the random layers when they exist.
+\end{enumerate}
+
+\section{Questions to chew on}
+
+A few problems that sit at the junction of this model and your own field. None has an answer yet.
+
+\begin{enumerate}
+\item \textbf{Where to fly for information.} The Fisher information about the tag's position and power from one pulse depends on the gradient of the loss with respect to the unknowns at the drone's pose. With $P\propto h^2/r^4$, what height and offset maximize information about range \emph{and} power together, rather than signal? Is the answer near the $32^\circ$ that maximizes signal, or somewhere else?
+\item \textbf{Robustness.} With 10 to 18\% of residuals beyond 10~dB, how badly does least squares fail, and what likelihood (Student-t, a Rician mixture, Huber) recovers most of the efficiency?
+\item \textbf{Missed pulses.} How much information is in silence? A detection model turns each missed pulse into a likelihood term that pushes the estimate away from places that should have been loud.
+\item \textbf{The swinging antenna.} The whip is a pendulum hanging 4.6~m below a vehicle that accelerates. How much does the swing move the null, and can the flight log's accelerations predict it well enough to correct for it?
+\item \textbf{The planner's adversary.} Any feature of the simulator that is not in the world, a planner will find. What tests would expose such features before a planner does: perturbation of the random seed, of the blend band, of the antenna model?
+\item \textbf{Shadowing as a state.} If shadowing is a Gauss--Markov field in space, the estimator could carry it as a state and filter it rather than treating it as white noise. Does that help, given correlation of only 0.3 at tens of meters?
+\end{enumerate}
+
+\section*{Symbols and numbers}
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+$f$, $\lambda$, $k$ & 173.874 MHz, 1.724 m, 3.645 rad/m \\
+Free space & $20\log(4\pi r/\lambda)$: 57.3 dB at 100 m, 77.3 at 1 km \\
+Thermal noise & $-174$ dBm/Hz; Cumbria floor $-158$ \\
+Wet ground & $\varepsilon_r = 29.4$, $\sigma = 0.047$ S/m \\
+Grazing-angle law & $|E/E_\text{fs}|^2\approx 4\sin^2\psi\,[1/(\varepsilon-1) + (kh_t)^2]$ \\
+Best elevation & $43^\circ$ isotropic, $32^\circ$ hanging dipole (horiz.) \\
+At range & $P\propto h^2/d^4$: $-12$ dB per $2\times d$, $+6$ dB per $2\times h$ \\
+Fresnel radius & $\sqrt{\lambda d_1 d_2/d}$: 15 m at 500 m, 29 m at 2 km \\
+Knife edge & $J(0) = 6$ dB; $\approx 13 + 20\log\nu$ for large $\nu$ \\
+Blend & smoothstep over 250--500 m \\
+Fading scale & $\lambda/2\approx 0.9$ m; Doppler 4.6 Hz at 8 m/s \\
+Rayleigh tail & 10\% of pulses $< -9.8$ dB, 1\% $< -20$ dB \\
+Validation & median $\pm 2$ dB to 500 m; MAD 3.5--6 dB \\
+Clock lag & $\approx 0.25$ s per pulse \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Sources}
+{\small
+\begin{itemize}
+\item ITU-R P.527-6 (09/2021), electrical characteristics of the earth's surface: ground constants and Fresnel coefficients (eqs.~91, 92).
+\item ITU-R P.528-5 (09/2021), aeronautical propagation: free-space loss (eq.~25) and the two-ray sum (eqs.~61--66).
+\item ITU-R P.1812-8 (09/2025), terrain-specific path prediction, through Py1812 (the ITU's reference code in Python, by Ivica Stevanovic).
+\item ITU-R P.526, propagation by diffraction: the knife-edge loss $J(\nu)$.
+\item ITU-R P.833-10 (09/2021), attenuation in vegetation, eqs.~(1) and (2).
+\item C. A. Balanis, \emph{Antenna Theory: Analysis and Design}, 4th ed., Wiley, 2016, sections 4.2--4.6.
+\item K. Bullington, ``Radio propagation at frequencies above 30 megacycles,'' \emph{Proc. IRE}, 1947.
+\item M. Gudmundson, ``Correlation model for shadow fading in mobile radio systems,'' \emph{Electronics Letters}, 1991.
+\item uavrt\_sim: \texttt{DESIGN.md}, \texttt{docs/INTERFACES.md}, the Graythwaite validation report, and task reports w1-2, w1-3, w2-6 and w3-1.
+\end{itemize}
+}

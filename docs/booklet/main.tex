@@ -1,0 +1,272 @@
+\documentclass[10pt]{article}
+\usepackage[paperwidth=5.5in,paperheight=8.5in,inner=0.6in,outer=0.5in,top=0.55in,bottom=0.65in,footskip=0.32in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\linespread{1.06}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.2em}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+\titleformat{\part}[display]{\normalfont\centering}{\small\scshape Part \thepart}{2pt}{\Large\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\thepage}
+\newenvironment{keybox}{\par\smallskip\noindent\begin{minipage}{\linewidth}\hrule\smallskip\small}{\smallskip\hrule\end{minipage}\par\smallskip}
+\newcommand{\dB}{\,\mathrm{dB}}
+\begin{document}
+
+\thispagestyle{empty}
+\vspace*{0.9in}
+\begin{center}
+{\small\scshape UAV-RT}\\[10pt]
+{\LARGE\bfseries Signals from the Ground}\\[8pt]
+{\large The problem, and the propagation model\\inside uavrt\_sim}\\[22pt]
+{\small A reader for a long ceremony}\\[60pt]
+{\small Written for Michael Shafer\\11 December 2026}
+\end{center}
+\vfill
+{\footnotesize Every number in this booklet that describes our model was computed from the code on the repository's main branch (commit c0b68d4) or taken from the validation report and the task reports. Figures were drawn from the model itself, not sketched. Where something is a guess or untested, it says so.}
+
+\newpage
+\section*{How to read this}
+
+This booklet explains the problem uavrt\_sim exists to solve and the physics inside its link model, written for a dynamicist rather than a radio engineer. It assumes you know complex exponentials, transfer functions, Bode plots, rotation matrices, random processes and least squares. It assumes nothing about antennas or electromagnetics beyond undergraduate physics.
+
+The plan:
+
+\begin{enumerate}[label=\Roman*.]
+\item \textbf{The problem} (sections 1--2): what we are trying to find, what the simulator must reproduce, and the decibel bookkeeping that ties it together.
+\item \textbf{Waves and antennas} (3--4): why signal falls as $1/r^2$, and antennas as direction-dependent gains.
+\item \textbf{The ground} (5--7): reflection, the two-ray model, and the result that matters most for a tag lying in the dirt.
+\item \textbf{Terrain} (8--11): diffraction, the bending atmosphere, ITU-R P.1812 and the elevation data.
+\item \textbf{The assembled model} (12--15): the blend, the loss at the tag, one link worked end to end, and what the field data said.
+\item \textbf{The random part and the receiver} (16--17): fading, shadowing, and how a power becomes the samples Don's detector sees.
+\item \textbf{Where it stands} (18--19): what is known, what is guessed, and some questions to chew on.
+\end{enumerate}
+
+Each section ends with a short box of the points worth keeping. If you are interrupted by a name you recognize, the boxes alone are a fair summary.
+
+\textbf{Notation.} Logarithms are base 10 unless written $\ln$. Fields vary as $e^{+j\omega t}$, so a wave traveling a distance $r$ picks up the factor $e^{-jkr}$. The frequency throughout is $f = 173.874$~MHz (Cumbria tag B), so the wavelength is
+\[
+\lambda = c/f = 1.724\ \text{m}, \qquad k = 2\pi/\lambda = 3.645\ \text{rad/m}.
+\]
+Most of the Ponui and Cumbria tags sit between 150 and 175 MHz, so a wavelength of about 1.7 to 2 m is the scale to carry in your head: about the height of a person.
+
+\part{The problem}
+
+\section{What we are trying to do}
+
+A tag on a kiwi, a deer or a dropped collar is a small radio transmitter. Every one to two seconds it sends a pulse of carrier, 15 to 30 ms long, at a frequency stamped on the tag. The drone carries a receiver (an Airspy HF+ or Mini) and a whip antenna hanging on its coax a few meters below the airframe. Don Gagne's software on the drone turns the receiver's samples into detected pulses: a decimator brings the 768,000 samples per second down to 3,840, a detector looks for energy at the tag's frequency at the expected pulse times, and the controller stamps each detection with the drone's position and sends it to TagTracker on the ground.
+
+What comes back from a flight is therefore a list of the form
+\[
+\{(t_i,\ \mathbf{x}_i,\ \text{SNR}_i)\},
+\]
+one entry per pulse heard: when, where the drone was, and how strong. What we want is the tag's position. That is an inverse problem, and it is worth stating it the way you would state a system identification problem:
+\begin{equation}
+y_i = P_\text{eff} - L(\mathbf{x}_\text{tag},\ \mathbf{x}_i,\ \text{attitude}_i) + n_i ,
+\label{eq:meas}
+\end{equation}
+where $y_i$ is received power in decibels, $P_\text{eff}$ is the tag's effective transmit power (unknown, and different for every tag), $L$ is the loss along the path including both antennas, and $n_i$ is everything the model does not capture. The unknowns per tag are its east and north position, its effective power and, perhaps, a term that depends on direction. The loss $L$ is the ``plant model'', and most of this booklet is about it.
+
+\subsection{Why a simulator}
+
+Field days are expensive, rare and unrepeatable, and in the field you never know the truth for certain. To develop a flight planner and a tag estimator we need something that produces the same kind of data as a flight, with the truth known exactly, as many times as we like, from a seed. That is uavrt\_sim. It has three outputs:
+\begin{itemize}
+\item \textbf{Maps}: the predicted signal over a volume of drone positions, for planning and for looking.
+\item \textbf{A fast simulator} (to be built): pulses heard and missed along a planned flight, thousands of trials a minute, for tuning planners and estimators.
+\item \textbf{The SITL injector} (built this week): simulated receiver samples fed into Don's unmodified chain, with PX4 flying in software and TagTracker on top, so the whole system runs as if in the field.
+\end{itemize}
+
+\subsection{What the simulator must get right}
+
+A controller tuned on a wrong plant model fails on the real plant in exactly the places the model was wrong; the optimizer finds the model's errors and exploits them. The same is true here. A planner tuned on a simulator that has a false peak in signal at some height will fly to that height. An estimator tuned on Gaussian noise will be wrecked by a real fade. So the simulator has four jobs, in order:
+
+\begin{enumerate}
+\item \textbf{The trend}: how the median signal changes with distance, drone height, terrain and the antennas. This is the deterministic part, the link model, and it is what sections 3 to 15 describe.
+\item \textbf{The scatter about the trend}: its size, its shape (a heavy low tail of deep fades) and how far it is correlated in space. Section 16.
+\item \textbf{Which pulses are missed}: a detection model on top of signal-to-noise ratio. Section 16.
+\item \textbf{Timing and the receiver}: pulse shapes, intervals, jitter, the noise floor and the clocks. Section 17.
+\end{enumerate}
+
+\subsection{Observability, the controls way}
+
+Suppose the loss were simply $L = 20\log r + \text{const}$, as in free space. Then in equation~(\ref{eq:meas}) a tag that is louder and farther away produces nearly the same data as one that is quieter and closer: the effective power and the range trade against each other along a ridge in the likelihood. In controls language, the combination is weakly observable from horizontal moves alone. What breaks the tie is anything that depends on geometry differently from range: the angle at which the drone sees the tag, through the ground reflection and through the receiving antenna's pattern, and the drone's height. Section 6 shows that for a tag on the ground the signal depends on the elevation angle in a specific, strong way. That is why vertical moves carry information, and why the estimator depends on an accurate antenna model.
+
+\subsection{Why median plus random}
+
+The model splits the received power into a median, computed from physics and terrain, and random parts added on top: slow shadowing, fast fading, and per-tag effects. This is the same split as a reference trajectory plus a disturbance model. The physics tells you the median well; nothing tells you the exact value at a given meter, because that depends on every rock and branch. What we can know is the statistics of the disturbance, and the validation flights measured them.
+
+\begin{keybox}
+\textbf{Keep.} The data are (time, position, SNR) per pulse heard. The tag estimator is a nonlinear regression with unknowns east, north and effective power per tag. The simulator must reproduce the trend, the scatter, the misses and the timing, in that order of importance. Power and range trade off unless geometry (angle, height, antenna pattern) separates them.
+\end{keybox}
+
+\section{Decibels and the link budget}
+
+Radio people keep their books in decibels for the same reason you draw Bode plots in decibels: a chain of gains multiplies, and logarithms turn the products into sums.
+
+A power ratio $G$ is $10\log G$ dB. Absolute powers are quoted against a milliwatt: $P_\text{dBm} = 10\log(P/1\ \text{mW})$. So $0$~dBm is 1~mW, $-30$~dBm is 1~$\mu$W, and $-120$~dBm is $10^{-15}$~W. Antenna gains are quoted against an ideal isotropic antenna, in dBi. A few conversions worth knowing by heart: $3\dB$ is a factor of 2 in power, $10\dB$ a factor of 10, $6\dB$ a factor of 2 in amplitude (and 4 in power), $20\dB$ a factor of 10 in amplitude.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  b/.style={draw,rounded corners=1pt,align=center,minimum height=7mm,inner sep=2pt},
+  >=Stealth]
+\node[b] (tx) {tag\\EIRP};
+\node[b,right=4mm of tx] (pol) {polari-\\zation};
+\node[b,right=4mm of pol] (path) {path loss\\with rx gain};
+\node[b,right=4mm of path] (cov) {cover\\at tag};
+\node[b,right=4mm of cov] (cab) {cable};
+\draw[->] (tx)--(pol); \draw[->] (pol)--(path); \draw[->] (path)--(cov); \draw[->] (cov)--(cab);
+\draw[->] (cab.east)--++(5mm,0) node[right]{$P_\text{rx}$};
+\end{tikzpicture}
+\caption{The link as a cascade. Each block is a gain (a loss is a gain below 0 dB), so in decibels they add.}
+\end{figure}
+
+Our link equation, as the code writes it (\texttt{models/link.py}), is exactly that cascade:
+\begin{equation}
+P_\text{rx} = \text{EIRP} - L_\text{pol} - L_\text{blend} - L_\text{cover} - L_\text{cable}\quad\text{(all in dB or dBm)}.
+\label{eq:link}
+\end{equation}
+\begin{itemize}
+\item \textbf{EIRP}, effective isotropic radiated power: the tag's transmit power plus its antenna's gain, as if it radiated equally in all directions. We never know the two separately, and the estimator could not separate them anyway, so the tag is modeled as an isotropic source with this one number. The Cumbria scenario guesses $-20$~dBm (10~$\mu$W).
+\item $L_\text{pol}$, \textbf{polarization loss}: the tag's antenna and the drone's are not aligned. A guess of 10~dB for a tag lying flat (section 4).
+\item $L_\text{blend}$, \textbf{the path loss}: from an isotropic tag to the terminals of the drone's antenna, including that antenna's gain in the relevant directions. The near model (two-ray) and the far model (P.1812) each compute this quantity, and they are blended by distance (section 12). This is where all the physics lives.
+\item $L_\text{cover}$, \textbf{the loss in vegetation over the tag}, optional (section 13).
+\item $L_\text{cable}$: about 1~dB for 4.6~m of thin coax.
+\end{itemize}
+
+Then a noise floor, in dBm per hertz of bandwidth, turns $P_\text{rx}$ into a signal-to-noise ratio. At Cumbria the measured floor was about $-158$~dBm/Hz.
+
+Notice what equation~(\ref{eq:link}) says about uncertainty. EIRP, the polarization loss and the cable loss are all constants for a given tag and flight. Any error in them is a constant offset in decibels, and constant offsets collapse into the single unknown $P_\text{eff}$ of equation~(\ref{eq:meas}). That is good news for the estimator: many things we cannot measure do not need to be measured. What cannot be absorbed is anything whose error changes with geometry, such as the depth of the antenna's null or a rock that shields the tag from one side.
+
+\begin{keybox}
+\textbf{Keep.} Decibels turn the cascade into a sum. Received power = EIRP $-$ polarization $-$ path $-$ cover $-$ cable. Every constant error folds into one effective power per tag; only errors that change with geometry hurt.
+\end{keybox}
+
+\part{Waves and antennas}
+
+\section{Waves, spreading, and free space}
+
+\subsection{The field as a phasor}
+
+Far from a source, the electric field is a transverse vector wave. For our purposes one component at a time will do, written as a phasor in exactly the way you write a sinusoidal steady state in vibrations:
+\[
+E(r,t) = \mathrm{Re}\left\{ \tilde E(r)\, e^{j\omega t} \right\},\qquad \tilde E(r) = \frac{A}{r}\,e^{-jkr}.
+\]
+The $e^{-jkr}$ is a pure delay: the field at distance $r$ is the source's field $r/c$ seconds ago. Two waves that arrive by different routes add as phasors, which is the whole story of the ground reflection in section 6.
+
+\subsection{Why $1/r$: conservation of energy}
+
+The power density of a wave (watts per square meter) goes as $|\tilde E|^2$. A source radiating power $P_t$ equally in all directions spreads it over a sphere of area $4\pi r^2$, so the power density is
+\[
+S = \frac{P_t}{4\pi r^2}.
+\]
+Nothing is absorbed in free space; the power just spreads. So $|\tilde E|^2 \propto 1/r^2$, and the amplitude goes as $1/r$.
+
+\subsection{How much a receiving antenna catches}
+
+A receiving antenna behaves as if it had a capture area, its effective aperture $A_e$: received power is $S A_e$. For any antenna,
+\[
+A_e = \frac{\lambda^2}{4\pi}\,G,
+\]
+where $G$ is its gain in the direction the wave comes from. The $\lambda^2$ is the surprising part. It comes from reciprocity and a thermodynamic argument (an antenna in a box at uniform temperature must absorb as much noise power as it emits), and its physical meaning is that an antenna cannot gather energy from much more than about a wavelength-sized patch of the wavefront, whatever its physical size. At 174~MHz an isotropic antenna's aperture is $\lambda^2/4\pi = 0.24\ \text{m}^2$.
+
+\subsection{The Friis equation}
+
+Put the two together:
+\[
+\frac{P_r}{P_t} = G_t\, G_r \left(\frac{\lambda}{4\pi r}\right)^2.
+\]
+The free-space path loss between isotropic antennas is the inverse of the bracket, in decibels:
+\[
+L_\text{fs} = 20\log\frac{4\pi r}{\lambda}.
+\]
+At 173.9~MHz this is 57.3~dB at 100~m, 66.8~dB at 300~m and 77.3~dB at 1~km. It rises 6~dB for every doubling of distance, or 20~dB per decade: the slope of a single pole on a Bode plot. Hold that picture; the ground will turn it into two poles.
+
+\subsection{Near and far}
+
+Close to an antenna the field has reactive parts that store energy rather than carry it, like the near field of any oscillator. For an antenna small compared with the wavelength, those parts die out within about $\lambda/2\pi \approx 0.3$~m. The drone is never closer than about 10~m, so everything here is far field: the fields are plane waves locally, antennas are characterized by their patterns, and the formulas above hold.
+
+\begin{keybox}
+\textbf{Keep.} Free-space loss is $20\log(4\pi r/\lambda)$: 57~dB at 100~m, 77~dB at 1~km, 6~dB per doubling. The $1/r^2$ is conservation of energy; the $\lambda^2$ is how much wavefront an antenna can drink from. Everything we do is far field.
+\end{keybox}
+
+\section{Antennas as directional gains}
+
+\subsection{Gain and the waterbed}
+
+An antenna's gain $G(\theta,\phi)$ says how much more power it sends (or receives) in a direction than an isotropic antenna would. Energy conservation gives a constraint that will feel familiar:
+\[
+\oint G(\theta,\phi)\, d\Omega = 4\pi \quad\text{(for a lossless antenna)}.
+\]
+Gain in one direction must be paid for by less gain elsewhere. This is the antenna's version of the Bode sensitivity integral: push the pattern down here, it pops up there. An antenna cannot be better than isotropic everywhere.
+
+\subsection{The half-wave dipole}
+
+The drone's antenna is a quarter-wave whip hung upside down on its coax. With no ground plane under it, the outside of the coax acts as the other half, and the pair behaves roughly as a half-wave dipole. The textbook pattern (Balanis, \emph{Antenna Theory}, section 4.6) for a thin dipole along the $z$ axis is
+\[
+G(\theta) = 1.64\left[\frac{\cos\!\left(\tfrac{\pi}{2}\cos\theta\right)}{\sin\theta}\right]^2,
+\]
+with $\theta$ measured from the wire. It is a doughnut: strongest broadside ($\theta = 90^\circ$, 2.15~dBi) and exactly zero along the wire. Our antenna hangs straight down, so ``along the wire'' means straight below the drone. Seen from the drone, a tag at a depression angle $e$ below the horizon lies at $\theta = 90^\circ - e$:
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Below horizon & 10° & 30° & 45° & 60° & 80° & 85° & 89° \\
+Gain (dBi) & 1.96 & 0.39 & $-1.9$ & $-5.4$ & $-15.1$ & $-21.1$ & $-35.1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig/dipole.pdf}
+\caption{The hanging dipole's gain toward a tag at each angle below the drone's horizon (from \texttt{models/antenna.py}). The null straight down is the model's; the data say the real one is shallower.}
+\end{figure}
+
+The null matters. Directly over a tag, the ideal pattern says you hear nothing. The validation found that over tag B the model predicts a deep dip the data do not show: the real null is shallower, probably because the coax, the chokes and the drone itself all radiate a little and the antenna swings. Until it is measured (a field test with overhead passes) or computed (the NEC model planned for phase 5), the null is the least trustworthy part of the model.
+
+\subsection{Mounting: rotation matrices}
+
+The pattern lives in the antenna's own frame. To find the gain toward the tag, the code takes the direction to the tag in the local east-north-up frame and rotates it into that frame. For an antenna fixed to the airframe, the rotation comes from PX4's attitude, the yaw--pitch--roll (3-2-1) Euler sequence you know from flight dynamics: $R = R_z(\text{yaw})\,R_y(\text{pitch})\,R_x(\text{roll})$ from body to north-east-down. A hanging antenna is different. It is a pendulum, so the airframe's roll and pitch do not tilt it; only its own swing does. Today the code hangs it straight down. Phase 5 adds a pendulum model, driven by the drone's acceleration from the flight log and damped by drag on the cable, whose output is two tilt angles that rotate the pattern. That is a problem squarely in your field.
+
+\subsection{Reciprocity}
+
+An antenna's pattern is the same transmitting and receiving. So we can talk about ``the gain toward the tag'' without caring which way the energy flows, and the tag's pattern and the drone's enter the link symmetrically.
+
+\subsection{Polarization: a dot product}
+
+The electric field is a vector perpendicular to the direction of travel. A wire antenna responds to the component of the field along its length. The received voltage is a dot product, so the power loss from misalignment is
+\[
+L_\text{pol} = -10\log|\hat{\mathbf e}_\text{rx}\cdot\hat{\mathbf e}_\text{wave}|^2 = -20\log|\cos\alpha|.
+\]
+A tag whose whip lies flat on the ground radiates a field that is mostly horizontal; the drone's hanging dipole wants vertical. In a clean line of sight that could cost a lot; in practice scattering off vegetation and ground mixes the polarizations, and the loss is smaller. The scenarios carry a maximum polarization loss per tag (10~dB at Cumbria, a guess), applied in full for now. Because it is nearly constant along a flight, its error mostly folds into the tag's effective power.
+
+Polarization matters in a second, more important way: the ground reflects horizontal and vertical fields very differently (section 5). Our tags lie on the ground, so they are modeled as horizontally polarized, and that choice changes the near-field physics more than any ground constant does.
+
+\subsection{The tag as an isotropic radiator}
+
+The tag's antenna is a few inches of wire on a 2~m wavelength, bent around an animal or a collar, lying in leaf litter. Its real pattern is broad and smooth, and the animal and the ground scramble it further. The model treats the tag as isotropic with an EIRP, and lets the data tell us what that misses. The answer, from tag B under a rock slab, was about 10~dB of difference with direction (section 15).
+
+\begin{keybox}
+\textbf{Keep.} Gain integrates to $4\pi$: a waterbed. The hanging dipole is a doughnut with a null straight down; the real null is shallower than the ideal one. Hanging antennas ignore airframe roll and pitch but swing. Polarization is a dot product; our tags are horizontal, which matters most at the ground reflection.
+\end{keybox}
+
+\input{part3}
+\input{part4}
+\input{part5}
+\input{part6}
+\end{document}
