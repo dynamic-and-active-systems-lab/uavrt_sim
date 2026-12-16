@@ -37,7 +37,10 @@ new chat. Read this first, then the files it points to. Update it, or retire it 
   done; then review its report and pull request.
 - Photos he sent of the Cumbria tag sites (tag A under a root plate, tag B's whip southeast under
   a leaning slab, confirmed by him) are not in either repository; he has not said whether they
-  may go in a public one. Ask before adding any.
+  may go in a public one. Ask before adding any. Copies are on his Mac in
+  `~/uavrt_sim_data/site_photos/cumbria-graythwaite/` (six photos, the two labeled copies of tag
+  B, his Google Earth view with the camera directions, and a README); what they show is written
+  in `validation/cumbria/tags.yaml`.
 
 ## Tools and limits learned the hard way
 
