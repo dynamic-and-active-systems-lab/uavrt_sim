@@ -77,9 +77,9 @@ new chat. Read this first, then the files it points to. Update it, or retire it 
 | SITL injector refuses to run unless PX4 is the simulator | uavrt_sim | follow-up from w3-1; goes in the next task that touches `sitl/` |
 | The VM rig's venv needs reinstalling (uavrt_sim now installs rf_prop) | Michael's Parallels VM, `~/uavrt-rig/repos/uavrt_sim/.venv` | before the next SITL run; `~/uavrt-w31` and `~/uavrt-w16` can go after Don merges #210 |
 | The decimator's 0.25 s clock lag, on real flights too | uavrt_sim contract, gap 8 | not checked on hardware |
-| rf_prop v0.2.0 | rf_prop | prepared on `main` 2026-12-16 (fading, batch); Michael pushes the tag, then the pin moves to it after a rerun check |
+| rf_prop v0.2.0 | rf_prop | released 2026-12-16 (fading, batch); uavrt_sim pinned to it after a rerun check (predictions identical) |
 | Faster batch for the localization project | rf_prop | waiting on Michael: worker processes, an approximate far model, or both (rf_prop `docs/PLAN.md`) |
-| Fading and shadowing | rf_prop (model), uavrt_sim (fit) | model built and merged (rp1-1); uavrt_sim pinned to rf_prop 31b2c43 (rerun check passed 2026-12-16: predictions identical); fit task w4-1 ready to run |
+| Fading and shadowing | rf_prop (model), uavrt_sim (fit) | model built and merged (rp1-1); uavrt_sim pinned to rf_prop v0.2.0 (rerun checks passed 2026-12-16: predictions identical); fit task w4-1 ready to run |
 | Detection model, fast simulator | uavrt_sim | after fading and shadowing |
 | Signal file schema 2, viewer point layer, default heights to 250 m, link speedups, NEC antenna | rf_prop | its `docs/PLAN.md` |
 | Ponui example scenario on lidar | uavrt_sim `scenarios/example-ponui.yaml` | forces GLO-30 today |

@@ -16,9 +16,9 @@ dependencies = [
   "pyproj>=3.6",
   "rasterio>=1.3",
   # The propagation model, maps and viewer, split out on 2026-12-15 (public repository). Pinned
-  # to the commit 31b2c43 on main (fading and shadowing, 2026-12-16), until the tag v0.2.0. Change the
+  # to release v0.2.0 (fading and shadowing, batched link; 2026-12-16). Change the
   # pin only as the coordinator, after rerunning the validation (docs/INTERFACES.md section 12).
-  "rf_prop[viz] @ git+https://github.com/dynamic-and-active-systems-lab/rf_prop@31b2c43d3693f9ed0b7a909e9db19b28852e0654",
+  "rf_prop[viz] @ git+https://github.com/dynamic-and-active-systems-lab/rf_prop@v0.2.0",
   # Signal volume and section files are rf_prop's; validation scripts read them with xarray.
   "xarray>=2024.1",
   # Figures in the validation report.
