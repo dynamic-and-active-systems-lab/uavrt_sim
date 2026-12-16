@@ -1,0 +1,172 @@
+\part{The ground}
+
+\section{Reflection from the ground}
+
+\subsection{The ground as a lossy material}
+
+To a radio wave, soil is a dielectric with loss. It is described by a complex relative permittivity,
+\[
+\varepsilon = \varepsilon' - j\varepsilon'' = \varepsilon_r - j\frac{\sigma}{\omega\varepsilon_0},
+\]
+where $\varepsilon_r$ says how much the material polarizes (stores energy) and the conductivity $\sigma$ says how much it dissipates. If that looks familiar, it should: it is the electrical twin of a viscoelastic material's complex modulus $E^* = E' + jE''$, storage plus loss. The ratio $\varepsilon''/\varepsilon'$ is a loss tangent, exactly as $E''/E'$ is.
+
+The code takes ground constants from ITU-R P.527-6, which gives physical models for water and for soil as a function of texture and moisture. At 173.9~MHz:
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Ground type (P.527-6) & $\varepsilon_r$ & $\sigma$ (S/m) & loss tangent \\
+\midrule
+wet ground (Cumbria's setting) & 29.4 & 0.047 & 0.16 \\
+medium dry ground & 14.9 & 0.032 & 0.22 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Inside wet soil the wavelength is shorter by $\sqrt{\varepsilon_r}\approx 5.4$, and the wave dies out within a few meters. What matters for us is not the inside but the boundary: how much comes back, and with what phase.
+
+\subsection{Fresnel coefficients: an impedance mismatch}
+
+When a wave on a string meets a junction with a heavier string, part of it reflects. The reflected amplitude is set by the mismatch in impedance, and its sign by which side is stiffer. The ground does the same to a radio wave. Matching the tangential fields on both sides of the surface (the boundary conditions) gives the Fresnel reflection coefficients. With the grazing angle $\psi$ measured up from the ground (ITU-R P.527-6 equations 91 and 92, in the code's sign convention):
+\begin{align*}
+\Gamma_h &= \frac{\sin\psi - \sqrt{\varepsilon - \cos^2\psi}}{\sin\psi + \sqrt{\varepsilon - \cos^2\psi}}, &
+\Gamma_v &= \frac{\varepsilon\sin\psi - \sqrt{\varepsilon - \cos^2\psi}}{\varepsilon\sin\psi + \sqrt{\varepsilon - \cos^2\psi}}.
+\end{align*}
+Subscript $h$ is for a field parallel to the ground (horizontal polarization), $v$ for a field in the vertical plane of incidence.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig/fresnel.pdf}
+\caption{Reflection from wet ground at 173.9~MHz, magnitude and phase, from \texttt{models/tworay.py}.}
+\label{fig:fresnel}
+\end{figure}
+
+Read figure~\ref{fig:fresnel} from the left. At grazing incidence ($\psi\to 0$) both coefficients go to exactly $-1$: the ground is a perfect mirror that flips the sign. From there the two polarizations part company.
+\begin{itemize}
+\item \textbf{Horizontal}: $\Gamma_h$ stays near $-1$ in phase, and its magnitude falls only slowly, to 0.69 straight down. The ground always reflects most of a horizontal field, with its sign flipped.
+\item \textbf{Vertical}: $|\Gamma_v|$ plunges to almost nothing (0.04) at a grazing angle of about $10.4^\circ$, and its phase swings by about $180^\circ$, from $-180^\circ$ to near $0^\circ$. Above that angle the reflection is weak and in phase.
+\end{itemize}
+
+The dip for vertical polarization is the pseudo-Brewster angle (``pseudo'' because the loss keeps it from reaching zero). The physical picture is neat: the incoming wave sets the charges in the ground oscillating, and those oscillating charges radiate the reflected wave. At the Brewster angle the direction of the reflected wave lies along the axis of those induced dipoles, and a dipole does not radiate along its own axis (section 4). There is nothing to reflect. Horizontal fields drive the charges parallel to the surface, which never points along a reflected ray, so they have no Brewster angle.
+
+\begin{keybox}
+\textbf{Keep.} Ground is a lossy dielectric (a complex permittivity, like a complex modulus). Reflection is an impedance mismatch. At grazing incidence everything reflects with a sign flip. Horizontal fields keep reflecting strongly at all angles; vertical fields almost stop reflecting near $10^\circ$.
+\end{keybox}
+
+\section{Two rays, and the law of the grazing angle}
+
+\subsection{The method of images}
+
+Over flat ground, the drone receives two waves from the tag: the direct ray, and a ray that bounces off the ground. The reflected ray looks as if it came from an image of the tag mirrored below the surface, the same trick as the method of images in potential flow, heat conduction or electrostatics: replace the boundary by a mirrored source and the boundary condition takes care of itself. The image is weighted by $\Gamma$.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[scale=0.62,font=\scriptsize,>=Stealth]
+\fill[gray!12] (-0.5,0) rectangle (8.5,-2.4);
+\draw[thick] (-0.5,0)--(8.5,0) node[above left]{ground};
+\coordinate (T) at (0,0.5); \coordinate (I) at (0,-0.5); \coordinate (R) at (7.5,3.2);
+\fill (T) circle (2pt) node[left]{tag, $h_t$};
+\draw[dashed] (I) circle (2pt) node[left]{image, $-h_t$};
+\fill (R) circle (2pt) node[above]{drone, $h_r$};
+\draw[->,thick] (T)--(R) node[midway,above,sloped]{direct, $r_1$};
+\coordinate (P) at ($(I)!0.135!(R)$);
+\draw[->,thick] (T)--(P);
+\draw[->,thick] (P)--(R) node[pos=0.6,below,sloped]{reflected, $r_2$};
+\draw[dashed,gray] (I)--(P);
+\draw (P)++(0.9,0) arc (0:22:0.9); \node at ($(P)+(1.25,0.2)$) {$\psi$};
+\draw[<->] (0,-1.9)--(7.5,-1.9) node[midway,below]{ground distance $d$};
+\end{tikzpicture}
+\caption{Two rays over flat ground. The reflected ray is the straight line from the image.}
+\end{figure}
+
+From the geometry,
+\[
+r_1 = \sqrt{d^2 + (h_r - h_t)^2},\qquad r_2 = \sqrt{d^2 + (h_r + h_t)^2},\qquad \tan\psi = \frac{h_t + h_r}{d}.
+\]
+The two fields add as phasors. Relative to free space over the direct path,
+\begin{equation}
+\frac{E}{E_\text{fs}} = g_d + \Gamma(\psi)\, g_r \frac{r_1}{r_2}\, e^{-jk\Delta},\qquad \Delta = r_2 - r_1 = \frac{4h_t h_r}{r_1 + r_2}\approx \frac{2h_t h_r}{d},
+\label{eq:tworay}
+\end{equation}
+where $g_d$ and $g_r$ are the drone antenna's amplitude gains toward the direct and the reflected ray (they differ, because the two rays arrive from different angles). This is ITU-R P.528-5's two-ray sum on a flat earth, and it is the near model. Its loss is free space over $r_1$ minus $20\log|E/E_\text{fs}|$. There are no fitted constants in it.
+
+\subsection{The textbook story: lobes and the breakpoint}
+
+For antennas well above the ground, say a 1.5~m tag on a stake, the path difference $\Delta$ sweeps through many wavelengths as the drone moves, and the two rays alternately add and cancel. The signal has lobes and deep nulls with distance and with height (the gray curve in figure~\ref{fig:tworay}). Beyond the last lobe, at the breakpoint distance
+\[
+d_b \approx \frac{4h_t h_r}{\lambda},
+\]
+the path difference becomes small, $\Gamma\to -1$, and the two rays nearly cancel. Expanding $1 - e^{-jk\Delta}\approx jk\Delta$ gives $|E/E_\text{fs}|\approx 2kh_th_r/d$, and with free space's own $1/d$ the received power falls as
+\[
+P_r \propto \frac{h_t^2 h_r^2}{d^4}.
+\]
+That is 40~dB per decade, two poles instead of one. The ground has turned a first-order roll-off into a second-order one.
+
+\subsection{Our case: the tag is in the dirt}
+
+Our tags are a few centimeters off the ground. For a 5~cm tag and the drone at 60~m, $d_b = 4\times 0.05\times 60/1.724 = 7$~m. The drone is always beyond the breakpoint. There are no lobes at any height a drone flies: the first null for a 5~cm tag at 100~m range is about 2~km up. That changes the character of the problem, and it is worth deriving what happens instead, because it is the single most useful thing in this booklet.
+
+Take horizontal polarization (our tags lie flat) and moderate grazing angles. For a tag this low, $r_1/r_2\approx 1$ and $k\Delta$ is small: $\Delta \approx 2h_t\sin\psi$, so $e^{-jk\Delta}\approx 1 - j\,2kh_t\sin\psi$. The ground's reflection is close to $-1$, and from the Fresnel formula, with $\varepsilon$ real and not too small,
+\[
+1 + \Gamma_h = \frac{2\sin\psi}{\sin\psi + \sqrt{\varepsilon - \cos^2\psi}}\approx \frac{2\sin\psi}{\sqrt{\varepsilon - 1}} .
+\]
+Put both into equation~(\ref{eq:tworay}) (ignoring the antenna for the moment):
+\begin{equation}
+\frac{E}{E_\text{fs}} \approx 1 + \Gamma_h\,(1 - j2kh_t\sin\psi) \approx 2\sin\psi\left[\frac{1}{\sqrt{\varepsilon - 1}} + j\,kh_t\right].
+\label{eq:grazing}
+\end{equation}
+This is the \textbf{law of the grazing angle}. Everything about the ground and the tag's height sits in the bracket, a constant; all the geometry is in $\sin\psi$, which is just the elevation angle of the drone as seen from the tag. Squaring,
+\[
+\left|\frac{E}{E_\text{fs}}\right|^2 \approx 4\sin^2\psi\left[\frac{1}{\varepsilon - 1} + (kh_t)^2\right].
+\]
+Check it against the code. At 100~m and 60~m up, $\sin\psi = 0.51$; wet ground gives $1/(\varepsilon-1) = 0.035$; a 5~cm tag gives $(kh_t)^2 = 0.033$. The formula says $-11.4$~dB relative to free space; the full two-ray code says $-11.9$~dB. Two lessons fall out:
+
+\begin{enumerate}
+\item \textbf{The tag's height and the ground's permittivity matter about equally, and both are constants.} At 5~cm the two terms in the bracket are the same size. A tag at 10~cm would be 3.9~dB louder; one at 2~cm, 2.3~dB quieter. We will never know either within a factor of two, but both fold into the tag's effective power, since the bracket does not change along a flight.
+\item \textbf{All the geometry is the elevation angle.} Power relative to free space goes as $\sin^2\psi$, and free space itself goes as $1/r^2$. With $\sin\psi = h/r$,
+\[
+P_r \propto \frac{\sin^2\psi}{r^2} = \frac{h^2}{r^4}.
+\]
+\end{enumerate}
+
+That last line has consequences for flight planning. At a fixed ground distance $d$, the function $h^2/(d^2+h^2)^2$ is largest at $h = d$, an elevation of $45^\circ$. The full two-ray code agrees: with an isotropic receiver the best height over a horizontally polarized tag is at $43^\circ$, at both 100 and 300~m. The hanging dipole loses gain looking down, which pulls the best angle lower: $32^\circ$ with the dipole. For a vertically polarized tag the best angles are $28^\circ$ isotropic and $20^\circ$ with the dipole, because $\Gamma_v$ goes weak and positive above its Brewster angle and stops cancelling the direct ray.
+
+And at long range, where $h\ll d$, $P_r\propto h^2/d^4$: 12~dB lost for every doubling of distance, 6~dB gained for every doubling of height. Climbing always helps at range, until the angle gets steep.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig/tworay.pdf}
+\caption{Two-ray gain relative to free space, drone 60~m up, wet ground. A 5~cm horizontal tag (solid) runs 12 to 30~dB below free space and falls smoothly; a 5~cm vertical tag (dashed) stays near free space until the grazing angle drops below the Brewster angle; a 1.5~m tag (gray) shows the textbook lobes.}
+\label{fig:tworay}
+\end{figure}
+
+\subsection{Horizontal against vertical}
+
+Figure~\ref{fig:tworay} shows how much the polarization matters. At 100, 300 and 1,000~m, the 5~cm horizontal tag is $-11.9$, $-19.8$ and $-29.9$~dB from free space; the vertical tag is $+3.4$, $+0.3$ and $-6.0$~dB. Polarization matters more than ground type. A tag that the animal holds upright (a collar whip sticking up) is a different radio from one lying flat, by 15 to 25~dB. That is one reason two real tags placed the same day differed by 8.7~dB in fitted power.
+
+\subsection{What two-ray leaves out}
+
+\begin{itemize}
+\item \textbf{The surface wave.} With $h_t\to 0$ and $\Gamma\to -1$ the space waves cancel and a third contribution, a wave guided along the surface, is no longer negligible. It decays quickly with distance at VHF over lossy ground and is left out; for a tag exactly on the ground the two-ray answer is set by $1+\Gamma$ and is finite.
+\item \textbf{Roughness.} A surface reflects like a mirror only if its bumps are small compared with $\lambda/(8\sin\psi)$, the Rayleigh criterion: about 0.4~m at $30^\circ$. Grass is smooth; boulders and tussocks are not. Rough ground scatters some of the reflection, which weakens the cancellation and adds to the random part.
+\item \textbf{Vegetation and curvature.} Treated separately (sections 13 and 9).
+\end{itemize}
+
+\begin{keybox}
+\textbf{Keep.} Two rays: direct plus image. For a tag in the dirt there are no lobes; instead, \emph{received power relative to free space goes as $\sin^2$ of the elevation angle}, times a constant set by ground and tag height. So $P\propto h^2/r^4$; best at about $45^\circ$ isotropic, about $32^\circ$ with our hanging dipole; at range, $-12$~dB per doubling of distance, $+6$~dB per doubling of height. Horizontal and vertical tags differ by 15 to 25~dB.
+\end{keybox}
+
+\section{Ground that is not flat}
+
+Real ground slopes. If the tag lies on a hillside and the drone is downhill, the reflecting surface is tilted relative to the line between them, and a flat-earth two-ray model gets the grazing angle wrong. The fix (pull request \#19) is a coordinate rotation.
+
+The code samples the terrain profile between the tag and the drone, fits a straight line by least squares (the same fit ITU-R P.1812 uses for its smooth-earth surface), and puts the reflecting plane through the tag's ground point with that slope $\alpha$. In the vertical plane containing the path, the drone's position $(x, z)$ relative to the tag's ground point is rotated into the plane's frame:
+\[
+h' = z\cos\alpha - x\sin\alpha,\qquad x' = x\cos\alpha + z\sin\alpha,
+\]
+and the two-ray model runs in the primed frame, with heights measured perpendicular to the plane. The drone antenna's gain is still looked up in world angles (the antenna hangs plumb, not perpendicular to the hill), so the code converts back before asking the pattern.
+
+The effect is what intuition says. Downhill of a tag on a slope, the drone sees the tag at a steeper angle relative to the ground plane than relative to the horizon, so the grazing-angle law gives more signal; uphill, less. On Hazel's dropped collar, on a $34^\circ$ slope in Cumbria, the residuals with the drone uphill and downhill of the collar differ by a median 1.6~dB with the sloped plane: the first test of it on steep ground.
+
+The limit is that the plane tilts only along the path. A tag in the bottom of a gully, or on a side slope, has ground that the model does not see.
+
+\begin{keybox}
+\textbf{Keep.} The near model's ground is a plane through the tag, tilted to the least-squares slope along the path; heights are measured perpendicular to it. It passed its first steep-slope test (1.6~dB uphill against downhill). Cross-slopes and gullies are not modeled.
+\end{keybox}

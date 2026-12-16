@@ -1,0 +1,131 @@
+\part{The assembled model}
+
+\section{The blend}
+
+We have two models, each good in its own range. Two-ray is right close in, where the ground reflection dominates and terrain hardly matters, but it knows nothing about a ridge. P.1812 knows about ridges but was never meant for a transmitter lying on the ground 100~m away. Somewhere they must hand over.
+
+Switching at a fixed distance would put a step in the loss. You know what an optimizer does with a step in a plant model: it finds it. A path planner would learn that crossing 300~m produces a jump in signal and exploit a feature that exists only in the code. The fix is the one you would use for gain scheduling: interpolate smoothly across a band. With $s = (d - 250\ \text{m})/(250\ \text{m})$ clipped to $[0, 1]$, the far model's weight is the smoothstep polynomial
+\[
+w = 3s^2 - 2s^3,
+\]
+and the blended loss, in decibels, is
+\[
+L_\text{blend} = (1 - w)\,L_\text{near} + w\,L_\text{far}.
+\]
+Smoothstep has zero slope at both ends, so neither the loss nor its derivative with distance jumps: the blend is $C^1$. The weight depends on distance only, never on anything random, so a seeded run repeats exactly.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig/blend.pdf}
+\caption{The far model's weight, from \texttt{models/blend.py}: 0 inside 250~m, 1 beyond 500~m.}
+\end{figure}
+
+A blend can hide disagreement: if the two models differ by 20~dB at 400~m, the result is a smooth ramp between two wrong answers. So the code logs both losses and their difference for every evaluation. That is how the clutter mistake was found: P.1812 sat 38~dB above the two-ray model beyond the blend at Graythwaite. With clutter off the median difference is 4.2~dB.
+
+\begin{keybox}
+\textbf{Keep.} Near and far are cross-faded in dB over 250--500~m with smoothstep, so the loss is $C^1$ in distance. Both models are logged; their difference is the diagnostic.
+\end{keybox}
+
+\section{Vegetation over the tag}
+
+A tag under a bush or a forest canopy loses some signal in the leaves. ITU-R P.833 (attenuation in vegetation) models a terminal inside woodland by
+\[
+A = A_m\left[1 - e^{-d\gamma/A_m}\right]\ \text{dB},
+\]
+where $d$ is the length of the path inside the vegetation, $\gamma$ the loss per meter for short paths, and $A_m$ the maximum. You will recognize the shape: it is a first-order step response, with path length playing the role of time. For short paths the loss grows linearly, $A\approx\gamma d$; for long ones it saturates at $A_m$, because beyond some depth the signal arrives by scattering over the top and around the sides rather than straight through. The ``length constant'' is $A_m/\gamma$.
+
+The defaults are P.833's: $\gamma = 0.04$~dB/m (its one table entry near VHF) and $A_m = 1.37 f^{0.42}$ with $f$ in MHz, which is 12.0~dB at 173.9~MHz. The length constant is then 300~m, so in practice the loss stays in the linear part.
+
+The geometry is the model's own. The direct ray from the tag toward the drone, at elevation $e$, leaves the vegetation either through the top after $(h_\text{canopy} - h_t)/\sin e$ or through the side after $\text{extent}/\cos e$; $d$ is the shorter. So the loss depends on angle: low angles go through more vegetation.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig/cover.pdf}
+\caption{Loss at the tag against the drone's elevation, with P.833's default constants (\texttt{models/cover.py}).}
+\end{figure}
+
+It is in the code, but the evidence so far says it does not help. Task w2-6 fitted it per tag on the Cumbria surveys and tested on the range line: no improvement. What the data showed instead is a loss that depends on \emph{direction}, not elevation. Tag B was heard 11~dB more strongly from the north than from the south. Your photographs explained it: the whip lay under the edge of a rock slab leaning over it from the south-southeast. A cover model that depends only on elevation cannot produce that. The contract therefore allows the cover model only where a site measurement supports it, and the plan treats the tag's surroundings as a per-tag random term that depends on direction (section 16).
+
+\begin{keybox}
+\textbf{Keep.} P.833's vegetation loss is a first-order saturation in path length through the leaves, and it depends on angle. It did not improve the Cumbria fit. The real effect at the tag is direction-dependent (rocks, roots), about 10~dB, and will be a random per-tag term.
+\end{keybox}
+
+\section{One link, worked end to end}
+
+Here is the whole model at work, computed from the code with the Cumbria validation scenario. The tag is tag B (5~cm up, horizontal, EIRP guessed at $-20$~dBm, polarization loss 10~dB, cable 1~dB). The drone flies out from it on a bearing of $109^\circ$, holding 60~m above the ground below it, with the hanging dipole. Lidar terrain.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+Distance & Ground & Near & Far & Weight & $P_\text{rx}$ \\
+(m) & (m asl) & (dB) & (dB) & $w$ & (dBm) \\
+\midrule
+10 & 119 & 66.3 & --- & 0 & $-97.3$ \\
+40 & 111 & 62.8 & --- & 0 & $-93.8$ \\
+100 & 102 & 68.0 & --- & 0 & $-99.0$ \\
+220 & 96 & 79.3 & --- & 0 & $-110.3$ \\
+340 & 107 & 85.5 & 87.6 & 0.31 & $-117.1$ \\
+460 & 107 & 90.9 & 90.6 & 0.93 & $-121.6$ \\
+580 & 102 & 95.6 & 92.8 & 1 & $-123.8$ \\
+700 & 86 & 100.3 & 94.5 & 1 & $-125.5$ \\
+820 & 42 & 109.2 & 110.1 & 1 & $-141.1$ \\
+940 & 39 & 107.7 & 113.9 & 1 & $-144.9$ \\
+1420 & 39 & 109.6 & 110.1 & 1 & $-141.1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig/line.pdf}
+\caption{The same line: near model, far model, and the blended result with every loss, relative to the tag's EIRP. The blend band is shaded.}
+\end{figure}
+
+Things to see in it:
+\begin{itemize}
+\item \textbf{Closer is not always louder.} At 10~m the drone is $80^\circ$ above the tag, in the hanging dipole's null ($-15$~dB). At 40~m the signal is 3.5~dB stronger. The data over tag B say the real null is shallower than this.
+\item \textbf{The grazing-angle law.} From 100 to 580~m the near loss rises 27.6~dB over a factor of 5.8 in distance: 10.9~dB per doubling, close to the 12~dB the $h^2/d^4$ law predicts, with the terrain's undulation adding to it.
+\item \textbf{The blend.} At 340 and 460~m the two models agree to about 2~dB, so the blend hardly matters on this line.
+\item \textbf{Terrain.} Past 700~m the ground drops to the shore of Windermere (39~m above sea level). The drone, following the ground at 60~m, ends up about 20~m below the tag's own ground, and the path runs down over the shoreline slope. The loss jumps 15~dB between 700 and 820~m. Both models see it here, the near one through its tilted plane and the far one by diffraction; on a ridge that hides the tag only P.1812 would.
+\end{itemize}
+
+\subsection{From power to signal-to-noise}
+
+The noise floor measured at Cumbria was about $-158$~dBm/Hz. The floor set by physics, thermal noise at room temperature, is $kT = -174$~dBm/Hz, so the real floor was 16~dB above it: the receiver's own noise plus man-made, galactic and drone noise, which at VHF often exceed the receiver's. The detector integrates over windows of about 30~ms, an effective bandwidth of roughly $1/30\ \text{ms}\approx 33$~Hz, so the noise in one window is about $-158 + 15 = -143$~dBm. Then:
+\begin{itemize}
+\item at 100~m, $P_\text{rx} = -99$~dBm gives an SNR of about 44~dB;
+\item at 580~m, about 19~dB;
+\item at 940~m, about $-2$~dB in one pulse. The detector adds the energy of $K$ pulses at their expected times (K = 3 in our runs), which buys up to $10\log K\approx 5$~dB, and fading moves any one pulse by many decibels either way.
+\end{itemize}
+These absolute numbers rest on the guessed EIRP and polarization loss. The validation tested shape, not level, as the next section explains.
+
+\begin{keybox}
+\textbf{Keep.} In one line over tag B: $-97$~dBm overhead (in the null), $-99$ at 100~m, $-124$ at 580~m, $-145$ past a shoreline at 940~m. About 11~dB per doubling of distance on open ground. Noise $-158$~dBm/Hz, 16~dB above thermal; SNR about 44~dB at 100~m and near 0~dB at 1~km per pulse.
+\end{keybox}
+
+\section{What the field data said}
+
+The validation report compared the model with every flight where a tag's true position is known: three surveys at three heights over two tags at Graythwaite, a range line out to 1.1~km, a long-range flight at 1.6 to 2.2~km, two found kiwi on Ponui and Hazel's dropped collar on a $34^\circ$ slope.
+
+\subsection{What could and could not be tested}
+
+The tags' transmit power is unknown. So every comparison fits one constant offset per tag (per kind of flight) and compares the \emph{shape} of the measurements with the model: how the signal changes with distance, height and direction. Absolute level was never tested.
+
+\subsection{Results}
+
+\begin{itemize}
+\item \textbf{The trend is right.} After one offset per tag, the two-ray model's median residual stays within $\pm 2$~dB in every distance band from 50 to 500~m. The three survey heights (61, 91 and 122~m above take-off) agree to 0.3~dB, so the model gets the change with height right, which is the grazing-angle law at work.
+\item \textbf{The scatter is 3.5 to 6~dB.} The typical deviation about the model (the median absolute deviation, MAD) is 3.5 to 4~dB on the surveys, 3.7 to 4.9~dB for the found tags, up to 5.8~dB on the range line. As a normal-equivalent standard deviation, 5.4 to 7.3~dB.
+\item \textbf{But the scatter is not Gaussian.} 10 to 18\% of pulses are more than 10~dB off, with a heavier low tail: deep fades.
+\item \textbf{Geometry decides the signal within 1~km.} The two rays and the receiving antenna do most of the work. P.1812 changed little once clutter was off the path.
+\item \textbf{Clutter on the path was wrong} by 20 to 40~dB, and is off (section 10).
+\item \textbf{Tags differ.} Two test tags placed the same day differ by 8.7~dB in fitted power: transmitter, antenna orientation, burrow. Effective power must be estimated per tag.
+\item \textbf{Direction matters at the tag.} Tag B: 11~dB north against south, from the rock slab.
+\item \textbf{The null overhead is shallower} than the ideal dipole's.
+\item \textbf{Beyond 1~km, open.} At 2~km every model predicted too little signal, by 7~dB (current model) to 17~dB (two-ray alone), but only if the tags kept their power after switching to mortality mode, which is unknown. Paths blocked by terrain, where P.1812 should matter most, are hardly in the data.
+\end{itemize}
+
+\subsection{What it means}
+
+The model is good enough to build the simulator on within what was tested: drone 30 to 120~m above the ground, tags within about 1~km, mostly open paths, two sites, five tags. What remains is not an error a better map can fix. It is randomness the simulator must add: pulse-to-pulse fading with a deep tail, slower shadowing correlated over tens of meters, and a per-tag, direction-dependent term of about 10~dB.
+
+\begin{keybox}
+\textbf{Keep.} Shape validated, level not. Median within $\pm 2$~dB to 500~m; heights agree to 0.3~dB; MAD 3.5--6~dB with a heavy low tail. Effective power differs by tag (8.7~dB between two). Direction at the tag can be worth 10~dB. Beyond 1~km and behind ridges, untested.
+\end{keybox}

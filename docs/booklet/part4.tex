@@ -1,0 +1,134 @@
+\part{Terrain}
+
+\section{Diffraction and Fresnel zones}
+
+\subsection{Where the energy actually travels}
+
+Rays are a convenient fiction. Huygens' principle says every point on a wavefront acts as a new source, and the field at the receiver is the sum of contributions from the whole wavefront. Most of those contributions cancel each other. The ones that do not come from a region around the straight line, bounded by the points where the path through them is half a wavelength longer than the direct path. That region is an ellipsoid with the tag and the drone at its foci, the \textbf{first Fresnel zone}. Its radius at a point $d_1$ from one end and $d_2$ from the other (with $d = d_1 + d_2$) is
+\[
+r_F = \sqrt{\frac{\lambda d_1 d_2}{d}}.
+\]
+At 174~MHz the zone is fat: 14.7~m across the middle of a 500~m path, 29~m at the middle of a 2~km path. The working rule is that if about 60\% of the first zone is clear of terrain, the path behaves like free space. An obstacle that pokes into the zone costs signal even if the straight line clears it; a ridge that blocks the straight line still lets some through.
+
+Think of it as spatial filtering. A wave cannot carry detail finer than about its wavelength, and an obstacle cannot cast a shadow sharper than its Fresnel zone. At 1.7~m wavelength, hills cast soft shadows.
+
+\subsection{The knife edge}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[scale=0.62,font=\scriptsize,>=Stealth]
+\fill (0,0.4) circle (2pt) node[left]{tag};
+\fill (8,1.2) circle (2pt) node[right]{drone};
+\draw (0,0.4)--(8,1.2);
+\fill[gray!35] (3,-0.6)--(3.25,1.75)--(3.5,-0.6)--cycle;
+\draw[<->] (3.6,0.7)--(3.6,1.75) node[midway,right]{$h$};
+\draw[dashed,gray] (4,0.8) ellipse (4.05 and 0.75);
+\draw[<->] (0,-1.0)--(3.25,-1.0) node[midway,below]{$d_1$};
+\draw[<->] (3.25,-1.0)--(8,-1.0) node[midway,below]{$d_2$};
+\end{tikzpicture}
+\caption{A single sharp obstacle (a knife edge) rising $h$ above the straight line. The dashed ellipse suggests the first Fresnel zone.}
+\end{figure}
+
+The simplest diffraction problem has an exact solution: a single thin edge rising a height $h$ above the straight line. The answer depends only on one dimensionless number, the height in units of the local Fresnel zone,
+\[
+\nu = h\sqrt{\frac{2}{\lambda}\left(\frac{1}{d_1}+\frac{1}{d_2}\right)},
+\]
+and ITU-R P.526 gives a close approximation to the loss:
+\[
+J(\nu) \approx 6.9 + 20\log\left(\sqrt{(\nu - 0.1)^2 + 1} + \nu - 0.1\right)\ \text{dB},\qquad \nu > -0.78.
+\]
+An edge just touching the line ($\nu = 0$) costs 6~dB, half the amplitude. An edge well above it costs about $13 + 20\log\nu$~dB, so a ridge rising 20~m above the line at the middle of a 1~km path ($\nu = 1.4$) costs about 16~dB, not infinity. An edge well below the line costs nothing.
+
+\subsection{Many edges: Bullington}
+
+Real terrain is not one edge. Bullington's method (1947), which P.1812 uses, replaces the whole profile by a single equivalent knife edge. From each end draw the steepest line that still clears every point of the terrain; where the two lines cross is the equivalent edge, and $J(\nu)$ for it is the loss. It is crude (it undercounts the loss of several separate ridges) but it is smooth and monotone in the geometry, which matters for us: a planner should not find a cliff in the loss surface that the physics does not have.
+
+\begin{keybox}
+\textbf{Keep.} Energy travels in the first Fresnel zone, about 15~m across at 500~m and 30~m at 2~km at our frequency. Obstructions are measured in Fresnel-zone units, $\nu$. A grazing edge costs 6~dB; each tenfold increase in $\nu$ about 20~dB more. Bullington reduces a profile to one equivalent edge.
+\end{keybox}
+
+\section{A curved earth and a bending atmosphere}
+
+The air's refractive index $n$ falls with height, by about 40 parts in a million per kilometer (radio engineers write $N = (n-1)\times 10^6$ and quote the lapse rate $\Delta N\approx 40$~N-units/km). A ray traveling horizontally bends down, toward the denser air, following the curve of the earth a little. The standard trick is to straighten the rays and enlarge the earth instead: an effective earth radius
+\[
+a_e = k\, a,\qquad k = \frac{157}{157 - \Delta N}\approx \frac{4}{3},\qquad a_e\approx 8{,}500\ \text{km}.
+\]
+P.1812 takes $\Delta N$ and the sea-level refractivity from the ITU's maps for each site; the code passes them in.
+
+How much does curvature matter for us? The earth's bulge at the middle of a path is about $d_1d_2/(2a_e)$: 6~cm at the middle of a 2~km path, 1.5~m at 10~km. At our ranges the earth is flat and the terrain is everything. Curvature and refraction become important beyond 10~km or so, which is part of why the terrain models were built for longer paths than ours.
+
+\begin{keybox}
+\textbf{Keep.} Refraction makes the earth look 4/3 as large. Its bulge is centimeters at our ranges. Terrain, not curvature, decides our far field.
+\end{keybox}
+
+\section{ITU-R P.1812 in one sitting}
+
+\subsection{What it is}
+
+ITU-R P.1812 is the International Telecommunication Union's method for predicting the loss along a specific terrain path, from 30~MHz to 6~GHz, for paths of 250~m to 3,000~km, with terminals at least 1~m above the ground. It is the regulator's model: what spectrum authorities use to decide whether a transmitter will interfere with another. We run the eighth edition (09/2025) through Py1812, the Python translation of the ITU's own reference code, and the wrapper checks it against the ITU's published validation examples. Our code converts units and nothing else; every loss number comes from the reference implementation.
+
+It takes a terrain profile (distance, ground height and optionally clutter height at each point), the frequency, the terminal heights, the polarization, the radio climate and two percentages, and returns the basic transmission loss between isotropic antennas.
+
+\subsection{What is inside}
+
+P.1812 computes several mechanisms and combines them so that the total is smooth in the inputs.
+\begin{enumerate}
+\item \textbf{Line of sight}: free-space loss, with small corrections for multipath and atmospheric focusing that depend on the time percentage.
+\item \textbf{Diffraction}, by the \emph{delta-Bullington} method. Bullington's single-edge loss over the real profile is good at capturing terrain detail but poor for a smooth curved earth, where a proper spherical-earth diffraction solution is known. Delta-Bullington takes the best of both:
+\[
+L_d = L_\text{Bull}(\text{real profile}) + \max\left\{L_\text{sph} - L_\text{Bull}(\text{smooth profile}),\ 0\right\},
+\]
+that is, Bullington on the real terrain plus the amount by which the exact smooth-earth answer exceeds Bullington's answer on a smooth fit of the same terrain. It is a correction term in the same spirit as adding a model-error term to a simplified plant.
+\item \textbf{Tropospheric scatter} and \textbf{anomalous propagation} (ducting and reflection from atmospheric layers): mechanisms that matter beyond the horizon, at tens to hundreds of kilometers, and for small time percentages. At our ranges they are negligible next to the others.
+\item \textbf{Location variability}: a log-normal spread for the loss exceeded at a given percentage of locations.
+\item \textbf{Clutter} at the ends, as representative heights of trees or buildings.
+\end{enumerate}
+
+\subsection{The two percentages, and not counting twice}
+
+P.1812 answers ``what loss is not exceeded for $p$\% of the time and $p_L$\% of locations?''. Those are quantiles of two distributions: time variation from the atmosphere, and location variation from everything the profile does not resolve. We call it with both at 50\%, the medians. The location variability is the same physical thing as our shadowing (section 16), and the simulator adds that itself, with its own spatial correlation. Asking P.1812 for anything other than the median would count the same randomness twice, like adding process noise both in the plant and again at the sensor.
+
+\subsection{How we feed it}
+
+\begin{itemize}
+\item \textbf{The profile}: ground heights every 10~m (or a quarter of the distance, for short paths) along the geodesic from the tag to the point under the drone (section 11).
+\item \textbf{Polarization}: horizontal for tags lying down, as in the near model.
+\item \textbf{Climate}: inland; refractivity from the site.
+\item \textbf{Tags below 1~m}: P.1812 is not defined there. The code evaluates it with the tag at 1~m and then subtracts the two-ray model's own difference between 1~m and the real height, a height-gain correction taken from the physics that is defined there.
+\item \textbf{Clutter on the path}: off by default since the validation, for a reason worth a paragraph.
+\end{itemize}
+
+\subsection{The clutter mistake}
+
+The site file for Graythwaite originally said ``forest, 15~m high'' at every lidar point. P.1812 treats clutter as raised ground at the points between the ends. With every point raised 15~m, every path from a tag on the forest floor began inside a 15~m wall, and the model predicted 20 to 40~dB too little signal beyond the blend distance. That is not what a drone sees. From 60~m up, the path from the tag leaves the canopy within a few meters and is clear from there, which is exactly what the two-ray model assumes and why it matched the data. The fix was to take clutter off the path and treat vegetation as a loss at the tag (section 13), applied along the direct ray. With clutter off, P.1812 and the two-ray model differ by a median 4.2~dB where both apply. At our ranges P.1812 over bare ground adds little to the two-ray answer; it is kept for paths that terrain actually blocks.
+
+\begin{keybox}
+\textbf{Keep.} P.1812 is the ITU's regulatory terrain-path model, run through the ITU's own reference code. Diffraction is delta-Bullington: Bullington on the real profile plus a smooth-earth correction. We ask for medians (50\%, 50\%) because shadowing is added separately. Tags below 1~m get a two-ray height correction. Clutter on the path was a 20--40~dB mistake and is off.
+\end{keybox}
+
+\section{Terrain data and heights}
+
+\subsection{Bare earth and surface models}
+
+Two kinds of elevation data feed the model.
+\begin{itemize}
+\item \textbf{Lidar digital terrain models}, 1~m resolution, bare ground with trees and buildings removed: the Environment Agency's for England, LINZ's for New Zealand, the US Geological Survey's 3DEP (incomplete). Best near the tag, where the slope under the reflection point matters.
+\item \textbf{Copernicus GLO-30}, 30~m, global, a \emph{surface} model: it includes the tops of trees and buildings. It is what TagTracker and QGroundControl use, so heights match what the operator sees.
+\end{itemize}
+Each site lists the sources it has, and each scenario chooses the order. A surface model already contains the trees, so the code never adds clutter on top of a GLO-30 point.
+
+\subsection{Sampling the profile}
+
+The far model needs ground heights along the path. The code samples every 10~m along the geodesic, or every quarter of the distance on short paths. This is a Nyquist question: the sampling must be fine enough to catch a ridge that matters, and a ridge narrower than a Fresnel zone matters less than its height suggests. Ten meters is well below the Fresnel-zone scale at our ranges.
+
+\subsection{Which ``height''?}
+
+Three heights get confused, and the confusion bit us once already.
+\begin{itemize}
+\item \textbf{Above mean sea level}: elevation data use the EGM2008 geoid; GPS reports height above the WGS84 ellipsoid, which differs from the geoid by tens of meters depending on location. The code converts.
+\item \textbf{Above take-off}: what the drone holds and what the 120~m legal limit is usually checked against.
+\item \textbf{Above the ground below the drone}: what the volume maps use as their vertical axis. Over falling ground the drone climbs above the ground below it; at Graythwaite the 400~ft flight reached 168~m above the ground beneath it. That is why the volume's default heights should extend above 120~m.
+\end{itemize}
+
+\begin{keybox}
+\textbf{Keep.} Lidar bare-earth near the tag; GLO-30 (a surface model with trees in it) where lidar is missing or to match TagTracker. Profiles every 10~m. Keep three heights apart: above sea level, above take-off, above the ground below.
+\end{keybox}
