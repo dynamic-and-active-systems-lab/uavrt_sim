@@ -24,6 +24,13 @@ contract, `DESIGN.md`, `docs/PLAN.md`, the shared code (`models/scenario.py`, `m
 its pin), the task briefs, and the CI workflow. It reviews every task's report and pull request and decides what happens next.
 Michael merges.
 
+**Coordinator changes** (the contract, the plan, the briefs, shared code, this file) do not go
+through pull requests (decided 2026-12-15). The coordinator commits them on a `coord-<topic>`
+branch in its own worktree under `~/Developer/uavrt_sim_worktrees/`; Michael merges the branch into
+`main` on his Mac and pushes `main` himself. The coordinator's cloud session cannot push over his
+remotes, so it commits locally through the device shell and says when a branch is ready. Tasks
+still end with a draft pull request, as under "Finishing".
+
 A **task** is one Claude Code run. Michael starts it by opening Claude Code in
 `~/Developer/uavrt_sim` and typing its short command, such as `/w1-2`, or by saying
 `Do the task in docs/tasks/<task id>.md`. Each task starts with no memory of any other
