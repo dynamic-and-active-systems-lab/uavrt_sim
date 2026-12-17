@@ -1,0 +1,8 @@
+setting,pn0_dbhz,pn0_minus_snr_median_db
+bench_hf,31.0000,19.5750
+bench_hf,31.5000,19.8204
+bench_hf,32.0000,19.8306
+bench_hf,41.7000,20.0012
+bench_mini,31.0000,19.6043
+bench_mini,32.0000,19.4074
+bench_mini,41.7000,19.4154

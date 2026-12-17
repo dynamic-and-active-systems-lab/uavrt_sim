@@ -1,0 +1,11 @@
+flight_id,tag,median_noise_dbm_per_hz
+cumbria-2025-11-21-200ft,A,-158.425
+cumbria-2025-11-21-200ft,B,-157.200
+cumbria-2025-11-21-300ft,A,-158.270
+cumbria-2025-11-21-300ft,B,-157.040
+cumbria-2025-11-21-400ft,A,-160.060
+cumbria-2025-11-21-400ft,B,-158.350
+cumbria-2025-11-21-long-range,A,-159.635
+cumbria-2025-11-21-long-range,B,-156.620
+cumbria-2025-11-21-range-line,A,-162.285
+cumbria-2025-11-21-range-line,B,-160.620

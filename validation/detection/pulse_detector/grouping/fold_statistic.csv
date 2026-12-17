@@ -1,0 +1,11 @@
+outcome,statistic,folds,log_likelihood,a,b_per_db,level_at_50pct_db
+correct,pn0_mean_lin_dbhz,1584,-478.4423,-25.7607,1.3711,18.7879
+correct,median_db,1584,-730.5115,-4.1700,0.3109,13.4135
+correct,max_db,1584,-536.9929,-16.3199,0.7184,22.7170
+correct,mean_db,1584,-687.6458,-12.1046,0.7488,16.1656
+correct,min_db,1584,-601.1220,8.0325,-0.5907,13.5983
+confirmed,pn0_mean_lin_dbhz,1584,-317.4882,-30.7143,1.4346,21.4093
+confirmed,median_db,1584,-1009.5184,-6.4232,0.3440,18.6741
+confirmed,max_db,1584,-412.5394,-19.3360,0.7096,27.2501
+confirmed,mean_db,1584,-899.8796,-16.9614,0.9165,18.5073
+confirmed,min_db,1584,-539.0325,7.7416,-0.7926,9.7676

@@ -1,0 +1,34 @@
+detector: pulse_detector
+setting: cumbria_tag
+settings_name: pydet
+detector_settings:
+  detector: pulse_detector.py
+  repo: /Users/mws22/Developer/uavrt/MavlinkTagController2
+  id: 40
+  center_mhz: 173.705
+  tag_mhz: 173.705
+  fs: 3840
+  tp: 0.03
+  tip: 1.505
+  K: 20
+  pf: 0.05
+  margin: 1.0
+  confidence: 1.3
+commit:
+- 37082fff9e1bdd75546f444b0bbc2bb59b6374d0
+python: '3.12 (the worktree''s .venv: numpy, scipy as pinned by pip at the time; see run.json)'
+input: UDP datagrams as airspyhf_decimator sends them (3,840 samples/s, HF+ chain); fed by feed.py
+fed:
+  offset_hz:
+  - 480.0
+  pulse_width_s:
+  - 0.03
+  interval_s:
+  - 1.505
+  noise_db_re_iq2_per_hz:
+  - -98.0
+  levels_dbhz: constant, 46 levels from 10 to 50 dB-Hz
+  runs: 46
+  stream_hours: 60.12
+receiver_path: 'none simulated: white Gaussian noise and the tag''s tone at the detector''s input, with no channel
+  filter, gain, clipping or rate error'

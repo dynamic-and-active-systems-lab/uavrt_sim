@@ -1,0 +1,2 @@
+offset_db,profile_ci95_lo,profile_ci95_hi,boot_ci95_lo,boot_ci95_hi,C_tag_a_db,C_tag_b_db,extra_sigma_db,loglik_at_0,loglik_at_fit,pulses,offset_tag_a_db,offset_tag_b_db,offset_tag_a_ci95_lo,offset_tag_b_ci95_lo,offset_tag_a_ci95_hi,offset_tag_b_ci95_hi
+8.2000,7.4000,9.3000,6.2000,11.1000,16.4338,16.4116,1.3692,-560.5644,-317.9709,4896,11.2000,5.9000,10.5000,4.6000,11.7000,6.7000

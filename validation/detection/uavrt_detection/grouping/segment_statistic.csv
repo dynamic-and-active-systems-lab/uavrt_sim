@@ -1,0 +1,13 @@
+modes,statistic,segments,log_likelihood,a,b_per_db,level_at_50pct_db,rise_10_90_db
+search (D),mean_lin_db,689,-65.5312,-34.7186,1.3814,25.1321,3.1811
+search (D),best_triple_db,689,-64.6912,-34.4332,1.3631,25.2606,3.2238
+search (D),max_db,689,-69.0147,-28.6685,1.0443,27.4517,4.2079
+search (D),median_db,689,-172.8958,-9.0056,0.4355,20.6784,10.0904
+search (D),mean_db,689,-96.8867,-30.3203,1.2902,23.5009,3.4061
+search (D),min_db,689,-209.9448,-6.8324,0.4202,16.2591,10.4575
+"expecting the tag (C, I, T)",mean_lin_db,4888,-615.3544,-24.8890,0.9968,24.9687,4.4085
+"expecting the tag (C, I, T)",best_triple_db,4888,-629.8052,-24.0904,0.9634,25.0055,4.5614
+"expecting the tag (C, I, T)",max_db,4888,-694.3092,-20.7078,0.7604,27.2315,5.7788
+"expecting the tag (C, I, T)",median_db,4888,-1119.8927,-10.2071,0.4875,20.9358,9.0135
+"expecting the tag (C, I, T)",mean_db,4888,-697.5653,-28.2269,1.2000,23.5218,3.6619
+"expecting the tag (C, I, T)",min_db,4888,-1434.6851,-6.3723,0.3980,16.0119,11.0421

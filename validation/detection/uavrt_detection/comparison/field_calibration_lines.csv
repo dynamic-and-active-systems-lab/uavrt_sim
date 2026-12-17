@@ -1,0 +1,6 @@
+group,slope,intercept_db,pulses_fitted,residual_sd_db
+long_range B,0.8394,2.8624,631,3.4825
+range_line A,0.5180,12.7075,422,6.4106
+range_line B,0.6137,14.0886,499,7.6810
+survey A,0.7299,6.5087,1544,6.2678
+survey B,0.9455,1.2917,1574,6.2374

@@ -1,0 +1,9 @@
+quantity,value
+hover pairs (w4-1),133.0000
+"hover pulses' reported SNR, median, dB",22.4335
+"hover pulses' P/N0, median, dB-Hz",38.8217
+"measured scatter per pulse, dB (w4-1)",1.7000
+"detector's own scatter per pulse over the same pairs, dB (mean of draws)",1.0076
+"detector's own scatter, 2.5% of draws, dB",0.8061
+"detector's own scatter, 97.5% of draws, dB",1.2077
+"remainder not from the detector, dB (sqrt(1.70^2 - det^2))",1.3692

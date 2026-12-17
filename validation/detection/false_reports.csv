@@ -1,0 +1,5 @@
+detector,setting,what,hours,reports,per_hour,ci95_lo,ci95_hi,folds,per_fold
+uavrt_detection,cumbria,"confirmed, sent",16.0360,2,0.1247,0.0151,0.4505,,
+uavrt_detection,cumbria,"found (printed, any status)",16.0360,206,12.8461,11.1516,14.7252,,
+pulse_detector,cumbria_tag,reported (any status),16.1351,39,2.4171,1.7188,3.3042,1912.0000,0.0204
+pulse_detector,cumbria_tag,confirmed (status 1),16.1351,0,0.0000,0.0000,0.2286,1912.0000,0.0000

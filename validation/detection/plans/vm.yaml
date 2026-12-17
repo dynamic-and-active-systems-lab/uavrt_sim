@@ -1,0 +1,1405 @@
+# Written by make_plans.py; edit that, not this.
+python: /home/parallels/w4-2/venv/bin/python
+settings:
+  cumbria:
+    detector: uavrt_detection
+    exe: /home/parallels/repos/uavrt_detection/uavrt_detection
+    threshold_cache: /home/parallels/w4-2/cache
+    id: 40
+    center_mhz: 173.705
+    tag_mhz: 173.705
+    fs: 3750
+    tp: 0.03
+    tip: 1.505
+    tipu: 0.06
+    tipj: 0.02
+    K: 3
+    pf: 0.01
+    port_base: 21000
+  bench_hf:
+    detector: uavrt_detection
+    exe: /home/parallels/repos/uavrt_detection/uavrt_detection
+    threshold_cache: /home/parallels/w4-2/cache
+    id: 2
+    center_mhz: 160.172
+    tag_mhz: 160.172
+    fs: 3840
+    tp: 0.015
+    tip: 1.0
+    tipu: 0.06
+    tipj: 0.02
+    K: 3
+    pf: 0.05
+    port_base: 21100
+  bench_mini:
+    detector: uavrt_detection
+    exe: /home/parallels/repos/uavrt_detection/uavrt_detection
+    threshold_cache: /home/parallels/w4-2/cache
+    id: 2
+    center_mhz: 160.172
+    tag_mhz: 160.172
+    fs: 3750
+    tp: 0.015
+    tip: 1.0
+    tipu: 0.06
+    tipj: 0.02
+    K: 3
+    pf: 0.05
+    port_base: 21200
+runs:
+  bh-warm:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:40
+      n_pulses: 30
+      seed: 1001
+      noise_db: -98.0
+  bm-warm:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:40
+      n_pulses: 30
+      seed: 1002
+      noise_db: -98.0
+  ca-016.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:16.0
+      n_pulses: 300
+      seed: 1003
+      noise_db: -98.0
+  ca-016.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:16.5
+      n_pulses: 300
+      seed: 1004
+      noise_db: -98.0
+  ca-017.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:17.0
+      n_pulses: 300
+      seed: 1005
+      noise_db: -98.0
+  ca-017.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:17.5
+      n_pulses: 300
+      seed: 1006
+      noise_db: -98.0
+  ca-018.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:18.0
+      n_pulses: 300
+      seed: 1007
+      noise_db: -98.0
+  ca-018.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:18.5
+      n_pulses: 300
+      seed: 1008
+      noise_db: -98.0
+  ca-019.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:19.0
+      n_pulses: 300
+      seed: 1009
+      noise_db: -98.0
+  ca-019.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:19.5
+      n_pulses: 300
+      seed: 1010
+      noise_db: -98.0
+  ca-020.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:20.0
+      n_pulses: 1000
+      seed: 1011
+      noise_db: -98.0
+  ca-020.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:20.5
+      n_pulses: 1000
+      seed: 1012
+      noise_db: -98.0
+  ca-021.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:21.0
+      n_pulses: 1000
+      seed: 1013
+      noise_db: -98.0
+  ca-021.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:21.5
+      n_pulses: 1000
+      seed: 1014
+      noise_db: -98.0
+  ca-022.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:22.0
+      n_pulses: 1000
+      seed: 1015
+      noise_db: -98.0
+  ca-022.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:22.5
+      n_pulses: 1000
+      seed: 1016
+      noise_db: -98.0
+  ca-023.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:23.0
+      n_pulses: 1000
+      seed: 1017
+      noise_db: -98.0
+  ca-023.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:23.5
+      n_pulses: 1000
+      seed: 1018
+      noise_db: -98.0
+  ca-024.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:24.0
+      n_pulses: 1000
+      seed: 1019
+      noise_db: -98.0
+  ca-024.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:24.5
+      n_pulses: 1000
+      seed: 1020
+      noise_db: -98.0
+  ca-025.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:25.0
+      n_pulses: 1000
+      seed: 1021
+      noise_db: -98.0
+  ca-025.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:25.5
+      n_pulses: 1000
+      seed: 1022
+      noise_db: -98.0
+  ca-026.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:26.0
+      n_pulses: 1000
+      seed: 1023
+      noise_db: -98.0
+  ca-026.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:26.5
+      n_pulses: 1000
+      seed: 1024
+      noise_db: -98.0
+  ca-027.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:27.0
+      n_pulses: 1000
+      seed: 1025
+      noise_db: -98.0
+  ca-027.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:27.5
+      n_pulses: 1000
+      seed: 1026
+      noise_db: -98.0
+  ca-028.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:28.0
+      n_pulses: 1000
+      seed: 1027
+      noise_db: -98.0
+  ca-028.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:28.5
+      n_pulses: 1000
+      seed: 1028
+      noise_db: -98.0
+  ca-029.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:29.0
+      n_pulses: 1000
+      seed: 1029
+      noise_db: -98.0
+  ca-029.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:29.5
+      n_pulses: 1000
+      seed: 1030
+      noise_db: -98.0
+  ca-030.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:30.0
+      n_pulses: 1000
+      seed: 1031
+      noise_db: -98.0
+  ca-030.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:30.5
+      n_pulses: 1000
+      seed: 1032
+      noise_db: -98.0
+  ca-031.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:31.0
+      n_pulses: 1000
+      seed: 1033
+      noise_db: -98.0
+  ca-031.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:31.5
+      n_pulses: 1000
+      seed: 1034
+      noise_db: -98.0
+  ca-032.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:32.0
+      n_pulses: 1000
+      seed: 1035
+      noise_db: -98.0
+  ca-032.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:32.5
+      n_pulses: 300
+      seed: 1036
+      noise_db: -98.0
+  ca-033.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:33.0
+      n_pulses: 300
+      seed: 1037
+      noise_db: -98.0
+  ca-033.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:33.5
+      n_pulses: 300
+      seed: 1038
+      noise_db: -98.0
+  ca-034.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:34.0
+      n_pulses: 300
+      seed: 1039
+      noise_db: -98.0
+  ca-034.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:34.5
+      n_pulses: 300
+      seed: 1040
+      noise_db: -98.0
+  ca-035.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:35.0
+      n_pulses: 300
+      seed: 1041
+      noise_db: -98.0
+  ca-035.5:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:35.5
+      n_pulses: 300
+      seed: 1042
+      noise_db: -98.0
+  ca-036.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:36.0
+      n_pulses: 300
+      seed: 1043
+      noise_db: -98.0
+  ca-038.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:38
+      n_pulses: 300
+      seed: 1044
+      noise_db: -98.0
+  ca-040.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:40
+      n_pulses: 300
+      seed: 1045
+      noise_db: -98.0
+  ca-042.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:42
+      n_pulses: 300
+      seed: 1046
+      noise_db: -98.0
+  ca-045.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:45
+      n_pulses: 300
+      seed: 1047
+      noise_db: -98.0
+  ca-050.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:50
+      n_pulses: 300
+      seed: 1048
+      noise_db: -98.0
+  ca-055.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:55
+      n_pulses: 300
+      seed: 1049
+      noise_db: -98.0
+  ca-060.0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: const:60
+      n_pulses: 300
+      seed: 1050
+      noise_db: -98.0
+  cb-016.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:16.0
+      n_pulses: 300
+      seed: 1051
+      noise_db: -98.0
+  cb-016.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:16.5
+      n_pulses: 300
+      seed: 1052
+      noise_db: -98.0
+  cb-017.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:17.0
+      n_pulses: 300
+      seed: 1053
+      noise_db: -98.0
+  cb-017.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:17.5
+      n_pulses: 300
+      seed: 1054
+      noise_db: -98.0
+  cb-018.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:18.0
+      n_pulses: 300
+      seed: 1055
+      noise_db: -98.0
+  cb-018.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:18.5
+      n_pulses: 300
+      seed: 1056
+      noise_db: -98.0
+  cb-019.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:19.0
+      n_pulses: 300
+      seed: 1057
+      noise_db: -98.0
+  cb-019.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:19.5
+      n_pulses: 300
+      seed: 1058
+      noise_db: -98.0
+  cb-020.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:20.0
+      n_pulses: 1000
+      seed: 1059
+      noise_db: -98.0
+  cb-020.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:20.5
+      n_pulses: 1000
+      seed: 1060
+      noise_db: -98.0
+  cb-021.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:21.0
+      n_pulses: 1000
+      seed: 1061
+      noise_db: -98.0
+  cb-021.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:21.5
+      n_pulses: 1000
+      seed: 1062
+      noise_db: -98.0
+  cb-022.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:22.0
+      n_pulses: 1000
+      seed: 1063
+      noise_db: -98.0
+  cb-022.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:22.5
+      n_pulses: 1000
+      seed: 1064
+      noise_db: -98.0
+  cb-023.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:23.0
+      n_pulses: 1000
+      seed: 1065
+      noise_db: -98.0
+  cb-023.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:23.5
+      n_pulses: 1000
+      seed: 1066
+      noise_db: -98.0
+  cb-024.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:24.0
+      n_pulses: 1000
+      seed: 1067
+      noise_db: -98.0
+  cb-024.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:24.5
+      n_pulses: 1000
+      seed: 1068
+      noise_db: -98.0
+  cb-025.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:25.0
+      n_pulses: 1000
+      seed: 1069
+      noise_db: -98.0
+  cb-025.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:25.5
+      n_pulses: 1000
+      seed: 1070
+      noise_db: -98.0
+  cb-026.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:26.0
+      n_pulses: 1000
+      seed: 1071
+      noise_db: -98.0
+  cb-026.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:26.5
+      n_pulses: 1000
+      seed: 1072
+      noise_db: -98.0
+  cb-027.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:27.0
+      n_pulses: 1000
+      seed: 1073
+      noise_db: -98.0
+  cb-027.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:27.5
+      n_pulses: 1000
+      seed: 1074
+      noise_db: -98.0
+  cb-028.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:28.0
+      n_pulses: 1000
+      seed: 1075
+      noise_db: -98.0
+  cb-028.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:28.5
+      n_pulses: 1000
+      seed: 1076
+      noise_db: -98.0
+  cb-029.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:29.0
+      n_pulses: 1000
+      seed: 1077
+      noise_db: -98.0
+  cb-029.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:29.5
+      n_pulses: 1000
+      seed: 1078
+      noise_db: -98.0
+  cb-030.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:30.0
+      n_pulses: 1000
+      seed: 1079
+      noise_db: -98.0
+  cb-030.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:30.5
+      n_pulses: 1000
+      seed: 1080
+      noise_db: -98.0
+  cb-031.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:31.0
+      n_pulses: 1000
+      seed: 1081
+      noise_db: -98.0
+  cb-031.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:31.5
+      n_pulses: 1000
+      seed: 1082
+      noise_db: -98.0
+  cb-032.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:32.0
+      n_pulses: 1000
+      seed: 1083
+      noise_db: -98.0
+  cb-032.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:32.5
+      n_pulses: 300
+      seed: 1084
+      noise_db: -98.0
+  cb-033.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:33.0
+      n_pulses: 300
+      seed: 1085
+      noise_db: -98.0
+  cb-033.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:33.5
+      n_pulses: 300
+      seed: 1086
+      noise_db: -98.0
+  cb-034.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:34.0
+      n_pulses: 300
+      seed: 1087
+      noise_db: -98.0
+  cb-034.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:34.5
+      n_pulses: 300
+      seed: 1088
+      noise_db: -98.0
+  cb-035.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:35.0
+      n_pulses: 300
+      seed: 1089
+      noise_db: -98.0
+  cb-035.5:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:35.5
+      n_pulses: 300
+      seed: 1090
+      noise_db: -98.0
+  cb-036.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:36.0
+      n_pulses: 300
+      seed: 1091
+      noise_db: -98.0
+  cb-038.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:38
+      n_pulses: 300
+      seed: 1092
+      noise_db: -98.0
+  cb-040.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:40
+      n_pulses: 300
+      seed: 1093
+      noise_db: -98.0
+  cb-042.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:42
+      n_pulses: 300
+      seed: 1094
+      noise_db: -98.0
+  cb-045.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:45
+      n_pulses: 300
+      seed: 1095
+      noise_db: -98.0
+  cb-050.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:50
+      n_pulses: 300
+      seed: 1096
+      noise_db: -98.0
+  cb-055.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:55
+      n_pulses: 300
+      seed: 1097
+      noise_db: -98.0
+  cb-060.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:60
+      n_pulses: 300
+      seed: 1098
+      noise_db: -98.0
+  cn-0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: noise
+      n_pulses: 19140
+      seed: 1099
+      noise_db: -98.0
+  cn-1:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: noise
+      n_pulses: 19140
+      seed: 1100
+      noise_db: -98.0
+  cm-0:
+    settings: cumbria
+    feed:
+      offset_hz: -1809.0
+      levels: uniform:18:38
+      n_pulses: 8000
+      seed: 1101
+      noise_db: -98.0
+  cm-1:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: uniform:18:38
+      n_pulses: 8000
+      seed: 1102
+      noise_db: -98.0
+  bh-020.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:20.0
+      n_pulses: 600
+      seed: 1103
+      noise_db: -98.0
+      tp: 0.015
+  bh-020.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:20.5
+      n_pulses: 600
+      seed: 1104
+      noise_db: -98.0
+      tp: 0.015
+  bh-021.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:21.0
+      n_pulses: 600
+      seed: 1105
+      noise_db: -98.0
+      tp: 0.015
+  bh-021.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:21.5
+      n_pulses: 600
+      seed: 1106
+      noise_db: -98.0
+      tp: 0.015
+  bh-022.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:22.0
+      n_pulses: 600
+      seed: 1107
+      noise_db: -98.0
+      tp: 0.015
+  bh-022.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:22.5
+      n_pulses: 600
+      seed: 1108
+      noise_db: -98.0
+      tp: 0.015
+  bh-023.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:23.0
+      n_pulses: 600
+      seed: 1109
+      noise_db: -98.0
+      tp: 0.015
+  bh-023.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:23.5
+      n_pulses: 600
+      seed: 1110
+      noise_db: -98.0
+      tp: 0.015
+  bh-024.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:24.0
+      n_pulses: 600
+      seed: 1111
+      noise_db: -98.0
+      tp: 0.015
+  bh-024.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:24.5
+      n_pulses: 600
+      seed: 1112
+      noise_db: -98.0
+      tp: 0.015
+  bh-025.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:25.0
+      n_pulses: 600
+      seed: 1113
+      noise_db: -98.0
+      tp: 0.015
+  bh-025.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:25.5
+      n_pulses: 600
+      seed: 1114
+      noise_db: -98.0
+      tp: 0.015
+  bh-026.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:26.0
+      n_pulses: 600
+      seed: 1115
+      noise_db: -98.0
+      tp: 0.015
+  bh-026.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:26.5
+      n_pulses: 600
+      seed: 1116
+      noise_db: -98.0
+      tp: 0.015
+  bh-027.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:27.0
+      n_pulses: 600
+      seed: 1117
+      noise_db: -98.0
+      tp: 0.015
+  bh-027.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:27.5
+      n_pulses: 600
+      seed: 1118
+      noise_db: -98.0
+      tp: 0.015
+  bh-028.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:28.0
+      n_pulses: 600
+      seed: 1119
+      noise_db: -98.0
+      tp: 0.015
+  bh-028.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:28.5
+      n_pulses: 600
+      seed: 1120
+      noise_db: -98.0
+      tp: 0.015
+  bh-029.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:29.0
+      n_pulses: 600
+      seed: 1121
+      noise_db: -98.0
+      tp: 0.015
+  bh-029.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:29.5
+      n_pulses: 600
+      seed: 1122
+      noise_db: -98.0
+      tp: 0.015
+  bh-030.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:30.0
+      n_pulses: 600
+      seed: 1123
+      noise_db: -98.0
+      tp: 0.015
+  bh-030.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:30.5
+      n_pulses: 600
+      seed: 1124
+      noise_db: -98.0
+      tp: 0.015
+  bh-031.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:31.0
+      n_pulses: 600
+      seed: 1125
+      noise_db: -98.0
+      tp: 0.015
+  bh-031.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:31.5
+      n_pulses: 600
+      seed: 1126
+      noise_db: -98.0
+      tp: 0.015
+  bh-032.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:32.0
+      n_pulses: 600
+      seed: 1127
+      noise_db: -98.0
+      tp: 0.015
+  bh-032.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:32.5
+      n_pulses: 600
+      seed: 1128
+      noise_db: -98.0
+      tp: 0.015
+  bh-033.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:33.0
+      n_pulses: 600
+      seed: 1129
+      noise_db: -98.0
+      tp: 0.015
+  bh-033.5:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:33.5
+      n_pulses: 600
+      seed: 1130
+      noise_db: -98.0
+      tp: 0.015
+  bh-034.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:34.0
+      n_pulses: 600
+      seed: 1131
+      noise_db: -98.0
+      tp: 0.015
+  bh-036.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:36
+      n_pulses: 300
+      seed: 1132
+      noise_db: -98.0
+      tp: 0.015
+  bh-038.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:38
+      n_pulses: 300
+      seed: 1133
+      noise_db: -98.0
+      tp: 0.015
+  bh-041.7:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:41.7
+      n_pulses: 300
+      seed: 1134
+      noise_db: -98.0
+      tp: 0.015
+  bh-045.0:
+    settings: bench_hf
+    feed:
+      offset_hz: 480.0
+      levels: const:45
+      n_pulses: 300
+      seed: 1135
+      noise_db: -98.0
+      tp: 0.015
+  bm-021.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:21.0
+      n_pulses: 400
+      seed: 1136
+      noise_db: -98.0
+      tp: 0.015
+  bm-022.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:22.0
+      n_pulses: 400
+      seed: 1137
+      noise_db: -98.0
+      tp: 0.015
+  bm-023.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:23.0
+      n_pulses: 400
+      seed: 1138
+      noise_db: -98.0
+      tp: 0.015
+  bm-024.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:24.0
+      n_pulses: 400
+      seed: 1139
+      noise_db: -98.0
+      tp: 0.015
+  bm-025.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:25.0
+      n_pulses: 400
+      seed: 1140
+      noise_db: -98.0
+      tp: 0.015
+  bm-026.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:26.0
+      n_pulses: 400
+      seed: 1141
+      noise_db: -98.0
+      tp: 0.015
+  bm-027.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:27.0
+      n_pulses: 400
+      seed: 1142
+      noise_db: -98.0
+      tp: 0.015
+  bm-028.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:28.0
+      n_pulses: 400
+      seed: 1143
+      noise_db: -98.0
+      tp: 0.015
+  bm-029.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:29.0
+      n_pulses: 400
+      seed: 1144
+      noise_db: -98.0
+      tp: 0.015
+  bm-030.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:30.0
+      n_pulses: 400
+      seed: 1145
+      noise_db: -98.0
+      tp: 0.015
+  bm-031.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:31.0
+      n_pulses: 400
+      seed: 1146
+      noise_db: -98.0
+      tp: 0.015
+  bm-032.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:32.0
+      n_pulses: 400
+      seed: 1147
+      noise_db: -98.0
+      tp: 0.015
+  bm-033.0:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:33.0
+      n_pulses: 400
+      seed: 1148
+      noise_db: -98.0
+      tp: 0.015
+  bm-041.7:
+    settings: bench_mini
+    feed:
+      offset_hz: 490.0
+      levels: const:41.7
+      n_pulses: 400
+      seed: 1149
+      noise_db: -98.0
+      tp: 0.015
+  cw-020.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:20.0
+      n_pulses: 400
+      seed: 1150
+      noise_db: -98.0
+      tp: 0.015
+  cw-021.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:21.0
+      n_pulses: 400
+      seed: 1151
+      noise_db: -98.0
+      tp: 0.015
+  cw-022.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:22.0
+      n_pulses: 400
+      seed: 1152
+      noise_db: -98.0
+      tp: 0.015
+  cw-023.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:23.0
+      n_pulses: 400
+      seed: 1153
+      noise_db: -98.0
+      tp: 0.015
+  cw-024.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:24.0
+      n_pulses: 400
+      seed: 1154
+      noise_db: -98.0
+      tp: 0.015
+  cw-025.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:25.0
+      n_pulses: 400
+      seed: 1155
+      noise_db: -98.0
+      tp: 0.015
+  cw-026.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:26.0
+      n_pulses: 400
+      seed: 1156
+      noise_db: -98.0
+      tp: 0.015
+  cw-027.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:27.0
+      n_pulses: 400
+      seed: 1157
+      noise_db: -98.0
+      tp: 0.015
+  cw-028.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:28.0
+      n_pulses: 400
+      seed: 1158
+      noise_db: -98.0
+      tp: 0.015
+  cw-029.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:29.0
+      n_pulses: 400
+      seed: 1159
+      noise_db: -98.0
+      tp: 0.015
+  cw-030.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:30.0
+      n_pulses: 400
+      seed: 1160
+      noise_db: -98.0
+      tp: 0.015
+  cw-031.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:31.0
+      n_pulses: 400
+      seed: 1161
+      noise_db: -98.0
+      tp: 0.015
+  cw-032.0:
+    settings: cumbria
+    feed:
+      offset_hz: -398.0
+      levels: const:32.0
+      n_pulses: 400
+      seed: 1162
+      noise_db: -98.0
+      tp: 0.015

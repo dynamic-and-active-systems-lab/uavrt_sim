@@ -1,0 +1,7 @@
+detector,setting,pn0_at_10pct_dbhz,pn0_at_50pct_dbhz,pn0_at_90pct_dbhz,pn0_at_98pct_dbhz,pulses,rise_10_90_db
+uavrt_detection,cumbria_tag_a,24.28,26.02,27.58,28.37,31420,3.30
+uavrt_detection,cumbria_tag_b,24.46,25.96,27.38,27.92,31420,2.92
+uavrt_detection,cumbria_15ms_pulse,29.16,30.37,31.73,,5070,2.57
+uavrt_detection,bench_hf,27.33,28.63,29.89,30.49,18270,2.56
+uavrt_detection,bench_mini,26.56,28.05,29.91,30.74,5460,3.34
+pulse_detector,cumbria_tag,16.99,19.19,20.37,21.30,141109,3.38

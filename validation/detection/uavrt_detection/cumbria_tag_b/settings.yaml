@@ -1,0 +1,42 @@
+detector: uavrt_detection
+setting: cumbria_tag_b
+settings_name: cumbria
+detector_settings:
+  detector: uavrt_detection
+  exe: /home/parallels/repos/uavrt_detection/uavrt_detection
+  threshold_cache: /home/parallels/w4-2/cache
+  id: 40
+  center_mhz: 173.705
+  tag_mhz: 173.705
+  fs: 3750
+  tp: 0.03
+  tip: 1.505
+  tipu: 0.06
+  tipj: 0.02
+  K: 3
+  pf: 0.01
+commit:
+- 766a385b7d72f824ba7a605899873d618ad5caff
+executable_sha256:
+- 92286a57f2892aa451e792e75ab56e6d5e782987ff639cfeefe6577dbd745e52
+threshold_cache:
+- N129.000000-M8.000000-J3.000000-K3.000000-Trials100.threshold=-62630.420607/4143.549991;N132.000000-M8.000000-J3.000000-K3.000000-Trials100.threshold=-65520.297754/4220.080515;N99.000000-M4.000000-J2.000000-K3.000000-Trials100.threshold=-242901.671623/16819.347291
+build: uavrt_detection at commit 766a385 (dynamic-and-active-systems-lab/uavrt_detection; 8225e15 removed ROS2 from
+  the Cumbria build's source, 5766874 of 2025-03-18, and 766a385 regenerated the C++), built with `make` (matlab-coder-utils/Makefile,
+  submodule 1fd4b1c) in Michael's Parallels VM, Ubuntu 24.04 on aarch64, executable dated 2026-08-31
+input: UDP datagrams of 1 time stamp + 1,023 complex float32 samples at Fs, as airspy_channelize (Mini) or airspyhf_decimator
+  (HF+) send them; fed by feed.py
+fed:
+  offset_hz:
+  - -398.0
+  pulse_width_s:
+  - 0.03
+  interval_s:
+  - 1.505
+  noise_db_re_iq2_per_hz:
+  - -98.0
+  levels_dbhz: constant, 48 levels from 16 to 60 dB-Hz
+  runs: 48
+  stream_hours: 14.13
+receiver_path: 'none simulated: white Gaussian noise and the tag''s tone at the detector''s input, with no channel
+  filter, gain, clipping or rate error'

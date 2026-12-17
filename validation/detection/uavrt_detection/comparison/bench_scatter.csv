@@ -1,0 +1,5 @@
+test,radio,pn0_dbhz,pulses,bench_level_sd_db,bench_level_robust_sd_db,bench_snr_median_db,sim_pn0_dbhz,sim_level_sd_db,sim_level_robust_sd_db,sim_snr_median_db
+1,HF+,41.7200,50,0.9026,1.0041,22.5870,41.7000,0.7550,0.8226,21.6989
+2,HF+,31.7100,53,1.6282,1.3986,11.4106,31.5000,1.6960,1.7132,11.6796
+10,Mini,41.6500,51,0.9503,1.0249,21.8577,41.7000,0.8529,0.9859,22.2846
+11,Mini,31.0400,31,2.2634,2.4212,11.6718,31.0000,1.7657,1.6759,11.3957
