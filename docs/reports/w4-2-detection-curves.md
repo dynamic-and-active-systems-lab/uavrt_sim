@@ -1,7 +1,7 @@
 # w4-2-detection-curves: detection curves of both detectors on simulated samples
 
 **Status:** Done. **Date:** 2026-12-17. **Branch:** w4-2-detection-curves.
-**Commit:** see the pull request (this line is written before the commit). **Pull request:** draft, opened from this branch.
+**Commit:** e4a77e9 (the work; this line added after). **Pull request:** draft, opened from this branch.
 
 **P/N0** below is a pulse's power while on over the noise density, in dB-Hz, at the detector's
 input; it does not depend on the detector. A pulse is **reported** when the detector sends it on as
