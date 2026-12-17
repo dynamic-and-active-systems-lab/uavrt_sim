@@ -465,6 +465,9 @@ In order along the signal path:
 3. **The DC spur**, a small tone at the tuned center frequency, only needed to test the 10 kHz
    offset logic.
 4. **Receiver frequency error**, which shifts every tag by the same small amount.
+5. **The channel filter's shape.** At Cumbria the channelizer's noise was 2.5 dB lower at the channel
+   edges than at the center, and a tag near the edge reports less SNR than the detector decides on
+   (task w4-2, item 6).
 
 ### Truth log
 
