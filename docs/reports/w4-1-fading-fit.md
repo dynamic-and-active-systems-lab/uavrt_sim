@@ -1,7 +1,7 @@
 # w4-1-fading-fit: fading and shadowing fitted to the Cumbria residuals
 
 **Status:** Done. **Date:** 2026-12-16. **Branch:** w4-1-fading-fit.
-**Commit:** see the pull request. **Pull request:** see below.
+**Commit:** e8820ca (the fit; this line added after). **Pull request:** draft, opened from this branch.
 
 The fitted values are a Rician K-factor of 0 dB, a shadowing standard deviation of 3.6 dB and a
 shadowing correlation distance of 80 m. They come from 3,019 pulses of the three Graythwaite surveys,
