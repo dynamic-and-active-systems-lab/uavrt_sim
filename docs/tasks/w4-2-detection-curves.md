@@ -50,12 +50,12 @@ detector logs. w4-1's **predicted SNR** is the median link model's power plus th
 the median noise of the heard pulses (w4-1 report, "Definitions"). Item 1 relates the three.
 
 **You own** (besides your report, `docs/reports/w4-2-detection-curves.md`): a new folder,
-`validation/detection/`. Read everything else; change nothing outside your folder. Build the
+`validation/detection/`. Read everything else; change nothing outside your folder. Run the
 detectors and keep their logs outside both repositories (for example in
 `~/uavrt_sim_data/detection_runs/`); commit only scripts, small tables, settings and figures.
 
-**Pre-approved packages:** those already in `pyproject.toml`. To build `uavrt_detection` you may
-install system build tools with Homebrew if needed; list them in your report.
+**Pre-approved packages:** those already in `pyproject.toml`. In your VM folder you may install Python packages
+for the sample generator; list them in your report.
 
 ## Do
 
@@ -69,9 +69,15 @@ install system build tools with Homebrew if needed; list them in your report.
    detector accepts samples faster than real time (its timestamp and stale-data checks decide); if
    not, run several instances in parallel on different ports. Give each run's exact detector commit
    and every setting.
-   - `uavrt_detection`: build it from the hub's source (the generated C++ and its `Makefile`). It was
-     made for the drone's Raspberry Pi; if it does not build and run on the Mac within about an hour of
-     trying, stop on it, write exactly what is missing, and go on with `pulse_detector.py`.
+   - `uavrt_detection`: Michael has it built and ready in his Parallels VM (Linux, the same
+     architecture as the drone's Pi). Reach it from the Mac with `ssh uavrt-vm`; if that alias
+     fails, the hub's `docs/TASK_COMMS.md` has the VM's network history. Find the build, record its
+     commit and how it was built, and run it there. Work in a folder of your own in the VM
+     (`~/w4-2/`) and change nothing in the VM's rig (`~/uavrt-rig`). Generate and send the samples
+     inside the VM too: the detector compares sample timestamps with its own clock, and the VM's
+     clock is known to drift against the Mac's (TASK_COMMS.md). Copy the logs back to the Mac. If
+     the VM cannot be reached or the build will not run, stop on this detector, write exactly what
+     is missing, and go on with `pulse_detector.py`.
    - Settings: `uavrt_detection` as it flew at Cumbria (`flights.yaml`, the configs it names);
      `pulse_detector.py` as the controller would start it for the same tag (interval 1.505 s, the
      tag's pulse width, the controller's K and false-alarm setting; read the controller to find them).
