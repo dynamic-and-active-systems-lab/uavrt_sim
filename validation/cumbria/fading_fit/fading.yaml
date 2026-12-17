@@ -1,0 +1,10 @@
+# Fitted by task w4-1 (validation/cumbria/fading_fit/fit_fading.py) on 2026-12-16 to the residuals of
+# the median link model (no clutter on the path, no cover) at 3019 pulses of the three Graythwaite
+# surveys of 2025-11-21, those with predicted SNR at least 17.9 dB (above it 98% of pulses
+# were heard). Upper bounds: the residuals also hold the tags' direction-dependent loss, the antenna's
+# null and tag position error, which the fit cannot separate from fading and shadowing.
+fading:
+  enabled: true
+  k_factor_db: 0
+  shadowing_sigma_db: 3.6
+  shadowing_corr_distance_m: 80

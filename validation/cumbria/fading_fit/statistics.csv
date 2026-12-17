@@ -1,0 +1,757 @@
+set,group,statistic,pulses,pairs,measured,simulated_mean,simulated_sd,z
+fit set at the distribution only best,A,q02,1447,,-17.4979,-16.0944,0.906422,-1.54846
+fit set at the distribution only best,A,q05,1447,,-12.8511,-12.0148,0.554906,-1.50711
+fit set at the distribution only best,A,q10,1447,,-8.93578,-8.80764,0.449753,-0.284907
+fit set at the distribution only best,A,q25,1447,,-4.38712,-4.22752,0.25856,-0.61724
+fit set at the distribution only best,A,q50,1447,,0,0,0,
+fit set at the distribution only best,A,q75,1447,,4.01204,3.64015,0.286209,1.29935
+fit set at the distribution only best,A,q90,1447,,6.71663,6.552,0.445981,0.369147
+fit set at the distribution only best,A,q95,1447,,8.36626,8.19284,0.574265,0.30198
+fit set at the distribution only best,A,q98,1447,,9.5575,9.89421,0.713425,-0.471961
+fit set at the distribution only best,A,below10,1447,,0.0856945,0.077906,0.00850318,0.915954
+fit set at the distribution only best,A,gamma_0_1,1447,297,22.3537,35.1286,5.52952,-2.31032
+fit set at the distribution only best,A,gamma_1_2,1447,89,30.1395,33.8895,8.62484,-0.434789
+fit set at the distribution only best,A,gamma_2_5,1447,158,27.4521,34.0912,7.48706,-0.886753
+fit set at the distribution only best,A,gamma_5_10,1447,601,31.5888,33.6029,3.51926,-0.572312
+fit set at the distribution only best,A,gamma_10_20,1447,1445,28.776,34.1668,2.37375,-2.271
+fit set at the distribution only best,A,gamma_20_40,1447,3245,34.529,34.8123,2.24645,-0.126119
+fit set at the distribution only best,A,gamma_40_80,1447,16051,37.415,35.9928,2.13019,0.66766
+fit set at the distribution only best,A,gamma_80_160,1447,47314,36.5618,37.3818,2.28684,-0.358562
+fit set at the distribution only best,B,q02,1572,,-14.8726,-16.1325,0.823111,1.53063
+fit set at the distribution only best,B,q05,1572,,-11.7436,-12.0992,0.607017,0.585783
+fit set at the distribution only best,B,q10,1572,,-8.75485,-8.84217,0.441517,0.197765
+fit set at the distribution only best,B,q25,1572,,-4.31171,-4.25911,0.262716,-0.200212
+fit set at the distribution only best,B,q50,1572,,0,-1.05471e-17,1.18204e-16,0.089228
+fit set at the distribution only best,B,q75,1572,,3.20079,3.62535,0.233307,-1.81979
+fit set at the distribution only best,B,q90,1572,,5.94645,6.59318,0.401877,-1.60927
+fit set at the distribution only best,B,q95,1572,,7.76847,8.23615,0.487944,-0.958483
+fit set at the distribution only best,B,q98,1572,,10.5689,9.98014,0.596607,0.986937
+fit set at the distribution only best,B,below10,1572,,0.0750636,0.0788677,0.00819249,-0.464336
+fit set at the distribution only best,B,gamma_0_1,1572,807,16.595,26.8207,8.08599,-1.26462
+fit set at the distribution only best,B,gamma_1_2,1572,130,18.018,34.1806,12.955,-1.2476
+fit set at the distribution only best,B,gamma_2_5,1572,253,18.3279,34.4665,11.5575,-1.39637
+fit set at the distribution only best,B,gamma_5_10,1572,644,22.5662,34.1803,2.92026,-3.97707
+fit set at the distribution only best,B,gamma_10_20,1572,1546,24.5876,34.546,2.1718,-4.58531
+fit set at the distribution only best,B,gamma_20_40,1572,3528,33.9861,34.8033,2.11104,-0.387085
+fit set at the distribution only best,B,gamma_40_80,1572,17070,37.8344,36.0043,2.0516,0.892024
+fit set at the distribution only best,B,gamma_80_160,1572,50346,39.8006,37.5022,2.04774,1.1224
+fit set at the distribution only best,pooled,q02,3019,,-16.3079,-16.1667,0.648755,-0.217745
+fit set at the distribution only best,pooled,q05,3019,,-12.5643,-12.08,0.443211,-1.09255
+fit set at the distribution only best,pooled,q10,3019,,-8.89791,-8.83859,0.347373,-0.170769
+fit set at the distribution only best,pooled,q25,3019,,-4.33674,-4.24695,0.189348,-0.474198
+fit set at the distribution only best,pooled,q50,3019,,0,0,0,
+fit set at the distribution only best,pooled,q75,3019,,3.57047,3.62595,0.168848,-0.328581
+fit set at the distribution only best,pooled,q90,3019,,6.42705,6.57451,0.282441,-0.522081
+fit set at the distribution only best,pooled,q95,3019,,8.31075,8.23426,0.353164,0.216567
+fit set at the distribution only best,pooled,q98,3019,,10.0612,9.97175,0.468727,0.190798
+fit set at the distribution only best,pooled,below10,3019,,0.080159,0.0784068,0.00626396,0.279733
+fit set at the distribution only best,pooled,gamma_0_1,3019,1104,18.1442,29.0557,6.1991,-1.76017
+fit set at the distribution only best,pooled,gamma_1_2,3019,219,22.9441,34.0623,8.52075,-1.30484
+fit set at the distribution only best,pooled,gamma_2_5,3019,411,21.8355,34.3222,7.64279,-1.63379
+fit set at the distribution only best,pooled,gamma_5_10,3019,1245,26.9217,33.9015,2.3456,-2.97573
+fit set at the distribution only best,pooled,gamma_10_20,3019,2991,26.6111,34.3628,1.62256,-4.77745
+fit set at the distribution only best,pooled,gamma_20_40,3019,6773,34.2462,34.8076,1.67993,-0.334174
+fit set at the distribution only best,pooled,gamma_40_80,3019,33121,37.6312,35.9987,1.50987,1.08117
+fit set at the distribution only best,pooled,gamma_80_160,3019,97660,38.2315,37.4439,1.60695,0.490126
+fit set at the distribution only best,A,mad_db,1447,,4.16851,3.89515,0.226771,1.20545
+fit set at the distribution only best,A,p10_p90_db,1447,,15.6524,15.3596,0.760016,0.385216
+fit set at the distribution only best,A,off10,1447,,0.101589,0.0971666,0.0145723,0.303517
+fit set at the distribution only best,B,mad_db,1572,,3.67552,3.90173,0.196983,-1.14838
+fit set at the distribution only best,B,p10_p90_db,1572,,14.7013,15.4353,0.685862,-1.07025
+fit set at the distribution only best,B,off10,1572,,0.101145,0.0992939,0.0119835,0.154475
+fit set at the distribution only best,pooled,mad_db,3019,,3.88933,3.89221,0.144152,-0.0200056
+fit set at the distribution only best,pooled,p10_p90_db,3019,,15.325,15.4131,0.527216,-0.167173
+fit set at the distribution only best,pooled,off10,3019,,0.101358,0.0982743,0.00966015,0.319229
+fit set at the semivariogram only best,A,q02,1447,,-17.4979,-15.1374,0.807335,-2.92385
+fit set at the semivariogram only best,A,q05,1447,,-12.8511,-11.3449,0.554183,-2.71782
+fit set at the semivariogram only best,A,q10,1447,,-8.93578,-8.38153,0.392029,-1.41379
+fit set at the semivariogram only best,A,q25,1447,,-4.38712,-4.13936,0.232949,-1.06356
+fit set at the semivariogram only best,A,q50,1447,,0,0,0,
+fit set at the semivariogram only best,A,q75,1447,,4.01204,3.79273,0.292343,0.750184
+fit set at the semivariogram only best,A,q90,1447,,6.71663,7.03343,0.492613,-0.643095
+fit set at the semivariogram only best,A,q95,1447,,8.36626,8.91266,0.624662,-0.874721
+fit set at the semivariogram only best,A,q98,1447,,9.5575,10.9509,0.798492,-1.74509
+fit set at the semivariogram only best,A,below10,1447,,0.0856945,0.068991,0.00793756,2.10436
+fit set at the semivariogram only best,A,gamma_0_1,1447,297,22.3537,23.9074,5.06614,-0.306696
+fit set at the semivariogram only best,A,gamma_1_2,1447,89,30.1395,24.6088,8.68985,0.636451
+fit set at the semivariogram only best,A,gamma_2_5,1447,158,27.4521,25.7725,6.43121,0.261158
+fit set at the semivariogram only best,A,gamma_5_10,1447,601,31.5888,28.0401,2.3939,1.48239
+fit set at the semivariogram only best,A,gamma_10_20,1447,1445,28.776,29.6507,2.15035,-0.406781
+fit set at the semivariogram only best,A,gamma_20_40,1447,3245,34.529,32.8175,2.34159,0.73088
+fit set at the semivariogram only best,A,gamma_40_80,1447,16051,37.415,37.2114,2.63541,0.0772825
+fit set at the semivariogram only best,A,gamma_80_160,1447,47314,36.5618,39.7287,3.18102,-0.99556
+fit set at the semivariogram only best,B,q02,1572,,-14.8726,-15.2137,1.04857,0.32524
+fit set at the semivariogram only best,B,q05,1572,,-11.7436,-11.3752,0.669796,-0.549924
+fit set at the semivariogram only best,B,q10,1572,,-8.75485,-8.47704,0.504106,-0.551108
+fit set at the semivariogram only best,B,q25,1572,,-4.31171,-4.18112,0.293214,-0.44537
+fit set at the semivariogram only best,B,q50,1572,,0,-1.38778e-18,5.82974e-17,0.0238052
+fit set at the semivariogram only best,B,q75,1572,,3.20079,3.87081,0.325591,-2.05788
+fit set at the semivariogram only best,B,q90,1572,,5.94645,7.14036,0.522481,-2.28508
+fit set at the semivariogram only best,B,q95,1572,,7.76847,9.06251,0.686064,-1.88619
+fit set at the semivariogram only best,B,q98,1572,,10.5689,11.1168,0.816374,-0.671054
+fit set at the semivariogram only best,B,below10,1572,,0.0750636,0.0699173,0.00997534,0.515903
+fit set at the semivariogram only best,B,gamma_0_1,1572,807,16.595,19.4498,8.13501,-0.350924
+fit set at the semivariogram only best,B,gamma_1_2,1572,130,18.018,26.4671,11.9893,-0.704721
+fit set at the semivariogram only best,B,gamma_2_5,1572,253,18.3279,27.0551,12.7201,-0.686094
+fit set at the semivariogram only best,B,gamma_5_10,1572,644,22.5662,27.3475,2.51006,-1.90486
+fit set at the semivariogram only best,B,gamma_10_20,1572,1546,24.5876,29.361,2.02395,-2.35843
+fit set at the semivariogram only best,B,gamma_20_40,1572,3528,33.9861,32.7392,2.16559,0.575771
+fit set at the semivariogram only best,B,gamma_40_80,1572,17070,37.8344,37.3249,2.47754,0.205646
+fit set at the semivariogram only best,B,gamma_80_160,1572,50346,39.8006,39.9288,2.97745,-0.043046
+fit set at the semivariogram only best,pooled,q02,3019,,-16.3079,-15.2066,0.639607,-1.72181
+fit set at the semivariogram only best,pooled,q05,3019,,-12.5643,-11.3675,0.427133,-2.80173
+fit set at the semivariogram only best,pooled,q10,3019,,-8.89791,-8.43318,0.322234,-1.44222
+fit set at the semivariogram only best,pooled,q25,3019,,-4.33674,-4.15468,0.180545,-1.00837
+fit set at the semivariogram only best,pooled,q50,3019,,0,0,0,
+fit set at the semivariogram only best,pooled,q75,3019,,3.57047,3.82648,0.221594,-1.15533
+fit set at the semivariogram only best,pooled,q90,3019,,6.42705,7.09213,0.362885,-1.83275
+fit set at the semivariogram only best,pooled,q95,3019,,8.31075,8.99403,0.491719,-1.38957
+fit set at the semivariogram only best,pooled,q98,3019,,10.0612,11.0729,0.605611,-1.67053
+fit set at the semivariogram only best,pooled,below10,3019,,0.080159,0.0694733,0.00615209,1.73692
+fit set at the semivariogram only best,pooled,gamma_0_1,3019,1104,18.1442,20.649,6.19194,-0.404521
+fit set at the semivariogram only best,pooled,gamma_1_2,3019,219,22.9441,25.7119,7.83404,-0.353306
+fit set at the semivariogram only best,pooled,gamma_2_5,3019,411,21.8355,26.562,7.99424,-0.591244
+fit set at the semivariogram only best,pooled,gamma_5_10,3019,1245,26.9217,27.6818,1.71568,-0.443064
+fit set at the semivariogram only best,pooled,gamma_10_20,3019,2991,26.6111,29.5009,1.41472,-2.04271
+fit set at the semivariogram only best,pooled,gamma_20_40,3019,6773,34.2462,32.7767,1.56314,0.94006
+fit set at the semivariogram only best,pooled,gamma_40_80,3019,33121,37.6312,37.2699,1.72605,0.209314
+fit set at the semivariogram only best,pooled,gamma_80_160,3019,97660,38.2315,39.8319,2.19266,-0.72987
+fit set at the semivariogram only best,A,mad_db,1447,,4.16851,3.95152,0.20508,1.05806
+fit set at the semivariogram only best,A,p10_p90_db,1447,,15.6524,15.415,0.678731,0.349841
+fit set at the semivariogram only best,A,off10,1447,,0.101589,0.101133,0.0139887,0.0326061
+fit set at the semivariogram only best,B,mad_db,1572,,3.67552,4.01059,0.274329,-1.22142
+fit set at the semivariogram only best,B,p10_p90_db,1572,,14.7013,15.6174,0.846916,-1.08168
+fit set at the semivariogram only best,B,off10,1572,,0.101145,0.104358,0.0174354,-0.18425
+fit set at the semivariogram only best,pooled,mad_db,3019,,3.88933,3.97669,0.173027,-0.504881
+fit set at the semivariogram only best,pooled,p10_p90_db,3019,,15.325,15.5253,0.566952,-0.353375
+fit set at the semivariogram only best,pooled,off10,3019,,0.101358,0.102812,0.011514,-0.126291
+fit set at the tail and 5 40m best,A,q02,1447,,-17.4979,-15.7532,1.17305,-1.48737
+fit set at the tail and 5 40m best,A,q05,1447,,-12.8511,-12.1744,1.00253,-0.675019
+fit set at the tail and 5 40m best,A,q10,1447,,-8.93578,-9.38423,0.851065,0.526935
+fit set at the tail and 5 40m best,A,q25,1447,,-4.38712,-4.82546,0.507783,0.863252
+fit set at the tail and 5 40m best,A,q50,1447,,0,0,0,
+fit set at the tail and 5 40m best,A,q75,1447,,4.01204,4.64984,0.581208,-1.09738
+fit set at the tail and 5 40m best,A,q90,1447,,6.71663,8.64292,0.964576,-1.99703
+fit set at the tail and 5 40m best,A,q95,1447,,8.36626,10.9858,1.19397,-2.194
+fit set at the tail and 5 40m best,A,q98,1447,,9.5575,13.5386,1.46678,-2.71418
+fit set at the tail and 5 40m best,A,below10,1447,,0.0856945,0.0872979,0.0183825,-0.0872197
+fit set at the tail and 5 40m best,A,gamma_0_1,1447,297,22.3537,18.4395,3.90001,1.00363
+fit set at the tail and 5 40m best,A,gamma_1_2,1447,89,30.1395,19.5415,6.47103,1.63776
+fit set at the tail and 5 40m best,A,gamma_2_5,1447,158,27.4521,21.3853,5.9193,1.02492
+fit set at the tail and 5 40m best,A,gamma_5_10,1447,601,31.5888,24.2191,2.1021,3.50585
+fit set at the tail and 5 40m best,A,gamma_10_20,1447,1445,28.776,27.004,2.16612,0.818025
+fit set at the tail and 5 40m best,A,gamma_20_40,1447,3245,34.529,33.3063,2.87725,0.424925
+fit set at the tail and 5 40m best,A,gamma_40_80,1447,16051,37.415,43.2106,4.39725,-1.31798
+fit set at the tail and 5 40m best,A,gamma_80_160,1447,47314,36.5618,50.4503,6.33256,-2.19319
+fit set at the tail and 5 40m best,B,q02,1572,,-14.8726,-15.7875,1.35753,0.673914
+fit set at the tail and 5 40m best,B,q05,1572,,-11.7436,-12.2414,1.11563,0.446269
+fit set at the tail and 5 40m best,B,q10,1572,,-8.75485,-9.40318,0.99955,0.648615
+fit set at the tail and 5 40m best,B,q25,1572,,-4.31171,-4.85414,0.610181,0.888969
+fit set at the tail and 5 40m best,B,q50,1572,,0,3.34455e-17,1.03064e-16,-0.324512
+fit set at the tail and 5 40m best,B,q75,1572,,3.20079,4.74581,0.635732,-2.43031
+fit set at the tail and 5 40m best,B,q90,1572,,5.94645,8.85932,1.06262,-2.74121
+fit set at the tail and 5 40m best,B,q95,1572,,7.76847,11.245,1.27562,-2.7254
+fit set at the tail and 5 40m best,B,q98,1572,,10.5689,13.9092,1.488,-2.2448
+fit set at the tail and 5 40m best,B,below10,1572,,0.0750636,0.0879135,0.0217218,-0.591564
+fit set at the tail and 5 40m best,B,gamma_0_1,1572,807,16.595,14.7928,5.99167,0.300789
+fit set at the tail and 5 40m best,B,gamma_1_2,1572,130,18.018,19.9477,6.50153,-0.296813
+fit set at the tail and 5 40m best,B,gamma_2_5,1572,253,18.3279,21.5975,8.53692,-0.382997
+fit set at the tail and 5 40m best,B,gamma_5_10,1572,644,22.5662,23.9814,2.15926,-0.655411
+fit set at the tail and 5 40m best,B,gamma_10_20,1572,1546,24.5876,26.7879,1.93064,-1.13965
+fit set at the tail and 5 40m best,B,gamma_20_40,1572,3528,33.9861,33.5339,2.71766,0.166388
+fit set at the tail and 5 40m best,B,gamma_40_80,1572,17070,37.8344,43.4461,4.06196,-1.38151
+fit set at the tail and 5 40m best,B,gamma_80_160,1572,50346,39.8006,51.4179,5.9473,-1.95337
+fit set at the tail and 5 40m best,pooled,q02,3019,,-16.3079,-15.8451,0.895674,-0.516681
+fit set at the tail and 5 40m best,pooled,q05,3019,,-12.5643,-12.2727,0.743456,-0.392224
+fit set at the tail and 5 40m best,pooled,q10,3019,,-8.89791,-9.39176,0.652792,0.756529
+fit set at the tail and 5 40m best,pooled,q25,3019,,-4.33674,-4.8298,0.395622,1.24628
+fit set at the tail and 5 40m best,pooled,q50,3019,,0,0,0,
+fit set at the tail and 5 40m best,pooled,q75,3019,,3.57047,4.67517,0.421569,-2.62045
+fit set at the tail and 5 40m best,pooled,q90,3019,,6.42705,8.76201,0.708957,-3.29351
+fit set at the tail and 5 40m best,pooled,q95,3019,,8.31075,11.1748,0.902718,-3.1727
+fit set at the tail and 5 40m best,pooled,q98,3019,,10.0612,13.8719,1.12437,-3.38919
+fit set at the tail and 5 40m best,pooled,below10,3019,,0.080159,0.0876184,0.0139722,-0.533877
+fit set at the tail and 5 40m best,pooled,gamma_0_1,3019,1104,18.1442,15.7738,4.55482,0.520411
+fit set at the tail and 5 40m best,pooled,gamma_1_2,3019,219,22.9441,19.7826,4.37897,0.721961
+fit set at the tail and 5 40m best,pooled,gamma_2_5,3019,411,21.8355,21.5159,5.69018,0.0561604
+fit set at the tail and 5 40m best,pooled,gamma_5_10,3019,1245,26.9217,24.0961,1.44735,1.9522
+fit set at the tail and 5 40m best,pooled,gamma_10_20,3019,2991,26.6111,26.8923,1.424,-0.197489
+fit set at the tail and 5 40m best,pooled,gamma_20_40,3019,6773,34.2462,33.4249,2.00569,0.409487
+fit set at the tail and 5 40m best,pooled,gamma_40_80,3019,33121,37.6312,43.3319,3.04336,-1.87318
+fit set at the tail and 5 40m best,pooled,gamma_80_160,3019,97660,38.2315,50.9491,4.21921,-3.01422
+fit set at the tail and 5 40m best,A,mad_db,1447,,4.16851,4.72118,0.483372,-1.14336
+fit set at the tail and 5 40m best,A,p10_p90_db,1447,,15.6524,18.0272,1.51649,-1.56595
+fit set at the tail and 5 40m best,A,off10,1447,,0.101589,0.155978,0.0339967,-1.59982
+fit set at the tail and 5 40m best,B,mad_db,1572,,3.67552,4.79172,0.561063,-1.98944
+fit set at the tail and 5 40m best,B,p10_p90_db,1572,,14.7013,18.2625,1.70713,-2.08607
+fit set at the tail and 5 40m best,B,off10,1572,,0.101145,0.162131,0.0382918,-1.59266
+fit set at the tail and 5 40m best,pooled,mad_db,3019,,3.88933,4.74545,0.370682,-2.30958
+fit set at the tail and 5 40m best,pooled,p10_p90_db,3019,,15.325,18.1538,1.13342,-2.49582
+fit set at the tail and 5 40m best,pooled,off10,3019,,0.101358,0.159182,0.0249594,-2.31671
+fit: surveys above the detection level,A,q02,1447,,-17.4979,-15.7454,0.858636,-2.041
+fit: surveys above the detection level,A,q05,1447,,-12.8511,-11.7916,0.598205,-1.77122
+fit: surveys above the detection level,A,q10,1447,,-8.93578,-8.67698,0.480966,-0.53809
+fit: surveys above the detection level,A,q25,1447,,-4.38712,-4.24855,0.29074,-0.476598
+fit: surveys above the detection level,A,q50,1447,,0,0,0,
+fit: surveys above the detection level,A,q75,1447,,4.01204,3.74746,0.303071,0.872991
+fit: surveys above the detection level,A,q90,1447,,6.71663,6.85328,0.559235,-0.244359
+fit: surveys above the detection level,A,q95,1447,,8.36626,8.60196,0.742864,-0.317295
+fit: surveys above the detection level,A,q98,1447,,9.5575,10.4797,0.893862,-1.03167
+fit: surveys above the detection level,A,below10,1447,,0.0856945,0.0754457,0.00906352,1.13077
+fit: surveys above the detection level,A,gamma_0_1,1447,297,22.3537,27.8859,6.16933,-0.896726
+fit: surveys above the detection level,A,gamma_1_2,1447,89,30.1395,28.7745,10.5535,0.129338
+fit: surveys above the detection level,A,gamma_2_5,1447,158,27.4521,28.9785,6.08816,-0.25072
+fit: surveys above the detection level,A,gamma_5_10,1447,601,31.5888,30.4819,2.99313,0.369797
+fit: surveys above the detection level,A,gamma_10_20,1447,1445,28.776,31.2183,2.11243,-1.15615
+fit: surveys above the detection level,A,gamma_20_40,1447,3245,34.529,32.6595,2.13744,0.87461
+fit: surveys above the detection level,A,gamma_40_80,1447,16051,37.415,35.7288,2.0887,0.807309
+fit: surveys above the detection level,A,gamma_80_160,1447,47314,36.5618,38.726,2.66814,-0.811111
+fit: surveys above the detection level,B,q02,1572,,-14.8726,-15.7467,0.869681,1.00507
+fit: surveys above the detection level,B,q05,1572,,-11.7436,-11.7464,0.63577,0.00442174
+fit: surveys above the detection level,B,q10,1572,,-8.75485,-8.68157,0.497323,-0.147354
+fit: surveys above the detection level,B,q25,1572,,-4.31171,-4.23035,0.273888,-0.29705
+fit: surveys above the detection level,B,q50,1572,,0,1.11022e-18,8.07445e-17,-0.0137498
+fit: surveys above the detection level,B,q75,1572,,3.20079,3.76854,0.311955,-1.81998
+fit: surveys above the detection level,B,q90,1572,,5.94645,6.89594,0.486281,-1.95256
+fit: surveys above the detection level,B,q95,1572,,7.76847,8.68393,0.615546,-1.48723
+fit: surveys above the detection level,B,q98,1572,,10.5689,10.6404,0.795053,-0.0898676
+fit: surveys above the detection level,B,below10,1572,,0.0750636,0.0745802,0.00901131,0.0536504
+fit: surveys above the detection level,B,gamma_0_1,1572,807,16.595,21.3467,5.33847,-0.890091
+fit: surveys above the detection level,B,gamma_1_2,1572,130,18.018,29.3423,9.88575,-1.14552
+fit: surveys above the detection level,B,gamma_2_5,1572,253,18.3279,29.3155,8.93997,-1.22904
+fit: surveys above the detection level,B,gamma_5_10,1572,644,22.5662,30.2324,2.56364,-2.99034
+fit: surveys above the detection level,B,gamma_10_20,1572,1546,24.5876,31.1001,2.19897,-2.9616
+fit: surveys above the detection level,B,gamma_20_40,1572,3528,33.9861,32.9698,1.96826,0.516345
+fit: surveys above the detection level,B,gamma_40_80,1572,17070,37.8344,36.0206,2.10019,0.863662
+fit: surveys above the detection level,B,gamma_80_160,1572,50346,39.8006,39.1802,2.96414,0.209312
+fit: surveys above the detection level,pooled,q02,3019,,-16.3079,-15.7873,0.582499,-0.893733
+fit: surveys above the detection level,pooled,q05,3019,,-12.5643,-11.7906,0.442552,-1.7482
+fit: surveys above the detection level,pooled,q10,3019,,-8.89791,-8.69343,0.343073,-0.596022
+fit: surveys above the detection level,pooled,q25,3019,,-4.33674,-4.23483,0.208209,-0.489467
+fit: surveys above the detection level,pooled,q50,3019,,0,0,0,
+fit: surveys above the detection level,pooled,q75,3019,,3.57047,3.75704,0.220724,-0.845269
+fit: surveys above the detection level,pooled,q90,3019,,6.42705,6.87569,0.357716,-1.25417
+fit: surveys above the detection level,pooled,q95,3019,,8.31075,8.65331,0.481204,-0.711882
+fit: surveys above the detection level,pooled,q98,3019,,10.0612,10.626,0.628092,-0.899204
+fit: surveys above the detection level,pooled,below10,3019,,0.080159,0.074995,0.00625684,0.82533
+fit: surveys above the detection level,pooled,gamma_0_1,3019,1104,18.1442,23.1059,4.23054,-1.17283
+fit: surveys above the detection level,pooled,gamma_1_2,3019,219,22.9441,29.1116,7.00246,-0.880761
+fit: surveys above the detection level,pooled,gamma_2_5,3019,411,21.8355,29.1859,6.06609,-1.21173
+fit: surveys above the detection level,pooled,gamma_5_10,3019,1245,26.9217,30.3528,1.95215,-1.75763
+fit: surveys above the detection level,pooled,gamma_10_20,3019,2991,26.6111,31.1572,1.53157,-2.96825
+fit: surveys above the detection level,pooled,gamma_20_40,3019,6773,34.2462,32.8212,1.5009,0.949458
+fit: surveys above the detection level,pooled,gamma_40_80,3019,33121,37.6312,35.8792,1.44161,1.21531
+fit: surveys above the detection level,pooled,gamma_80_160,3019,97660,38.2315,38.9601,1.89516,-0.384473
+fit: surveys above the detection level,A,mad_db,1447,,4.16851,3.96929,0.251464,0.792247
+fit: surveys above the detection level,A,p10_p90_db,1447,,15.6524,15.5303,0.858642,0.142258
+fit: surveys above the detection level,A,off10,1447,,0.101589,0.102426,0.0174463,-0.0479307
+fit: surveys above the detection level,B,mad_db,1572,,3.67552,3.97811,0.253618,-1.1931
+fit: surveys above the detection level,B,p10_p90_db,1572,,14.7013,15.5775,0.796809,-1.09965
+fit: surveys above the detection level,B,off10,1572,,0.101145,0.102653,0.0146506,-0.102906
+fit: surveys above the detection level,pooled,mad_db,3019,,3.88933,3.96664,0.185767,-0.416146
+fit: surveys above the detection level,pooled,p10_p90_db,3019,,15.325,15.5691,0.589106,-0.414454
+fit: surveys above the detection level,pooled,off10,3019,,0.101358,0.102544,0.0111684,-0.106176
+"surveys above the level, all pairs",A,q02,1447,,-17.4979,-15.7454,0.858636,-2.041
+"surveys above the level, all pairs",A,q05,1447,,-12.8511,-11.7916,0.598205,-1.77122
+"surveys above the level, all pairs",A,q10,1447,,-8.93578,-8.67698,0.480966,-0.53809
+"surveys above the level, all pairs",A,q25,1447,,-4.38712,-4.24855,0.29074,-0.476598
+"surveys above the level, all pairs",A,q50,1447,,0,0,0,
+"surveys above the level, all pairs",A,q75,1447,,4.01204,3.74746,0.303071,0.872991
+"surveys above the level, all pairs",A,q90,1447,,6.71663,6.85328,0.559235,-0.244359
+"surveys above the level, all pairs",A,q95,1447,,8.36626,8.60196,0.742864,-0.317295
+"surveys above the level, all pairs",A,q98,1447,,9.5575,10.4797,0.893862,-1.03167
+"surveys above the level, all pairs",A,below10,1447,,0.0856945,0.0754457,0.00906352,1.13077
+"surveys above the level, all pairs",A,gamma_0_1,1447,2140,34.9875,28.3749,6.10886,1.08245
+"surveys above the level, all pairs",A,gamma_1_2,1447,1434,39.0034,28.4165,6.24951,1.69404
+"surveys above the level, all pairs",A,gamma_2_5,1447,1182,31.235,29.0979,6.19605,0.344903
+"surveys above the level, all pairs",A,gamma_5_10,1447,830,35.2546,29.8978,4.59557,1.16564
+"surveys above the level, all pairs",A,gamma_10_20,1447,1891,31.0027,31.5747,3.86565,-0.147975
+"surveys above the level, all pairs",A,gamma_20_40,1447,3954,35.9096,32.5655,2.95935,1.13001
+"surveys above the level, all pairs",A,gamma_40_80,1447,17322,37.0841,35.7167,2.21564,0.617149
+"surveys above the level, all pairs",A,gamma_80_160,1447,55664,37.0822,38.522,2.97509,-0.483957
+"surveys above the level, all pairs",B,q02,1572,,-14.8726,-15.7467,0.869681,1.00507
+"surveys above the level, all pairs",B,q05,1572,,-11.7436,-11.7464,0.63577,0.00442174
+"surveys above the level, all pairs",B,q10,1572,,-8.75485,-8.68157,0.497323,-0.147354
+"surveys above the level, all pairs",B,q25,1572,,-4.31171,-4.23035,0.273888,-0.29705
+"surveys above the level, all pairs",B,q50,1572,,0,1.11022e-18,8.07445e-17,-0.0137498
+"surveys above the level, all pairs",B,q75,1572,,3.20079,3.76854,0.311955,-1.81998
+"surveys above the level, all pairs",B,q90,1572,,5.94645,6.89594,0.486281,-1.95256
+"surveys above the level, all pairs",B,q95,1572,,7.76847,8.68393,0.615546,-1.48723
+"surveys above the level, all pairs",B,q98,1572,,10.5689,10.6404,0.795053,-0.0898676
+"surveys above the level, all pairs",B,below10,1572,,0.0750636,0.0745802,0.00901131,0.0536504
+"surveys above the level, all pairs",B,gamma_0_1,1572,4159,20.5933,27.5856,5.46885,-1.27856
+"surveys above the level, all pairs",B,gamma_1_2,1572,2152,22.4888,29.2052,6.16008,-1.09032
+"surveys above the level, all pairs",B,gamma_2_5,1572,2377,25.4509,29.3114,5.95424,-0.648358
+"surveys above the level, all pairs",B,gamma_5_10,1572,874,21.2044,30.1144,4.00938,-2.22229
+"surveys above the level, all pairs",B,gamma_10_20,1572,2317,24.8242,30.8852,4.04513,-1.49835
+"surveys above the level, all pairs",B,gamma_20_40,1572,4450,32.6462,32.9244,2.82804,-0.0983689
+"surveys above the level, all pairs",B,gamma_40_80,1572,19061,36.1221,35.8329,2.18812,0.13214
+"surveys above the level, all pairs",B,gamma_80_160,1572,61890,37.5544,39.1585,3.47919,-0.461052
+"surveys above the level, all pairs",pooled,q02,3019,,-16.3079,-15.7873,0.582499,-0.893733
+"surveys above the level, all pairs",pooled,q05,3019,,-12.5643,-11.7906,0.442552,-1.7482
+"surveys above the level, all pairs",pooled,q10,3019,,-8.89791,-8.69343,0.343073,-0.596022
+"surveys above the level, all pairs",pooled,q25,3019,,-4.33674,-4.23483,0.208209,-0.489467
+"surveys above the level, all pairs",pooled,q50,3019,,0,0,0,
+"surveys above the level, all pairs",pooled,q75,3019,,3.57047,3.75704,0.220724,-0.845269
+"surveys above the level, all pairs",pooled,q90,3019,,6.42705,6.87569,0.357716,-1.25417
+"surveys above the level, all pairs",pooled,q95,3019,,8.31075,8.65331,0.481204,-0.711882
+"surveys above the level, all pairs",pooled,q98,3019,,10.0612,10.626,0.628092,-0.899204
+"surveys above the level, all pairs",pooled,below10,3019,,0.080159,0.074995,0.00625684,0.82533
+"surveys above the level, all pairs",pooled,gamma_0_1,3019,6299,25.4836,27.8538,4.27043,-0.55503
+"surveys above the level, all pairs",pooled,gamma_1_2,3019,3586,29.0928,28.8898,4.67819,0.0433838
+"surveys above the level, all pairs",pooled,gamma_2_5,3019,3559,27.3719,29.2405,4.31774,-0.432775
+"surveys above the level, all pairs",pooled,gamma_5_10,3019,1704,28.0481,30.0089,3.13733,-0.624988
+"surveys above the level, all pairs",pooled,gamma_10_20,3019,4208,27.6007,31.195,2.6601,-1.35122
+"surveys above the level, all pairs",pooled,gamma_20_40,3019,8404,34.1816,32.7555,2.14827,0.663815
+"surveys above the level, all pairs",pooled,gamma_40_80,3019,36383,36.5801,35.7776,1.51171,0.530849
+"surveys above the level, all pairs",pooled,gamma_80_160,3019,117554,37.3308,38.8571,2.14834,-0.710458
+"surveys above the level, all pairs",A,mad_db,1447,,4.16851,3.96929,0.251464,0.792247
+"surveys above the level, all pairs",A,p10_p90_db,1447,,15.6524,15.5303,0.858642,0.142258
+"surveys above the level, all pairs",A,off10,1447,,0.101589,0.102426,0.0174463,-0.0479307
+"surveys above the level, all pairs",B,mad_db,1572,,3.67552,3.97811,0.253618,-1.1931
+"surveys above the level, all pairs",B,p10_p90_db,1572,,14.7013,15.5775,0.796809,-1.09965
+"surveys above the level, all pairs",B,off10,1572,,0.101145,0.102653,0.0146506,-0.102906
+"surveys above the level, all pairs",pooled,mad_db,3019,,3.88933,3.96664,0.185767,-0.416146
+"surveys above the level, all pairs",pooled,p10_p90_db,3019,,15.325,15.5691,0.589106,-0.414454
+"surveys above the level, all pairs",pooled,off10,3019,,0.101358,0.102544,0.0111684,-0.106176
+"surveys, every fitted pulse",A,q02,1562,,-17.5571,-15.6193,0.862683,-2.24624
+"surveys, every fitted pulse",A,q05,1562,,-13.0707,-11.7726,0.622782,-2.08433
+"surveys, every fitted pulse",A,q10,1562,,-8.94774,-8.68085,0.462845,-0.57662
+"surveys, every fitted pulse",A,q25,1562,,-4.52076,-4.20787,0.27711,-1.12913
+"surveys, every fitted pulse",A,q50,1562,,0,-6.66134e-18,7.84917e-17,0.0848667
+"surveys, every fitted pulse",A,q75,1562,,4.0083,3.7114,0.355984,0.834014
+"surveys, every fitted pulse",A,q90,1562,,6.95674,6.82085,0.653909,0.207809
+"surveys, every fitted pulse",A,q95,1562,,8.66975,8.56124,0.824258,0.131646
+"surveys, every fitted pulse",A,q98,1562,,10.9277,10.4956,0.997028,0.433413
+"surveys, every fitted pulse",A,below10,1562,,0.0857875,0.0749424,0.00840548,1.29024
+"surveys, every fitted pulse",A,gamma_0_1,1562,775,24.6061,20.4137,5.9476,0.704888
+"surveys, every fitted pulse",A,gamma_1_2,1562,122,32.6744,27.0691,9.44981,0.59316
+"surveys, every fitted pulse",A,gamma_2_5,1562,266,33.7449,28.4214,9.08216,0.586149
+"surveys, every fitted pulse",A,gamma_5_10,1562,648,31.6152,30.188,2.84304,0.502015
+"surveys, every fitted pulse",A,gamma_10_20,1562,1531,28.8793,31.0462,2.0015,-1.08262
+"surveys, every fitted pulse",A,gamma_20_40,1562,3494,35.1561,32.5832,2.10093,1.22466
+"surveys, every fitted pulse",A,gamma_40_80,1562,17018,37.5121,35.5814,2.14885,0.898487
+"surveys, every fitted pulse",A,gamma_80_160,1562,50026,37.2073,38.5874,2.78382,-0.495755
+"surveys, every fitted pulse",B,q02,1574,,-14.8736,-15.7728,0.835708,1.07587
+"surveys, every fitted pulse",B,q05,1574,,-11.7329,-11.7688,0.616762,0.0582098
+"surveys, every fitted pulse",B,q10,1574,,-8.75266,-8.69113,0.453035,-0.135826
+"surveys, every fitted pulse",B,q25,1574,,-4.30577,-4.22012,0.253828,-0.337429
+"surveys, every fitted pulse",B,q50,1574,,0,-1.73472e-18,8.18967e-17,0.0211818
+"surveys, every fitted pulse",B,q75,1574,,3.20683,3.7722,0.30251,-1.86894
+"surveys, every fitted pulse",B,q90,1574,,6.00227,6.89405,0.52354,-1.70337
+"surveys, every fitted pulse",B,q95,1574,,7.76653,8.66464,0.629524,-1.42665
+"surveys, every fitted pulse",B,q98,1574,,10.5677,10.5871,0.781844,-0.0248751
+"surveys, every fitted pulse",B,below10,1574,,0.0749682,0.0749873,0.0088819,-0.00214591
+"surveys, every fitted pulse",B,gamma_0_1,1574,812,16.6451,21.9041,5.35462,-0.982136
+"surveys, every fitted pulse",B,gamma_1_2,1574,134,18.4643,29.3838,9.68851,-1.12706
+"surveys, every fitted pulse",B,gamma_2_5,1574,278,19.487,28.7346,9.346,-0.989471
+"surveys, every fitted pulse",B,gamma_5_10,1574,644,22.5662,30.195,2.6175,-2.91455
+"surveys, every fitted pulse",B,gamma_10_20,1574,1546,24.5876,31.0579,2.34658,-2.75732
+"surveys, every fitted pulse",B,gamma_20_40,1574,3528,33.9861,32.9703,2.09433,0.485017
+"surveys, every fitted pulse",B,gamma_40_80,1574,17070,37.8344,36.0422,2.20343,0.813363
+"surveys, every fitted pulse",B,gamma_80_160,1574,50346,39.8006,39.1844,3.04679,0.202244
+"surveys, every fitted pulse",pooled,q02,3136,,-16.4059,-15.7369,0.574187,-1.16509
+"surveys, every fitted pulse",pooled,q05,3136,,-12.5675,-11.7937,0.429501,-1.80173
+"surveys, every fitted pulse",pooled,q10,3136,,-8.88289,-8.68558,0.33121,-0.595715
+"surveys, every fitted pulse",pooled,q25,3136,,-4.36956,-4.21338,0.186245,-0.838571
+"surveys, every fitted pulse",pooled,q50,3136,,0,1.38778e-18,8.23151e-17,-0.0168594
+"surveys, every fitted pulse",pooled,q75,3136,,3.62005,3.73589,0.23005,-0.503583
+"surveys, every fitted pulse",pooled,q90,3136,,6.55695,6.85698,0.417687,-0.718333
+"surveys, every fitted pulse",pooled,q95,3136,,8.45018,8.64032,0.546868,-0.347692
+"surveys, every fitted pulse",pooled,q98,3136,,10.9214,10.5872,0.665538,0.502125
+"surveys, every fitted pulse",pooled,below10,3136,,0.0803571,0.0749649,0.00592351,0.910308
+"surveys, every fitted pulse",pooled,gamma_0_1,3136,1587,20.5328,21.1763,3.93283,-0.163613
+"surveys, every fitted pulse",pooled,gamma_1_2,3136,256,25.2363,28.2807,6.6112,-0.460494
+"surveys, every fitted pulse",pooled,gamma_2_5,3136,544,26.4587,28.5815,6.63919,-0.319731
+"surveys, every fitted pulse",pooled,gamma_5_10,3136,1292,27.1047,30.1915,1.96137,-1.57378
+"surveys, every fitted pulse",pooled,gamma_10_20,3136,3077,26.723,31.0521,1.534,-2.82208
+"surveys, every fitted pulse",pooled,gamma_20_40,3136,7022,34.5683,32.7777,1.55285,1.15309
+"surveys, every fitted pulse",pooled,gamma_40_80,3136,34088,37.6735,35.8122,1.51626,1.22759
+"surveys, every fitted pulse",pooled,gamma_80_160,3136,100372,38.5081,38.8869,1.97871,-0.191421
+"surveys, every fitted pulse",A,mad_db,1562,,4.16904,3.93074,0.276714,0.861203
+"surveys, every fitted pulse",A,p10_p90_db,1562,,15.9045,15.5017,0.942967,0.427135
+"surveys, every fitted pulse",A,off10,1562,,0.116517,0.102106,0.0180265,0.799435
+"surveys, every fitted pulse",B,mad_db,1574,,3.67534,3.97121,0.245704,-1.20417
+"surveys, every fitted pulse",B,p10_p90_db,1574,,14.7549,15.5852,0.813171,-1.021
+"surveys, every fitted pulse",B,off10,1574,,0.101017,0.103056,0.0156849,-0.130022
+"surveys, every fitted pulse",pooled,mad_db,3136,,3.92138,3.94494,0.18708,-0.125966
+"surveys, every fitted pulse",pooled,p10_p90_db,3136,,15.4398,15.5426,0.620316,-0.165611
+"surveys, every fitted pulse",pooled,off10,3136,,0.108737,0.102583,0.0118997,0.517184
+"held out: range line, above level",A,q02,373,,-16.4161,-15.7567,1.66091,-0.396997
+"held out: range line, above level",A,q05,373,,-13.264,-11.6895,1.02537,-1.53551
+"held out: range line, above level",A,q10,373,,-9.3174,-8.64471,0.729997,-0.921507
+"held out: range line, above level",A,q25,373,,-4.42158,-4.24819,0.504776,-0.343498
+"held out: range line, above level",A,q50,373,,0,0,0,
+"held out: range line, above level",A,q75,373,,3.47498,3.6873,0.475894,-0.446166
+"held out: range line, above level",A,q90,373,,6.06714,6.83523,0.740145,-1.03776
+"held out: range line, above level",A,q95,373,,7.82518,8.58895,0.857105,-0.891097
+"held out: range line, above level",A,q98,373,,11.8982,10.4249,1.05301,1.39912
+"held out: range line, above level",A,below10,373,,0.0884718,0.0745576,0.0145586,0.955738
+"held out: range line, above level",A,gamma_0_1,373,278,11.7446,20.179,12.5514,-0.671989
+"held out: range line, above level",A,gamma_1_2,373,20,30.2131,28.7308,16.0577,0.0923101
+"held out: range line, above level",A,gamma_2_5,373,127,8.20666,29.2616,19.0478,-1.10537
+"held out: range line, above level",A,gamma_5_10,373,181,35.2776,31.3948,10.723,0.362099
+"held out: range line, above level",A,gamma_10_20,373,566,26.8186,31.0565,7.14905,-0.592795
+"held out: range line, above level",A,gamma_20_40,373,940,35.8167,32.2846,5.23732,0.674416
+"held out: range line, above level",A,gamma_40_80,373,2183,34.7856,35.7657,5.10555,-0.191955
+"held out: range line, above level",A,gamma_80_160,373,3794,35.4825,38.4645,5.68813,-0.524249
+"held out: range line, above level",B,q02,499,,-20.733,-15.6203,1.35271,-3.77963
+"held out: range line, above level",B,q05,499,,-17.0741,-11.6398,0.841871,-6.455
+"held out: range line, above level",B,q10,499,,-13.4438,-8.73011,0.636981,-7.40008
+"held out: range line, above level",B,q25,499,,-7.68805,-4.25736,0.416641,-8.23417
+"held out: range line, above level",B,q50,499,,0,0,0,
+"held out: range line, above level",B,q75,499,,4.15243,3.75969,0.379247,1.03558
+"held out: range line, above level",B,q90,499,,7.52514,6.90147,0.658222,0.947504
+"held out: range line, above level",B,q95,499,,8.46493,8.65478,0.823746,-0.230472
+"held out: range line, above level",B,q98,499,,8.95319,10.5506,1.07091,-1.49167
+"held out: range line, above level",B,below10,499,,0.182365,0.0754509,0.0130074,8.21949
+"held out: range line, above level",B,gamma_0_1,499,466,2.57422,16.2564,7.80844,-1.75223
+"held out: range line, above level",B,gamma_1_2,499,57,3.58287,29.4074,15.0633,-1.71439
+"held out: range line, above level",B,gamma_2_5,499,152,4.49687,30.6467,14.1971,-1.84192
+"held out: range line, above level",B,gamma_5_10,499,247,20.8282,31.3957,9.27118,-1.13983
+"held out: range line, above level",B,gamma_10_20,499,720,14.6392,32.1962,6.90939,-2.54104
+"held out: range line, above level",B,gamma_20_40,499,1120,22.6506,33.2915,4.61385,-2.30629
+"held out: range line, above level",B,gamma_40_80,499,2678,30.0464,36.2845,4.37553,-1.42568
+"held out: range line, above level",B,gamma_80_160,499,4930,41.9407,39.3574,5.41028,0.477467
+"held out: range line, above level",pooled,q02,872,,-19.1909,-15.7647,1.06267,-3.22409
+"held out: range line, above level",pooled,q05,872,,-15.8399,-11.7335,0.682612,-6.01579
+"held out: range line, above level",pooled,q10,872,,-11.9249,-8.73297,0.503435,-6.34022
+"held out: range line, above level",pooled,q25,872,,-6.0944,-4.26499,0.326084,-5.61023
+"held out: range line, above level",pooled,q50,872,,0,0,0,
+"held out: range line, above level",pooled,q75,872,,3.82697,3.72639,0.308411,0.326123
+"held out: range line, above level",pooled,q90,872,,7.05256,6.87594,0.437012,0.404157
+"held out: range line, above level",pooled,q95,872,,8.20697,8.66845,0.56948,-0.810366
+"held out: range line, above level",pooled,q98,872,,9.48311,10.5966,0.749172,-1.48624
+"held out: range line, above level",pooled,below10,872,,0.142202,0.0750688,0.010237,6.55788
+"held out: range line, above level",pooled,gamma_0_1,872,744,6.0008,17.7221,7.03114,-1.66705
+"held out: range line, above level",pooled,gamma_1_2,872,77,10.4998,29.2316,11.2762,-1.66118
+"held out: range line, above level",pooled,gamma_2_5,872,279,6.18556,30.0162,12.4582,-1.91285
+"held out: range line, above level",pooled,gamma_5_10,872,428,26.9388,31.3954,6.4029,-0.696022
+"held out: range line, above level",pooled,gamma_10_20,872,1286,19.9997,31.6946,4.97888,-2.34891
+"held out: range line, above level",pooled,gamma_20_40,872,2060,28.6584,32.832,3.60592,-1.15742
+"held out: range line, above level",pooled,gamma_40_80,872,4861,32.1747,36.0515,3.57709,-1.08378
+"held out: range line, above level",pooled,gamma_80_160,872,8724,39.1321,38.9691,4.1387,0.0393737
+"held out: range line, above level",A,mad_db,373,,3.77251,3.93759,0.391301,-0.421874
+"held out: range line, above level",A,p10_p90_db,373,,15.3845,15.4799,1.09699,-0.0869598
+"held out: range line, above level",A,off10,373,,0.117962,0.101877,0.0216834,0.741849
+"held out: range line, above level",B,mad_db,499,,5.62751,3.99241,0.31028,5.26977
+"held out: range line, above level",B,p10_p90_db,499,,20.969,15.6316,0.962597,5.54476
+"held out: range line, above level",B,off10,499,,0.190381,0.103928,0.0196786,4.39325
+"held out: range line, above level",pooled,mad_db,872,,4.56382,3.96088,0.248205,2.42918
+"held out: range line, above level",pooled,p10_p90_db,872,,18.9774,15.6089,0.71638,4.70213
+"held out: range line, above level",pooled,off10,872,,0.159404,0.10305,0.0144343,3.90413
+"held out: range line, every pulse",A,q02,502,,-18.1204,-15.6741,1.60179,-1.52722
+"held out: range line, every pulse",A,q05,502,,-13.804,-11.7729,1.05057,-1.93328
+"held out: range line, every pulse",A,q10,502,,-10.2626,-8.68799,0.839729,-1.87511
+"held out: range line, every pulse",A,q25,502,,-4.75834,-4.28878,0.473964,-0.9907
+"held out: range line, every pulse",A,q50,502,,0,3.33067e-18,8.84194e-17,-0.037669
+"held out: range line, every pulse",A,q75,502,,5.47155,3.76162,0.414433,4.12594
+"held out: range line, every pulse",A,q90,502,,12.0803,6.89696,0.68094,7.61198
+"held out: range line, every pulse",A,q95,502,,14.5463,8.74455,0.886999,6.54089
+"held out: range line, every pulse",A,q98,502,,15.9469,10.6415,1.13316,4.68194
+"held out: range line, every pulse",A,below10,502,,0.10757,0.0758566,0.0160057,1.98136
+"held out: range line, every pulse",A,gamma_0_1,502,455,10.0346,16.4875,9.04846,-0.713144
+"held out: range line, every pulse",A,gamma_1_2,502,31,21.8647,28.7461,11.5314,-0.596758
+"held out: range line, every pulse",A,gamma_2_5,502,194,8.84465,32.4318,36.7505,-0.641818
+"held out: range line, every pulse",A,gamma_5_10,502,227,30.908,31.4065,9.78815,-0.0509375
+"held out: range line, every pulse",A,gamma_10_20,502,727,24.7796,31.2858,6.28368,-1.03541
+"held out: range line, every pulse",A,gamma_20_40,502,1130,32.9164,32.7264,4.74518,0.0400424
+"held out: range line, every pulse",A,gamma_40_80,502,2694,33.9028,35.7504,4.27196,-0.43251
+"held out: range line, every pulse",A,gamma_80_160,502,4936,34.3713,38.9533,5.42733,-0.844245
+"held out: range line, every pulse",B,q02,499,,-20.733,-15.641,1.28618,-3.95903
+"held out: range line, every pulse",B,q05,499,,-17.0741,-11.6183,0.883585,-6.1746
+"held out: range line, every pulse",B,q10,499,,-13.4438,-8.67309,0.72356,-6.5934
+"held out: range line, every pulse",B,q25,499,,-7.68805,-4.25216,0.420282,-8.17519
+"held out: range line, every pulse",B,q50,499,,0,0,0,
+"held out: range line, every pulse",B,q75,499,,4.15243,3.77013,0.4224,0.905053
+"held out: range line, every pulse",B,q90,499,,7.52514,6.89203,0.686075,0.9228
+"held out: range line, every pulse",B,q95,499,,8.46493,8.70869,0.857803,-0.28417
+"held out: range line, every pulse",B,q98,499,,8.95319,10.5568,1.0987,-1.45956
+"held out: range line, every pulse",B,below10,499,,0.182365,0.0741884,0.0141274,7.65719
+"held out: range line, every pulse",B,gamma_0_1,499,466,2.57422,15.9361,7.14317,-1.87059
+"held out: range line, every pulse",B,gamma_1_2,499,57,3.58287,29.4107,14.8405,-1.74036
+"held out: range line, every pulse",B,gamma_2_5,499,152,4.49687,30.5718,13.5381,-1.92604
+"held out: range line, every pulse",B,gamma_5_10,499,247,20.8282,31.3824,8.9947,-1.17338
+"held out: range line, every pulse",B,gamma_10_20,499,720,14.6392,32.0492,6.61722,-2.63101
+"held out: range line, every pulse",B,gamma_20_40,499,1120,22.6506,33.2004,4.83503,-2.18195
+"held out: range line, every pulse",B,gamma_40_80,499,2678,30.0464,36.2071,4.44809,-1.38504
+"held out: range line, every pulse",B,gamma_80_160,499,4930,41.9407,39.278,5.23328,0.508804
+"held out: range line, every pulse",pooled,q02,1001,,-20.0388,-15.7735,0.969615,-4.39893
+"held out: range line, every pulse",pooled,q05,1001,,-15.973,-11.7616,0.727715,-5.78717
+"held out: range line, every pulse",pooled,q10,1001,,-11.9842,-8.69535,0.524763,-6.26732
+"held out: range line, every pulse",pooled,q25,1001,,-6.25012,-4.24944,0.314965,-6.35207
+"held out: range line, every pulse",pooled,q50,1001,,0,0,0,
+"held out: range line, every pulse",pooled,q75,1001,,4.66938,3.75722,0.269426,3.38557
+"held out: range line, every pulse",pooled,q90,1001,,8.94358,6.90354,0.469255,4.34739
+"held out: range line, every pulse",pooled,q95,1001,,12.0844,8.77113,0.612058,5.41325
+"held out: range line, every pulse",pooled,q98,1001,,14.7578,10.722,0.824806,4.89301
+"held out: range line, every pulse",pooled,below10,1001,,0.144855,0.075025,0.010504,6.64794
+"held out: range line, every pulse",pooled,gamma_0_1,1001,921,6.25988,16.2085,5.71783,-1.73993
+"held out: range line, every pulse",pooled,gamma_1_2,1001,88,10.023,29.1766,9.75515,-1.96343
+"held out: range line, every pulse",pooled,gamma_2_5,1001,346,6.93464,31.6147,21.6886,-1.13793
+"held out: range line, every pulse",pooled,gamma_5_10,1001,474,25.6554,31.394,6.34142,-0.904933
+"held out: range line, every pulse",pooled,gamma_10_20,1001,1447,19.7339,31.6657,4.36915,-2.7309
+"held out: range line, every pulse",pooled,gamma_20_40,1001,2250,27.8063,32.9624,3.42815,-1.50403
+"held out: range line, every pulse",pooled,gamma_40_80,1001,5372,31.9803,35.9781,3.19964,-1.24945
+"held out: range line, every pulse",pooled,gamma_80_160,1001,9866,38.1537,39.1155,3.90971,-0.246015
+"held out: range line, every pulse",A,mad_db,502,,5.12293,3.98776,0.331652,3.42278
+"held out: range line, every pulse",A,p10_p90_db,502,,22.3428,15.5849,1.11411,6.06574
+"held out: range line, every pulse",A,off10,502,,0.262948,0.105538,0.0214137,7.35093
+"held out: range line, every pulse",B,mad_db,499,,5.62751,3.97464,0.310547,5.32244
+"held out: range line, every pulse",B,p10_p90_db,499,,20.969,15.5651,0.972997,5.5538
+"held out: range line, every pulse",B,off10,499,,0.190381,0.103327,0.0206548,4.21472
+"held out: range line, every pulse",pooled,mad_db,1001,,5.42317,3.976,0.229,6.31951
+"held out: range line, every pulse",pooled,p10_p90_db,1001,,20.9278,15.5989,0.716217,7.44033
+"held out: range line, every pulse",pooled,off10,1001,,0.226773,0.104436,0.0147859,8.27397
+"held out: Ponui ch19, above level",ch19,q02,201,,-31.7432,-14.9882,1.89637,-8.83529
+"held out: Ponui ch19, above level",ch19,q05,201,,-27.9922,-11.3912,1.44347,-11.5008
+"held out: Ponui ch19, above level",ch19,q10,201,,-15.7404,-8.34098,1.04397,-7.08775
+"held out: Ponui ch19, above level",ch19,q25,201,,-5.93973,-4.05116,0.596298,-3.16717
+"held out: Ponui ch19, above level",ch19,q50,201,,0,0,0,
+"held out: Ponui ch19, above level",ch19,q75,201,,4.10916,3.67176,0.706107,0.619452
+"held out: Ponui ch19, above level",ch19,q90,201,,6.51256,6.61243,1.08873,-0.0917283
+"held out: Ponui ch19, above level",ch19,q95,201,,7.59033,8.22748,1.29288,-0.492816
+"held out: Ponui ch19, above level",ch19,q98,201,,9.73545,9.96551,1.51747,-0.151606
+"held out: Ponui ch19, above level",ch19,below10,201,,0.149254,0.0712438,0.0194414,4.01257
+"held out: Ponui ch19, above level",ch19,gamma_0_1,201,89,128.329,26.9422,11.1992,9.05302
+"held out: Ponui ch19, above level",ch19,gamma_1_2,201,19,87.3576,29.4051,15.9887,3.6246
+"held out: Ponui ch19, above level",ch19,gamma_2_5,201,105,39.0996,30.4789,7.59844,1.13453
+"held out: Ponui ch19, above level",ch19,gamma_5_10,201,160,38.3208,29.8195,6.01615,1.41307
+"held out: Ponui ch19, above level",ch19,gamma_10_20,201,326,34.3203,31.3173,5.86903,0.511674
+"held out: Ponui ch19, above level",ch19,gamma_20_40,201,613,53.1364,32.6113,6.14724,3.33891
+"held out: Ponui ch19, above level",ch19,gamma_40_80,201,534,40.9916,35.3879,7.16859,0.781707
+"held out: Ponui ch19, above level",ch19,gamma_80_160,201,834,84.4828,39.7235,9.70157,4.61362
+"held out: Ponui ch19, above level",pooled,q02,201,,-31.7432,-14.9882,1.89637,-8.83529
+"held out: Ponui ch19, above level",pooled,q05,201,,-27.9922,-11.3912,1.44347,-11.5008
+"held out: Ponui ch19, above level",pooled,q10,201,,-15.7404,-8.34098,1.04397,-7.08775
+"held out: Ponui ch19, above level",pooled,q25,201,,-5.93973,-4.05116,0.596298,-3.16717
+"held out: Ponui ch19, above level",pooled,q50,201,,0,0,0,
+"held out: Ponui ch19, above level",pooled,q75,201,,4.10916,3.67176,0.706107,0.619452
+"held out: Ponui ch19, above level",pooled,q90,201,,6.51256,6.61243,1.08873,-0.0917283
+"held out: Ponui ch19, above level",pooled,q95,201,,7.59033,8.22748,1.29288,-0.492816
+"held out: Ponui ch19, above level",pooled,q98,201,,9.73545,9.96551,1.51747,-0.151606
+"held out: Ponui ch19, above level",pooled,below10,201,,0.149254,0.0712438,0.0194414,4.01257
+"held out: Ponui ch19, above level",pooled,gamma_0_1,201,89,128.329,26.9422,11.1992,9.05302
+"held out: Ponui ch19, above level",pooled,gamma_1_2,201,19,87.3576,29.4051,15.9887,3.6246
+"held out: Ponui ch19, above level",pooled,gamma_2_5,201,105,39.0996,30.4789,7.59844,1.13453
+"held out: Ponui ch19, above level",pooled,gamma_5_10,201,160,38.3208,29.8195,6.01615,1.41307
+"held out: Ponui ch19, above level",pooled,gamma_10_20,201,326,34.3203,31.3173,5.86903,0.511674
+"held out: Ponui ch19, above level",pooled,gamma_20_40,201,613,53.1364,32.6113,6.14724,3.33891
+"held out: Ponui ch19, above level",pooled,gamma_40_80,201,534,40.9916,35.3879,7.16859,0.781707
+"held out: Ponui ch19, above level",pooled,gamma_80_160,201,834,84.4828,39.7235,9.70157,4.61362
+"held out: Ponui ch19, above level",ch19,mad_db,201,,4.75329,3.8444,0.513801,1.76895
+"held out: Ponui ch19, above level",ch19,p10_p90_db,201,,22.253,14.9534,1.63288,4.47036
+"held out: Ponui ch19, above level",ch19,off10,201,,0.164179,0.0945771,0.0318955,2.18219
+"held out: Ponui ch19, above level",pooled,mad_db,201,,4.75329,3.8444,0.513801,1.76895
+"held out: Ponui ch19, above level",pooled,p10_p90_db,201,,22.253,14.9534,1.63288,4.47036
+"held out: Ponui ch19, above level",pooled,off10,201,,0.164179,0.0945771,0.0318955,2.18219
+"held out: Ponui ch19, every pulse",ch19,q02,207,,-31.9104,-15.2336,1.87836,-8.87837
+"held out: Ponui ch19, every pulse",ch19,q05,207,,-28.0508,-11.317,1.38468,-12.0849
+"held out: Ponui ch19, every pulse",ch19,q10,207,,-14.8942,-8.35501,0.98859,-6.61466
+"held out: Ponui ch19, every pulse",ch19,q25,207,,-6.17867,-4.10403,0.556107,-3.73065
+"held out: Ponui ch19, every pulse",ch19,q50,207,,0,0,0,
+"held out: Ponui ch19, every pulse",ch19,q75,207,,4.17476,3.60252,0.610584,0.937207
+"held out: Ponui ch19, every pulse",ch19,q90,207,,6.79213,6.58506,1.0388,0.199334
+"held out: Ponui ch19, every pulse",ch19,q95,207,,8.40356,8.16811,1.30257,0.180762
+"held out: Ponui ch19, every pulse",ch19,q98,207,,10.538,9.87397,1.50018,0.442604
+"held out: Ponui ch19, every pulse",ch19,below10,207,,0.149758,0.0706763,0.0189623,4.17049
+"held out: Ponui ch19, every pulse",ch19,gamma_0_1,207,120,138.932,26.9199,10.2539,10.9238
+"held out: Ponui ch19, every pulse",ch19,gamma_1_2,207,19,87.3576,29.6808,14.3012,4.033
+"held out: Ponui ch19, every pulse",ch19,gamma_2_5,207,105,39.0996,30.2551,7.22721,1.22377
+"held out: Ponui ch19, every pulse",ch19,gamma_5_10,207,160,38.3208,30.2136,6.04991,1.34005
+"held out: Ponui ch19, every pulse",ch19,gamma_10_20,207,326,34.3203,31.2958,5.69072,0.531486
+"held out: Ponui ch19, every pulse",ch19,gamma_20_40,207,628,56.278,32.9078,6.05208,3.86151
+"held out: Ponui ch19, every pulse",ch19,gamma_40_80,207,566,51.8119,35.6861,6.95777,2.31766
+"held out: Ponui ch19, every pulse",ch19,gamma_80_160,207,859,84.4989,39.7041,9.55734,4.68695
+"held out: Ponui ch19, every pulse",pooled,q02,207,,-31.9104,-15.2336,1.87836,-8.87837
+"held out: Ponui ch19, every pulse",pooled,q05,207,,-28.0508,-11.317,1.38468,-12.0849
+"held out: Ponui ch19, every pulse",pooled,q10,207,,-14.8942,-8.35501,0.98859,-6.61466
+"held out: Ponui ch19, every pulse",pooled,q25,207,,-6.17867,-4.10403,0.556107,-3.73065
+"held out: Ponui ch19, every pulse",pooled,q50,207,,0,0,0,
+"held out: Ponui ch19, every pulse",pooled,q75,207,,4.17476,3.60252,0.610584,0.937207
+"held out: Ponui ch19, every pulse",pooled,q90,207,,6.79213,6.58506,1.0388,0.199334
+"held out: Ponui ch19, every pulse",pooled,q95,207,,8.40356,8.16811,1.30257,0.180762
+"held out: Ponui ch19, every pulse",pooled,q98,207,,10.538,9.87397,1.50018,0.442604
+"held out: Ponui ch19, every pulse",pooled,below10,207,,0.149758,0.0706763,0.0189623,4.17049
+"held out: Ponui ch19, every pulse",pooled,gamma_0_1,207,120,138.932,26.9199,10.2539,10.9238
+"held out: Ponui ch19, every pulse",pooled,gamma_1_2,207,19,87.3576,29.6808,14.3012,4.033
+"held out: Ponui ch19, every pulse",pooled,gamma_2_5,207,105,39.0996,30.2551,7.22721,1.22377
+"held out: Ponui ch19, every pulse",pooled,gamma_5_10,207,160,38.3208,30.2136,6.04991,1.34005
+"held out: Ponui ch19, every pulse",pooled,gamma_10_20,207,326,34.3203,31.2958,5.69072,0.531486
+"held out: Ponui ch19, every pulse",pooled,gamma_20_40,207,628,56.278,32.9078,6.05208,3.86151
+"held out: Ponui ch19, every pulse",pooled,gamma_40_80,207,566,51.8119,35.6861,6.95777,2.31766
+"held out: Ponui ch19, every pulse",pooled,gamma_80_160,207,859,84.4989,39.7041,9.55734,4.68695
+"held out: Ponui ch19, every pulse",ch19,mad_db,207,,4.9446,3.83663,0.495488,2.23611
+"held out: Ponui ch19, every pulse",ch19,p10_p90_db,207,,21.6863,14.9401,1.6599,4.06426
+"held out: Ponui ch19, every pulse",ch19,off10,207,,0.178744,0.0942029,0.0311456,2.71438
+"held out: Ponui ch19, every pulse",pooled,mad_db,207,,4.9446,3.83663,0.495488,2.23611
+"held out: Ponui ch19, every pulse",pooled,p10_p90_db,207,,21.6863,14.9401,1.6599,4.06426
+"held out: Ponui ch19, every pulse",pooled,off10,207,,0.178744,0.0942029,0.0311456,2.71438
+"held out: Ponui mauri, above level",mauri,q02,205,,-18.0489,-15.006,2.07008,-1.46992
+"held out: Ponui mauri, above level",mauri,q05,205,,-14.9205,-11.2174,1.33794,-2.7678
+"held out: Ponui mauri, above level",mauri,q10,205,,-10.0196,-8.39319,0.942327,-1.72591
+"held out: Ponui mauri, above level",mauri,q25,205,,-4.27713,-4.03165,0.605383,-0.405498
+"held out: Ponui mauri, above level",mauri,q50,205,,0,0,0,
+"held out: Ponui mauri, above level",mauri,q75,205,,3.37553,3.49384,0.45878,-0.257886
+"held out: Ponui mauri, above level",mauri,q90,205,,5.43319,6.28368,0.651781,-1.30488
+"held out: Ponui mauri, above level",mauri,q95,205,,6.75101,7.8057,0.767659,-1.3739
+"held out: Ponui mauri, above level",mauri,q98,205,,8.37589,9.47268,1.12311,-0.976561
+"held out: Ponui mauri, above level",mauri,below10,205,,0.102439,0.0705854,0.0185194,1.72002
+"held out: Ponui mauri, above level",mauri,gamma_0_1,205,4,47.3905,30.2708,25.5377,0.670371
+"held out: Ponui mauri, above level",mauri,gamma_1_2,205,14,39.6081,30.4258,15.0314,0.610872
+"held out: Ponui mauri, above level",mauri,gamma_2_5,205,81,20.9765,30.5047,6.92016,-1.37688
+"held out: Ponui mauri, above level",mauri,gamma_5_10,205,144,31.1188,30.1029,5.65981,0.1795
+"held out: Ponui mauri, above level",mauri,gamma_10_20,205,328,31.3577,31.1255,4.9217,0.0471688
+"held out: Ponui mauri, above level",mauri,gamma_20_40,205,1063,32.6546,33.444,6.01486,-0.131239
+"held out: Ponui mauri, above level",mauri,gamma_40_80,205,1389,35.7355,36.2984,6.57589,-0.0856084
+"held out: Ponui mauri, above level",mauri,gamma_80_160,205,969,36.6318,39.0236,10.4444,-0.229001
+"held out: Ponui mauri, above level",pooled,q02,205,,-18.0489,-15.006,2.07008,-1.46992
+"held out: Ponui mauri, above level",pooled,q05,205,,-14.9205,-11.2174,1.33794,-2.7678
+"held out: Ponui mauri, above level",pooled,q10,205,,-10.0196,-8.39319,0.942327,-1.72591
+"held out: Ponui mauri, above level",pooled,q25,205,,-4.27713,-4.03165,0.605383,-0.405498
+"held out: Ponui mauri, above level",pooled,q50,205,,0,0,0,
+"held out: Ponui mauri, above level",pooled,q75,205,,3.37553,3.49384,0.45878,-0.257886
+"held out: Ponui mauri, above level",pooled,q90,205,,5.43319,6.28368,0.651781,-1.30488
+"held out: Ponui mauri, above level",pooled,q95,205,,6.75101,7.8057,0.767659,-1.3739
+"held out: Ponui mauri, above level",pooled,q98,205,,8.37589,9.47268,1.12311,-0.976561
+"held out: Ponui mauri, above level",pooled,below10,205,,0.102439,0.0705854,0.0185194,1.72002
+"held out: Ponui mauri, above level",pooled,gamma_0_1,205,4,47.3905,30.2708,25.5377,0.670371
+"held out: Ponui mauri, above level",pooled,gamma_1_2,205,14,39.6081,30.4258,15.0314,0.610872
+"held out: Ponui mauri, above level",pooled,gamma_2_5,205,81,20.9765,30.5047,6.92016,-1.37688
+"held out: Ponui mauri, above level",pooled,gamma_5_10,205,144,31.1188,30.1029,5.65981,0.1795
+"held out: Ponui mauri, above level",pooled,gamma_10_20,205,328,31.3577,31.1255,4.9217,0.0471688
+"held out: Ponui mauri, above level",pooled,gamma_20_40,205,1063,32.6546,33.444,6.01486,-0.131239
+"held out: Ponui mauri, above level",pooled,gamma_40_80,205,1389,35.7355,36.2984,6.57589,-0.0856084
+"held out: Ponui mauri, above level",pooled,gamma_80_160,205,969,36.6318,39.0236,10.4444,-0.229001
+"held out: Ponui mauri, above level",mauri,mad_db,205,,3.58167,3.72879,0.391743,-0.375543
+"held out: Ponui mauri, above level",mauri,p10_p90_db,205,,15.4527,14.6769,1.1708,0.66269
+"held out: Ponui mauri, above level",mauri,off10,205,,0.107317,0.0873659,0.0225318,0.885471
+"held out: Ponui mauri, above level",pooled,mad_db,205,,3.58167,3.72879,0.391743,-0.375543
+"held out: Ponui mauri, above level",pooled,p10_p90_db,205,,15.4527,14.6769,1.1708,0.66269
+"held out: Ponui mauri, above level",pooled,off10,205,,0.107317,0.0873659,0.0225318,0.885471
+"held out: Ponui mauri, every pulse",mauri,q02,508,,-17.8546,-15.1904,1.5711,-1.69576
+"held out: Ponui mauri, every pulse",mauri,q05,508,,-12.7839,-11.5899,1.40198,-0.851714
+"held out: Ponui mauri, every pulse",mauri,q10,508,,-7.9744,-8.50865,0.989944,0.539677
+"held out: Ponui mauri, every pulse",mauri,q25,508,,-3.87008,-4.09384,0.530852,0.42151
+"held out: Ponui mauri, every pulse",mauri,q50,508,,0,5.55112e-18,1.04598e-16,-0.0530707
+"held out: Ponui mauri, every pulse",mauri,q75,508,,3.57988,3.76746,0.525762,-0.35678
+"held out: Ponui mauri, every pulse",mauri,q90,508,,6.32048,6.82203,0.935503,-0.536122
+"held out: Ponui mauri, every pulse",mauri,q95,508,,8.60839,8.43945,1.07669,0.156912
+"held out: Ponui mauri, every pulse",mauri,q98,508,,16.8973,10.1936,1.16343,5.76201
+"held out: Ponui mauri, every pulse",mauri,below10,508,,0.0787402,0.0727953,0.0182186,0.326308
+"held out: Ponui mauri, every pulse",mauri,gamma_0_1,508,1040,36.8703,9.87428,7.3405,3.67768
+"held out: Ponui mauri, every pulse",mauri,gamma_1_2,508,29,29.1087,30.5251,10.094,-0.140323
+"held out: Ponui mauri, every pulse",mauri,gamma_2_5,508,204,16.9582,30.2845,8.96795,-1.48599
+"held out: Ponui mauri, every pulse",mauri,gamma_5_10,508,348,21.3008,31.2695,6.31432,-1.57874
+"held out: Ponui mauri, every pulse",mauri,gamma_10_20,508,780,23.0999,31.1368,3.54023,-2.27017
+"held out: Ponui mauri, every pulse",mauri,gamma_20_40,508,2158,27.0485,33.3311,4.81247,-1.30547
+"held out: Ponui mauri, every pulse",mauri,gamma_40_80,508,3544,35.8198,36.1836,4.67852,-0.0777517
+"held out: Ponui mauri, every pulse",mauri,gamma_80_160,508,3747,35.8386,39.1698,6.23107,-0.534612
+"held out: Ponui mauri, every pulse",pooled,q02,508,,-17.8546,-15.1904,1.5711,-1.69576
+"held out: Ponui mauri, every pulse",pooled,q05,508,,-12.7839,-11.5899,1.40198,-0.851714
+"held out: Ponui mauri, every pulse",pooled,q10,508,,-7.9744,-8.50865,0.989944,0.539677
+"held out: Ponui mauri, every pulse",pooled,q25,508,,-3.87008,-4.09384,0.530852,0.42151
+"held out: Ponui mauri, every pulse",pooled,q50,508,,0,5.55112e-18,1.04598e-16,-0.0530707
+"held out: Ponui mauri, every pulse",pooled,q75,508,,3.57988,3.76746,0.525762,-0.35678
+"held out: Ponui mauri, every pulse",pooled,q90,508,,6.32048,6.82203,0.935503,-0.536122
+"held out: Ponui mauri, every pulse",pooled,q95,508,,8.60839,8.43945,1.07669,0.156912
+"held out: Ponui mauri, every pulse",pooled,q98,508,,16.8973,10.1936,1.16343,5.76201
+"held out: Ponui mauri, every pulse",pooled,below10,508,,0.0787402,0.0727953,0.0182186,0.326308
+"held out: Ponui mauri, every pulse",pooled,gamma_0_1,508,1040,36.8703,9.87428,7.3405,3.67768
+"held out: Ponui mauri, every pulse",pooled,gamma_1_2,508,29,29.1087,30.5251,10.094,-0.140323
+"held out: Ponui mauri, every pulse",pooled,gamma_2_5,508,204,16.9582,30.2845,8.96795,-1.48599
+"held out: Ponui mauri, every pulse",pooled,gamma_5_10,508,348,21.3008,31.2695,6.31432,-1.57874
+"held out: Ponui mauri, every pulse",pooled,gamma_10_20,508,780,23.0999,31.1368,3.54023,-2.27017
+"held out: Ponui mauri, every pulse",pooled,gamma_20_40,508,2158,27.0485,33.3311,4.81247,-1.30547
+"held out: Ponui mauri, every pulse",pooled,gamma_40_80,508,3544,35.8198,36.1836,4.67852,-0.0777517
+"held out: Ponui mauri, every pulse",pooled,gamma_80_160,508,3747,35.8386,39.1698,6.23107,-0.534612
+"held out: Ponui mauri, every pulse",mauri,mad_db,508,,3.71378,3.91851,0.463154,-0.442028
+"held out: Ponui mauri, every pulse",mauri,p10_p90_db,508,,14.2949,15.3307,1.51166,-0.685204
+"held out: Ponui mauri, every pulse",mauri,off10,508,,0.11811,0.0985433,0.0278062,0.703688
+"held out: Ponui mauri, every pulse",pooled,mad_db,508,,3.71378,3.91851,0.463154,-0.442028
+"held out: Ponui mauri, every pulse",pooled,p10_p90_db,508,,14.2949,15.3307,1.51166,-0.685204
+"held out: Ponui mauri, every pulse",pooled,off10,508,,0.11811,0.0985433,0.0278062,0.703688
+"held out: collar hazel, above level",hazel,q02,803,,-15.7548,-15.577,1.03902,-0.171143
+"held out: collar hazel, above level",hazel,q05,803,,-11.1579,-11.5985,0.704433,0.625462
+"held out: collar hazel, above level",hazel,q10,803,,-8.04187,-8.58105,0.574226,0.938961
+"held out: collar hazel, above level",hazel,q25,803,,-3.47833,-4.16273,0.320717,2.13398
+"held out: collar hazel, above level",hazel,q50,803,,0,0,0,
+"held out: collar hazel, above level",hazel,q75,803,,3.74097,3.76321,0.397146,-0.0559932
+"held out: collar hazel, above level",hazel,q90,803,,6.93868,6.8636,0.729475,0.102919
+"held out: collar hazel, above level",hazel,q95,803,,9.65248,8.63964,0.924581,1.09545
+"held out: collar hazel, above level",hazel,q98,803,,11.9583,10.5273,1.08317,1.32115
+"held out: collar hazel, above level",hazel,below10,803,,0.0660025,0.0732752,0.0109237,-0.665773
+"held out: collar hazel, above level",hazel,gamma_0_1,803,113,9.47335,20.0525,8.52362,-1.24116
+"held out: collar hazel, above level",hazel,gamma_1_2,803,84,5.21692,30.1619,9.9704,-2.50191
+"held out: collar hazel, above level",hazel,gamma_2_5,803,593,11.335,29.0192,3.64336,-4.85382
+"held out: collar hazel, above level",hazel,gamma_5_10,803,1144,16.6361,29.6528,2.55915,-5.08634
+"held out: collar hazel, above level",hazel,gamma_10_20,803,2254,20.7059,30.7807,2.56601,-3.92626
+"held out: collar hazel, above level",hazel,gamma_20_40,803,10093,26.7378,32.8262,2.60711,-2.33531
+"held out: collar hazel, above level",hazel,gamma_40_80,803,31322,30.863,35.6691,2.62105,-1.83365
+"held out: collar hazel, above level",hazel,gamma_80_160,803,83388,40.708,38.7864,3.54925,0.541423
+"held out: collar hazel, above level",pooled,q02,803,,-15.7548,-15.577,1.03902,-0.171143
+"held out: collar hazel, above level",pooled,q05,803,,-11.1579,-11.5985,0.704433,0.625462
+"held out: collar hazel, above level",pooled,q10,803,,-8.04187,-8.58105,0.574226,0.938961
+"held out: collar hazel, above level",pooled,q25,803,,-3.47833,-4.16273,0.320717,2.13398
+"held out: collar hazel, above level",pooled,q50,803,,0,0,0,
+"held out: collar hazel, above level",pooled,q75,803,,3.74097,3.76321,0.397146,-0.0559932
+"held out: collar hazel, above level",pooled,q90,803,,6.93868,6.8636,0.729475,0.102919
+"held out: collar hazel, above level",pooled,q95,803,,9.65248,8.63964,0.924581,1.09545
+"held out: collar hazel, above level",pooled,q98,803,,11.9583,10.5273,1.08317,1.32115
+"held out: collar hazel, above level",pooled,below10,803,,0.0660025,0.0732752,0.0109237,-0.665773
+"held out: collar hazel, above level",pooled,gamma_0_1,803,113,9.47335,20.0525,8.52362,-1.24116
+"held out: collar hazel, above level",pooled,gamma_1_2,803,84,5.21692,30.1619,9.9704,-2.50191
+"held out: collar hazel, above level",pooled,gamma_2_5,803,593,11.335,29.0192,3.64336,-4.85382
+"held out: collar hazel, above level",pooled,gamma_5_10,803,1144,16.6361,29.6528,2.55915,-5.08634
+"held out: collar hazel, above level",pooled,gamma_10_20,803,2254,20.7059,30.7807,2.56601,-3.92626
+"held out: collar hazel, above level",pooled,gamma_20_40,803,10093,26.7378,32.8262,2.60711,-2.33531
+"held out: collar hazel, above level",pooled,gamma_40_80,803,31322,30.863,35.6691,2.62105,-1.83365
+"held out: collar hazel, above level",pooled,gamma_80_160,803,83388,40.708,38.7864,3.54925,0.541423
+"held out: collar hazel, above level",hazel,mad_db,803,,3.6573,3.93907,0.287943,-0.978537
+"held out: collar hazel, above level",hazel,p10_p90_db,803,,14.9806,15.4446,1.02949,-0.450804
+"held out: collar hazel, above level",hazel,off10,803,,0.11457,0.101208,0.0204237,0.65426
+"held out: collar hazel, above level",pooled,mad_db,803,,3.6573,3.93907,0.287943,-0.978537
+"held out: collar hazel, above level",pooled,p10_p90_db,803,,14.9806,15.4446,1.02949,-0.450804
+"held out: collar hazel, above level",pooled,off10,803,,0.11457,0.101208,0.0204237,0.65426
+"held out: collar hazel, every pulse",hazel,q02,859,,-15.7246,-15.6692,1.11731,-0.049591
+"held out: collar hazel, every pulse",hazel,q05,859,,-11.2647,-11.6394,0.819614,0.457175
+"held out: collar hazel, every pulse",hazel,q10,859,,-8.31278,-8.59317,0.622027,0.450756
+"held out: collar hazel, every pulse",hazel,q25,859,,-3.67825,-4.16705,0.320941,1.52301
+"held out: collar hazel, every pulse",hazel,q50,859,,0,0,0,
+"held out: collar hazel, every pulse",hazel,q75,859,,4.02624,3.73135,0.413632,0.712939
+"held out: collar hazel, every pulse",hazel,q90,859,,8.64218,6.89542,0.704173,2.48059
+"held out: collar hazel, every pulse",hazel,q95,859,,12.1596,8.68147,0.96463,3.60564
+"held out: collar hazel, every pulse",hazel,q98,859,,28.5756,10.5799,1.15366,15.5987
+"held out: collar hazel, every pulse",hazel,below10,859,,0.0686845,0.0731781,0.0120608,-0.37258
+"held out: collar hazel, every pulse",hazel,gamma_0_1,859,359,13.7128,16.0571,9.09453,-0.25777
+"held out: collar hazel, every pulse",hazel,gamma_1_2,859,127,13.2589,30.0265,12.7421,-1.31592
+"held out: collar hazel, every pulse",hazel,gamma_2_5,859,816,14.6539,30.5401,8.24129,-1.92764
+"held out: collar hazel, every pulse",hazel,gamma_5_10,859,1204,17.7449,29.6372,2.42464,-4.90476
+"held out: collar hazel, every pulse",hazel,gamma_10_20,859,2322,20.8503,30.8293,2.60013,-3.83788
+"held out: collar hazel, every pulse",hazel,gamma_20_40,859,10247,26.8645,32.8265,2.53633,-2.35063
+"held out: collar hazel, every pulse",hazel,gamma_40_80,859,31658,31.1158,35.6379,2.63392,-1.71687
+"held out: collar hazel, every pulse",hazel,gamma_80_160,859,84774,40.695,38.792,3.74673,0.507906
+"held out: collar hazel, every pulse",pooled,q02,859,,-15.7246,-15.6692,1.11731,-0.049591
+"held out: collar hazel, every pulse",pooled,q05,859,,-11.2647,-11.6394,0.819614,0.457175
+"held out: collar hazel, every pulse",pooled,q10,859,,-8.31278,-8.59317,0.622027,0.450756
+"held out: collar hazel, every pulse",pooled,q25,859,,-3.67825,-4.16705,0.320941,1.52301
+"held out: collar hazel, every pulse",pooled,q50,859,,0,0,0,
+"held out: collar hazel, every pulse",pooled,q75,859,,4.02624,3.73135,0.413632,0.712939
+"held out: collar hazel, every pulse",pooled,q90,859,,8.64218,6.89542,0.704173,2.48059
+"held out: collar hazel, every pulse",pooled,q95,859,,12.1596,8.68147,0.96463,3.60564
+"held out: collar hazel, every pulse",pooled,q98,859,,28.5756,10.5799,1.15366,15.5987
+"held out: collar hazel, every pulse",pooled,below10,859,,0.0686845,0.0731781,0.0120608,-0.37258
+"held out: collar hazel, every pulse",pooled,gamma_0_1,859,359,13.7128,16.0571,9.09453,-0.25777
+"held out: collar hazel, every pulse",pooled,gamma_1_2,859,127,13.2589,30.0265,12.7421,-1.31592
+"held out: collar hazel, every pulse",pooled,gamma_2_5,859,816,14.6539,30.5401,8.24129,-1.92764
+"held out: collar hazel, every pulse",pooled,gamma_5_10,859,1204,17.7449,29.6372,2.42464,-4.90476
+"held out: collar hazel, every pulse",pooled,gamma_10_20,859,2322,20.8503,30.8293,2.60013,-3.83788
+"held out: collar hazel, every pulse",pooled,gamma_20_40,859,10247,26.8645,32.8265,2.53633,-2.35063
+"held out: collar hazel, every pulse",pooled,gamma_40_80,859,31658,31.1158,35.6379,2.63392,-1.71687
+"held out: collar hazel, every pulse",pooled,gamma_80_160,859,84774,40.695,38.792,3.74673,0.507906
+"held out: collar hazel, every pulse",hazel,mad_db,859,,3.9056,3.92897,0.304957,-0.0766393
+"held out: collar hazel, every pulse",hazel,p10_p90_db,859,,16.955,15.4886,1.04076,1.40896
+"held out: collar hazel, every pulse",hazel,off10,859,,0.147846,0.102072,0.0216486,2.11442
+"held out: collar hazel, every pulse",pooled,mad_db,859,,3.9056,3.92897,0.304957,-0.0766393
+"held out: collar hazel, every pulse",pooled,p10_p90_db,859,,16.955,15.4886,1.04076,1.40896
+"held out: collar hazel, every pulse",pooled,off10,859,,0.147846,0.102072,0.0216486,2.11442

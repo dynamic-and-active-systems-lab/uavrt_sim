@@ -1,0 +1,110 @@
+Fading and shadowing fitted to the Graythwaite survey residuals (task w4-1).
+Written by validation/cumbria/fading_fit/fit_fading.py; every number here is in results.csv, statistics.csv,
+detection.csv, surface.csv or bootstrap.csv.
+
+Fitted values: k_factor_db 0 dB, shadowing_sigma_db 3.6 dB, shadowing_corr_distance_m 80 m,
+on 3019 survey pulses with predicted SNR >= 17.9 dB and 1.7 dB of independent
+receiver noise in the simulation. Upper bounds on fading and shadowing: the residuals also hold everything
+else the median model misses (tag B's direction-dependent loss, the antenna's shallow null, tag position).
+
+1. Residuals: measured - (predicted + offset), one offset per tag (the median over the set).
+   set                                          tag     n   offset   MAD  1.4826MAD  10-90%   RMS  |r|>10  r<-10
+   surveys, every fitted pulse                  A      1562   -47.9  4.17      6.18    15.9   6.8  11.7%   8.6%
+   surveys, every fitted pulse                  B      1574   -39.2  3.68      5.45    14.8   6.3  10.1%   7.5%
+   surveys, predicted SNR >= 17.9 dB            A      1447   -48.3  4.17      6.18    15.7   6.5  10.2%   8.6%
+   surveys, predicted SNR >= 17.9 dB            B      1572   -39.2  3.68      5.45    14.7   6.3  10.1%   7.5%
+   range line, every fitted pulse               A       502   -49.6  5.12      7.60    22.3   8.4  26.3%  10.8%
+   range line, every fitted pulse               B       499   -32.9  5.63      8.34    21.0   8.5  19.0%  18.2%
+   ch19, every fitted pulse                     ch19    207   -40.7  4.94      7.33    21.7  10.5  17.9%  15.0%
+   mauri, every fitted pulse                    mauri   508   -57.3  3.71      5.51    14.3   6.9  11.8%   7.9%
+   hazel, every fitted pulse                    hazel   859   -40.5  3.91      5.79    17.0   8.4  14.8%   6.9%
+
+2. Detection level (predicted SNR, dB, where the isotonic share heard reaches the share):
+   95%: 17.9 dB, 98%: 17.9 dB, 99%: 17.9 dB
+   survey A         expected  1579, heard  1562; above the level  1450 expected, 3 missed
+   survey B         expected  1579, heard  1574; above the level  1577 expected, 5 missed
+   range_line A     expected   502, heard   502; above the level   373 expected, 0 missed
+   range_line B     expected   502, heard   499; above the level   502 expected, 3 missed
+   long_range B     expected   734, heard   646; above the level   521 expected, 2 missed
+
+4a. Hover noise (consecutive pulses, drone moved < 0.5 m):
+   133 pairs (surveys 55, range line 78); per pulse 1.70 dB (1.4826 MAD / sqrt 2), 2.16 dB (RMS / sqrt 2); surveys 1.64, range line 1.70 dB.
+   The fitted model alone gives 0.52 dB (seed-to-seed sd 0.15) over the same pairs. Used in the simulation: 1.7 dB.
+
+5. Fits (distance: sum of Huber losses of the z-scores; z = (measured - simulated mean) / seed-to-seed sd):
+   main                   K 0 dB                   sigma  3.6 dB  d_c   80.0 m  distance  11.91 (17 statistics, 3019 pulses)  level pairs (|dh| < 5 m), hover noise 1.7 dB; passes (-1 dB, 3.2 dB, 80 m) -> (-1 dB, 3.2 dB, 72.9 m) -> (-1 dB, 3.3 dB, 79.5 m) -> (0 dB, 3.6 dB, 80 m) -> (0 dB, 3.6 dB, 80 m); weights converged in 5 passes
+   all_pulses             K 0 dB                   sigma  3.8 dB  d_c   80.0 m  distance   8.31 (17 statistics, 3136 pulses)  every fitted survey pulse, missed pulses not allowed for; weights converged in 2 passes
+   all_pairs              K -1 dB                  sigma  3.2 dB  d_c   86.8 m  distance   5.20 (17 statistics, 3019 pulses)  semivariogram over all pairs, whatever their height difference (the brief's definition); weights converged in 2 passes
+   no_hover_noise         K 0 dB                   sigma  3.9 dB  d_c   47.6 m  distance   8.99 (17 statistics, 3019 pulses)  no receiver noise in the simulation; weights not converged after 5 passes
+   without_200ft          K -1 dB                  sigma  3.4 dB  d_c   67.3 m  distance  13.24 (17 statistics, 2084 pulses)  leave one flight out: cumbria-2025-11-21-200ft left out; weights converged in 3 passes
+   without_300ft          K 0 dB                   sigma  3.4 dB  d_c   79.5 m  distance  10.62 (17 statistics, 2005 pulses)  leave one flight out: cumbria-2025-11-21-300ft left out; weights converged in 2 passes
+   without_400ft          K 0 dB                   sigma  3.3 dB  d_c   86.8 m  distance   5.41 (17 statistics, 1949 pulses)  leave one flight out: cumbria-2025-11-21-400ft left out; weights converged in 3 passes
+   tag_A                  K -1 dB                  sigma  4.0 dB  d_c  160.0 m  distance   6.69 (17 statistics, 3019 pulses)  tag A's statistics only; main fit's grid and weights
+   tag_B                  K 1 dB                   sigma  3.6 dB  d_c   66.7 m  distance  11.89 (17 statistics, 3019 pulses)  tag B's statistics only; main fit's grid and weights
+   distribution_only      K -inf (Rayleigh)        sigma  3.0 dB  d_c  226.0 m  distance   0.91 (9 statistics, 3019 pulses)  quantiles and below10 only; main fit's grid and weights
+   semivariogram_only     K 2 dB                   sigma  4.0 dB  d_c   40.0 m  distance   3.13 (8 statistics, 3019 pulses)  semivariogram only; main fit's grid and weights
+   tail_and_5_40m         K 4 dB                   sigma  6.0 dB  d_c   56.0 m  distance   2.45 (6 statistics, 3019 pulses)  low tail (2%, 5%, below10) and semivariogram at 5 to 40 m only; main fit's grid and weights
+
+   Uncertainty:
+   leave one flight out                                       k_factor_db                -1 to 0, jackknife SE 0.667 dB
+   leave one flight out                                       shadowing_sigma_db         3.3 to 3.4, jackknife SE 0.0667 dB
+   leave one flight out                                       shadowing_corr_distance_m  67.3 to 86.8, jackknife SE 1.16 (factor)
+   block bootstrap (200 resamples, blocks of 240 m)           k_factor_db                2.5/16/50/84/97.5%: -3 / -1 / 0 / 1 / 2
+   block bootstrap (200 resamples, blocks of 240 m)           shadowing_sigma_db         2.5/16/50/84/97.5%: 2.9 / 3.2 / 3.6 / 4 / 4.4
+   block bootstrap (200 resamples, blocks of 240 m)           shadowing_corr_distance_m  2.5/16/50/84/97.5%: 28 / 56 / 80 / 104 / 160
+
+   Statistics at the fit (pooled; measured, simulated mean, seed-to-seed sd, z; 100 seeds):
+   q02                -16.308   -15.787   0.582  -0.89
+   q05                -12.564   -11.791   0.443  -1.75
+   q10                 -8.898    -8.693   0.343  -0.60
+   q25                 -4.337    -4.235   0.208  -0.49
+   q50                  0.000     0.000   0.000 
+   q75                  3.570     3.757   0.221  -0.85
+   q90                  6.427     6.876   0.358  -1.25
+   q95                  8.311     8.653   0.481  -0.71
+   q98                 10.061    10.626   0.628  -0.90
+   below10              0.080     0.075   0.006   0.83
+   gamma_0_1           18.144    23.106   4.231  -1.17
+   gamma_1_2           22.944    29.112   7.002  -0.88
+   gamma_2_5           21.835    29.186   6.066  -1.21
+   gamma_5_10          26.922    30.353   1.952  -1.76
+   gamma_10_20         26.611    31.157   1.532  -2.97
+   gamma_20_40         34.246    32.821   1.501   0.95
+   gamma_40_80         37.631    35.879   1.442   1.22
+   gamma_80_160        38.232    38.960   1.895  -0.38
+   mad_db               3.889     3.967   0.186  -0.42
+   p10_p90_db          15.325    15.569   0.589  -0.41
+   off10                0.101     0.103   0.011  -0.11
+
+6. Held out (the fitted values, each tag's own offset):
+   set                                        pulses  MAD meas/sim   10-90% meas/sim   |r|>10 meas/sim   r<-10 meas/sim
+   range line, above level                       872   4.6 /  4.0        19.0 /  15.6      15.9% / 10.3%     14.2% /  7.5%
+   range line, every pulse                      1001   5.4 /  4.0        20.9 /  15.6      22.7% / 10.4%     14.5% /  7.5%
+   Ponui ch19, above level                       201   4.8 /  3.8        22.3 /  15.0      16.4% /  9.5%     14.9% /  7.1%
+   Ponui ch19, every pulse                       207   4.9 /  3.8        21.7 /  14.9      17.9% /  9.4%     15.0% /  7.1%
+   Ponui mauri, above level                      205   3.6 /  3.7        15.5 /  14.7      10.7% /  8.7%     10.2% /  7.1%
+   Ponui mauri, every pulse                      508   3.7 /  3.9        14.3 /  15.3      11.8% /  9.9%      7.9% /  7.3%
+   collar hazel, above level                     803   3.7 /  3.9        15.0 /  15.4      11.5% / 10.1%      6.6% /  7.3%
+   collar hazel, every pulse                     859   3.9 /  3.9        17.0 /  15.5      14.8% / 10.2%      6.9% /  7.3%
+
+7. Adequacy: z-scores (pooled) of the low tail and the semivariogram at each fit's best values:
+                                                     q02          q05      below10    gamma_1_2   gamma_5_10  gamma_10_20  gamma_20_40 gamma_80_160
+   main fit                                        -0.89        -1.75         0.83        -0.88        -1.76        -2.97         0.95        -0.38
+   distribution only best                          -0.22        -1.09         0.28        -1.30        -2.98        -4.78        -0.33         0.49
+   semivariogram only best                         -1.72        -2.80         1.74        -0.35        -0.44        -2.04         0.94        -0.73
+   tail and 5 40m best                             -0.52        -0.39        -0.53         0.72         1.95        -0.20         0.41        -3.01
+
+   Shadowing part of the simulated semivariogram against rf_prop's analytic covariance (pooled, dB^2):
+   0 to 1 m     analytic   0.031  simulated   0.024 (standard error 0.002, difference -3.43 SE); 2000 seeds:   0.029 (ratio to analytic 0.943)
+   1 to 2 m     analytic   0.239  simulated   0.208 (standard error 0.014, difference -2.27 SE); 2000 seeds:   0.240 (ratio to analytic 1.003)
+   2 to 5 m     analytic   0.492  simulated   0.472 (standard error 0.023, difference -0.89 SE); 2000 seeds:   0.490 (ratio to analytic 0.994)
+   5 to 10 m    analytic   1.315  simulated   1.311 (standard error 0.022, difference -0.19 SE); 2000 seeds:   1.316 (ratio to analytic 1.001)
+   10 to 20 m   analytic   2.022  simulated   2.001 (standard error 0.027, difference -0.79 SE); 2000 seeds:   2.020 (ratio to analytic 0.999)
+   20 to 40 m   analytic   3.891  simulated   3.848 (standard error 0.045, difference -0.97 SE); 2000 seeds:   3.892 (ratio to analytic 1.000)
+   40 to 80 m   analytic   7.065  simulated   7.004 (standard error 0.074, difference -0.82 SE); 2000 seeds:   7.077 (ratio to analytic 1.002)
+   80 to 160 m  analytic  10.079  simulated  10.056 (standard error 0.149, difference -0.15 SE); 2000 seeds:  10.076 (ratio to analytic 1.000)
+
+Checks:
+   decomposition_db: largest difference 3.55e-15
+   semivariogram_assembly: largest difference 2.84e-14
+   fading.yaml through link.Link.faded_power: largest difference 5.92e-12
