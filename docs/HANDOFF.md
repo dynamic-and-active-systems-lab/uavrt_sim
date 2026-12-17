@@ -79,8 +79,8 @@ new chat. Read this first, then the files it points to. Update it, or retire it 
 | The decimator's 0.25 s clock lag, on real flights too | uavrt_sim contract, gap 8 | not checked on hardware |
 | rf_prop v0.2.0 | rf_prop | released 2026-12-16 (fading, batch); uavrt_sim pinned to it after a rerun check (predictions identical) |
 | Faster batch for the localization project | rf_prop | `workers` added by the coordinator, release v0.3.0 (2026-12-16); an approximate far model only if the localization project still needs more speed (rf_prop `docs/PLAN.md`) |
-| Fading and shadowing | rf_prop (model), uavrt_sim (fit) | model built and merged (rp1-1); uavrt_sim pinned to rf_prop v0.2.0 (rerun checks passed 2026-12-16: predictions identical); fit task w4-1 ready to run |
-| Detection model, fast simulator | uavrt_sim | after fading and shadowing |
+| Fading and shadowing | rf_prop (model), uavrt_sim (fit) | done: w4-1 merged 2026-12-17, values in `validation/cumbria/fading_fit/fading.yaml` (K 0 dB, sigma 3.6 dB, 80 m; upper bounds). Deep fades still underpredicted; see uavrt_sim and rf_prop plans |
+| Detection model, fast simulator | uavrt_sim | detection model next (brief not yet written); fast simulator after it |
 | Signal file schema 2, viewer point layer, default heights to 250 m, link speedups, NEC antenna | rf_prop | its `docs/PLAN.md` |
 | Ponui example scenario on lidar | uavrt_sim `scenarios/example-ponui.yaml` | forces GLO-30 today |
 | Antenna swing from flight logs | uavrt_sim | offered to Michael, no answer yet |
