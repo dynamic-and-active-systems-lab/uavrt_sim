@@ -1,0 +1,57 @@
+# Replay of cumbria-2025-11-21-400ft (task w5-1, validation/fast_replay/make_inputs.py; do not edit by hand).
+# The two Cumbria test tags where they really were (validation/cumbria/tags.yaml), w4-1's median model
+# (validation/cumbria/comparison/scenario.yaml without path clutter or cover), w4-1's fading, w4-2's
+# detection model. Transmit power fitted per tag on the three surveys; noise floor from this flight's pulses.
+name: cumbria-replay-400ft
+seed: 0                                # the replay runs seeds 0 to 49
+site: ../../../sites/cumbria-graythwaite/site.yaml
+takeoff: {lat_deg: 54.3279797, lon_deg: -2.9706495}   # flights.yaml, takeoff_point
+tags:
+  - id: A
+    lat_deg: 54.326601              # tags.yaml
+    lon_deg: -2.9684094
+    height_agl_m: 0.05                 # as the comparison's scenario (not measured)
+    frequency_hz: 173705000            # stamped; tags.yaml
+    eirp_dbm: -31.53               # survey offset -47.94 dB + 16.41 dB (inputs.csv)
+    polarization: horizontal
+    polarization_loss_max_db: 0
+    pulse: {width_s: 0.03, frequency_offset_hz: -1809, level_jitter_db: 1.4}
+    timing: {interval_s: 1.505, interval_error_s: 0.00096}   # measured 1.50596 s
+    detector_setting: cumbria_tag_a
+  - id: B
+    lat_deg: 54.327254              # tags.yaml
+    lon_deg: -2.966997
+    height_agl_m: 0.05                 # as the comparison's scenario (not measured)
+    frequency_hz: 173874000            # stamped; tags.yaml
+    eirp_dbm: -22.80               # survey offset -39.20 dB + 16.39 dB (inputs.csv)
+    polarization: horizontal
+    polarization_loss_max_db: 0
+    pulse: {width_s: 0.03, frequency_offset_hz: -648, level_jitter_db: 1.4}
+    timing: {interval_s: 1.505, interval_error_s: 0.00090}   # measured 1.50590 s
+    detector_setting: cumbria_tag_b
+receiver:
+  type: airspy_mini
+  noise_floor_dbm_per_hz: -159.20   # median of this flight's heard pulses, both tags
+  cable_loss_db: 0
+  detector: {model: uavrt_detection, setting: cumbria_tag_a}
+  antenna:
+    pattern: half_wave_dipole
+    mount: hanging
+    height_below_drone_m: 5.0
+propagation:
+  path_clutter: false
+  terrain_model: p1812
+  blend_start_m: 250
+  blend_end_m: 500
+  location_pct: 50
+  time_pct: 50
+# Fitted by task w4-1 (validation/cumbria/fading_fit/fit_fading.py) on 2026-12-16 to the residuals of
+# the median link model (no clutter on the path, no cover) at 3019 pulses of the three Graythwaite
+# surveys of 2025-11-21, those with predicted SNR at least 17.9 dB (above it 98% of pulses
+# were heard). Upper bounds: the residuals also hold the tags' direction-dependent loss, the antenna's
+# null and tag position error, which the fit cannot separate from fading and shadowing.
+fading:
+  enabled: true
+  k_factor_db: 0
+  shadowing_sigma_db: 3.6
+  shadowing_corr_distance_m: 80
