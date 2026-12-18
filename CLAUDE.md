@@ -20,8 +20,8 @@ file formats. `tests/test_contract.py` enforces the signatures, and GitHub runs 
 every pull request.
 
 The **coordinator** is a Claude chat session that Michael Shafer (the PI) talks to. It owns the
-contract, `DESIGN.md`, `docs/PLAN.md`, the shared code (`models/scenario.py`, `models/link_fields.py`, `cli.py`, and rf_prop and
-its pin), the task briefs, and the CI workflow. It reviews every task's report and pull request and decides what happens next.
+contract, `DESIGN.md`, `docs/PLAN.md`, the shared code (`models/scenario.py`, `models/link_fields.py`, `cli.py`) and the rf_prop pin
+(rf_prop itself has its own coordinator since 2026-12-18), the task briefs, and the CI workflow. It reviews every task's report and pull request and decides what happens next.
 Michael merges.
 
 **Coordinator changes** (the contract, the plan, the briefs, shared code, this file) are committed
