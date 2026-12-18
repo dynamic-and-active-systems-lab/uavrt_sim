@@ -69,6 +69,7 @@ Physics goes to rf_prop (its own plan: rf_prop's `docs/PLAN.md`); UAV-RT's own p
 | SITL injector guard: refuse to run unless PX4 is the simulator | here | follow-up from w3-1 (contract section 7) |
 | Viewer: measured minus predicted, default heights to 250 m, Ponui example on lidar | rf_prop (viewer) and here (pulses, scenario) | from the review of 2026-12-08 |
 | The hanging antenna: NEC model of whip, coax and chokes; cable swing | rf_prop (pattern), here (swing from flight logs) | the null overhead is shallower than modeled |
+| A front end for setting up runs | here (scenarios) and rf_prop (viewer) | Michael, 2026-12-17: eventually a page to set up scenarios and sites (tags, receiver, fading, imagery) and start runs, instead of editing YAML by hand. Not yet. |
 | Field tests | Michael | `docs/field-test-plan.md`; the bench test of mortality-mode power settles the 2 km result |
 ## Decisions log
 
