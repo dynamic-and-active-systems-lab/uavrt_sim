@@ -1,9 +1,11 @@
 """The fast simulator's output files: the truth log and TagTracker's pulse log (INTERFACES sections
 7 and 13).
 
-Truth log, `truth.csv`: the contract's columns in its order, then the fast simulator's four
-(level_jitter_db, p_over_n0_db_hz, reported, reported_snr_db), one row per pulse simulated, in time
-order. Numbers are written as the SITL injector writes them (uavrt_sim/sitl/injector.py, _fmt):
+Truth log, `truth.csv`: the contract's columns in its order, then the fast simulator's five
+(level_jitter_db, p_over_n0_db_hz, reported, reported_snr_db, report_lost), one row per pulse
+simulated, in time order. reported is 1 for a pulse in the pulse log; report_lost (added by task
+w5-2) is 1 for a pulse the detector confirmed whose report the radio link lost (INTERFACES section
+13), so it is not in the pulse log; reported_snr_db is the detector's SNR whenever either is 1. Numbers are written as the SITL injector writes them (uavrt_sim/sitl/injector.py, _fmt):
 Python's shortest repr after rounding to 9 decimals, or 6 decimals at 1e6 and above (the UTC times).
 
 Pulse log, `Pulse-<start>.csv`: TagTracker's format as its CSVLogManager writes it (TagTracker
@@ -58,7 +60,7 @@ TRUTH_COLUMNS = (
     "elevation_at_drone_deg", "near_loss_db", "far_loss_db", "blend_weight", "rx_gain_direct_dbi",
     "polarization_loss_db", "tag_cover_loss_db", "cable_loss_db", "shadowing_db", "fading_db",
     "received_power_dbm", "noise_dbm_per_hz",
-    "level_jitter_db", "p_over_n0_db_hz", "reported", "reported_snr_db",
+    "level_jitter_db", "p_over_n0_db_hz", "reported", "reported_snr_db", "report_lost",
 )
 
 PULSE_LOG_COLUMNS = (
@@ -107,7 +109,8 @@ def truth_row(r: PulseRecord, start_utc_unix_s: float, carrier_hz: float, tuned_
         "shadowing_db": r.shadowing_db, "fading_db": r.fading_db, "received_power_dbm": r.received_power_dbm,
         "noise_dbm_per_hz": r.noise_dbm_per_hz, "level_jitter_db": r.level_jitter_db,
         "p_over_n0_db_hz": r.p_over_n0_db_hz, "reported": r.reported,
-        "reported_snr_db": r.reported_snr_db if r.reported else None,
+        "reported_snr_db": r.reported_snr_db if (r.reported or r.report_lost) else None,
+        "report_lost": r.report_lost,
     }
     return [fmt(row[c]) for c in TRUTH_COLUMNS]
 

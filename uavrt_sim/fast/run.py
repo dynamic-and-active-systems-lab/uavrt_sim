@@ -7,14 +7,24 @@ The run folder holds:
   `site: site.yaml`, so the folder runs on its own; `site.yaml`, the site file; `poses.csv`, the
   pose table, byte for byte;
 - `run.json`: tool, seed, code and rf_prop versions, the detector per tag, the tag id map, the
-  take-off ground and the counts (pulses sent, simulated, outside the pose table, reported, false
-  reports), and `created_utc`, the only value that changes from one run of the same folder to the next;
-- `truth.csv` and `Pulse-<start>.csv` (logs.py).
+  take-off ground and the counts (below), and `created_utc`, the only value that changes from one
+  run of the same folder to the next; a run flown by a search algorithm (sim.py, task w5-2) adds
+  `algorithm` and `drone`, which a rerun carries over;
+- `truth.csv` and `Pulse-<start>.csv` (logs.py); `commands.csv` for a flown run (sim.py).
+
+Counts per tag and for all tags: pulses_sent; simulated (inside the pose table); out_of_pose_table;
+detected (pulses the detector confirmed, before the radio link); reported (pulses in the pulse
+log); report_lost (pulses the radio link lost); pulse_log_records (records in the pulse log, false
+reports included); false_reports (false reports the detector sent, lost or not); reports_lost
+(records the radio link lost, false reports included).
+
+The chain is stepped once per row of the pose table (chain.py's docstring says why), so a flown run
+and its rerun from the folder give the same numbers to the last bit.
 
 rerun(run folder, out folder) runs the folder's own copies again; the files it writes are the same,
-byte for byte, apart from created_utc in run.json and truth.csv (tests/test_fast_run.py checks it).
-Elevation data and antenna pattern files are not copied: they are found as the site and scenario
-name them, in the shared data folder.
+byte for byte, apart from created_utc in run.json and truth.csv (tests/test_fast_run.py and
+tests/test_fast_sim.py check it). Elevation data and antenna pattern files are not copied: they are
+found as the site and scenario name them, in the shared data folder.
 """
 
 from __future__ import annotations
@@ -76,27 +86,43 @@ class Simulation:
     counts: dict = field(default_factory=dict)
 
     def logged_reports(self) -> list[detection.Report]:
-        return sorted((r for r in self.reports if r.logged), key=lambda r: (r.t_s, r.tag_id))
+        """What reached the ground station's pulse log, in time order."""
+        return sorted((r for r in self.reports if r.logged and not r.lost), key=lambda r: (r.t_s, r.tag_id))
 
 
-def simulate(scenario: ScenarioSpec, drone: ReplayDrone, link: rf_link.Link | None = None, tables_root=None) -> Simulation:
-    """Run the chain over the whole pose table. link: a Link to reuse (built for a scenario with the
-    same site, tags and receiver; the seed and the noise floor may differ, as neither enters the median link)."""
-    chain = FastChain(scenario, link=link, tables_root=tables_root, start_s=0.0)
-    records, reports = chain.step(drone.end_s, drone)
-    reports += chain.finish(drone.end_s)
+def simulate(scenario: ScenarioSpec, drone: ReplayDrone, link: rf_link.Link | None = None, tables_root=None,
+             confirm_share: float | None = None) -> Simulation:
+    """Run the chain over the whole pose table, one step per row. link: a Link to reuse (built for a
+    scenario with the same site, tags and receiver; the seed, fading and noise floor may differ, as
+    none of them enters the median link). confirm_share: as detection.detector_for (None: measured)."""
+    chain = FastChain(scenario, link=link, tables_root=tables_root, start_s=0.0, confirm_share=confirm_share)
+    for t in drone.table.time_s:
+        chain.step(float(t), drone)
+    chain.finish(drone.end_s)
+    return simulation_of(chain, drone)
+
+
+def simulation_of(chain: FastChain, drone) -> Simulation:
+    """The Simulation of a chain that has been stepped to the end of the drone's table and finished."""
+    scenario = chain.scenario
+    records = list(chain.records.values())
+    reports = chain.reports
     lat, lon = takeoff_point(scenario)
     ground = float(chain.link.dem.elevation_amsl_m(lat, lon))
     counts = {}
     for t in scenario.tags:
         rs = [r for r in records if r.tag_id == t.id]
+        xs = [x for x in reports if x.tag_id == t.id and x.logged]
         counts[t.id] = {
             "pulses_sent": len(rs),
             "simulated": sum(r.covered for r in rs),
             "out_of_pose_table": sum(not r.covered for r in rs),
+            "detected": sum(r.reported or r.report_lost for r in rs),
             "reported": sum(r.reported for r in rs),
-            "pulse_log_records": sum(1 for x in reports if x.tag_id == t.id and x.logged),
-            "false_reports": sum(1 for x in reports if x.tag_id == t.id and x.false),
+            "report_lost": sum(r.report_lost for r in rs),
+            "pulse_log_records": sum(1 for x in xs if not x.lost),
+            "false_reports": sum(1 for x in xs if x.false),
+            "reports_lost": sum(1 for x in xs if x.lost),
         }
     counts["all"] = {k: sum(c[k] for c in counts.values()) for k in next(iter(counts.values()))}
     return Simulation(scenario, drone, records, reports, chain, ground, counts)
@@ -167,24 +193,24 @@ class RunResult:
     pulse_log: Path
 
 
-def run(scenario_path: str | Path, poses_path: str | Path, out_dir: str | Path | None = None,
-        link: rf_link.Link | None = None, tables_root=None) -> RunResult:
-    """Simulate a scenario along a pose table and write the run folder (module docstring)."""
-    scenario_path, poses_path = Path(scenario_path).resolve(), Path(poses_path).resolve()
-    scenario = load_scenario(scenario_path)
-    out = Path(out_dir) if out_dir is not None else default_out_dir(scenario)
+def prepare_folder(scenario_path: str | Path, out: Path) -> ScenarioSpec:
+    """Copy the scenario (its site line pointing at the copy) and its site file into the run folder,
+    and load the scenario from the folder's copy, so that the run is made from the folder alone."""
+    scenario_path = Path(scenario_path).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    # The inputs first, so that the run is made from the folder's own copies.
-    (out / "scenario.yaml").write_text(_scenario_copy_text(scenario_path), encoding="utf-8")
+    text = _scenario_copy_text(scenario_path)
     site_rel = yaml.safe_load(scenario_path.read_text(encoding="utf-8"))["site"]
     site_src = (scenario_path.parent / site_rel).resolve()
+    (out / "scenario.yaml").write_text(text, encoding="utf-8")
     if site_src != (out / "site.yaml").resolve():
         shutil.copyfile(site_src, out / "site.yaml")
-    if poses_path != (out / "poses.csv").resolve():
-        shutil.copyfile(poses_path, out / "poses.csv")
-    scenario = load_scenario(out / "scenario.yaml")
-    drone = ReplayDrone(out / "poses.csv")
-    sim = simulate(scenario, drone, link=link, tables_root=tables_root)
+    return load_scenario(out / "scenario.yaml")
+
+
+def write_outputs(out: Path, sim: Simulation, extra_meta: dict | None = None) -> RunResult:
+    """Write run.json, truth.csv and the pulse log of a finished Simulation into the run folder,
+    which already holds scenario.yaml, site.yaml and poses.csv. extra_meta: more run.json keys."""
+    scenario, drone = sim.scenario, sim.drone
     created = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     version = code_version()
     numbers = tag_numbers(scenario)
@@ -195,6 +221,8 @@ def run(scenario_path: str | Path, poses_path: str | Path, out_dir: str | Path |
         "pose_table": {"start_utc": drone.table.comments["start_utc"], "source": drone.table.comments["source"],
                        "start_s": drone.start_s, "end_s": drone.end_s, "max_gap_s": drone.table.max_gap_s},
         "detector": {t.id: dict(zip(("model", "setting"), detector_setting(scenario, t))) for t in scenario.tags},
+        "confirm_share": {t.id: getattr(sim.chain.detectors[t.id], "confirm_share", None) for t in scenario.tags},
+        "report_loss_fraction": sim.chain.report_loss_fraction,
         "tag_id_map": {t.id: numbers[t.id] for t in scenario.tags},
         "noise_floor_dbm_per_hz": scenario.receiver.noise_floor_dbm_per_hz,
         "takeoff": dict(zip(("lat_deg", "lon_deg"), takeoff_point(scenario)),
@@ -202,6 +230,7 @@ def run(scenario_path: str | Path, poses_path: str | Path, out_dir: str | Path |
                         gps_antenna_on_landed_drone_m=logs.GPS_ANTENNA_ON_LANDED_DRONE_M),
         "counts": sim.counts,
     }
+    meta.update(extra_meta or {})
     (out / "run.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     comments = {"tool": TOOL, "scenario": scenario.name, "seed": scenario.seed, "code_version": version,
                 "created_utc": created, "pose_table": "poses.csv", "start_utc": drone.table.comments["start_utc"],
@@ -215,10 +244,65 @@ def run(scenario_path: str | Path, poses_path: str | Path, out_dir: str | Path |
     return RunResult(out, sim, plog)
 
 
-def rerun(run_dir: str | Path, out_dir: str | Path, tables_root=None) -> RunResult:
-    """Run a run folder's own scenario, site and pose table again into out_dir."""
+# run.json keys a flown run adds, which a rerun carries over; files beside the pose table it copies.
+CARRIED_META = ("algorithm", "drone")
+CARRIED_FILES = ("commands.csv",)
+
+
+def run(scenario_path: str | Path, poses_path: str | Path, out_dir: str | Path | None = None,
+        link: rf_link.Link | None = None, tables_root=None, extra_meta: dict | None = None,
+        extra_files: tuple = ()) -> RunResult:
+    """Simulate a scenario along a pose table and write the run folder (module docstring).
+    extra_meta: more run.json keys; extra_files: files to copy into the folder as they are."""
+    scenario_path, poses_path = Path(scenario_path).resolve(), Path(poses_path).resolve()
+    out = Path(out_dir) if out_dir is not None else default_out_dir(load_scenario(scenario_path))
+    # The inputs first, so that the run is made from the folder's own copies.
+    scenario = prepare_folder(scenario_path, out)
+    if poses_path != (out / "poses.csv").resolve():
+        shutil.copyfile(poses_path, out / "poses.csv")
+    for f in extra_files:
+        f = Path(f).resolve()
+        if f != (out / f.name).resolve():
+            shutil.copyfile(f, out / f.name)
+    drone = ReplayDrone(out / "poses.csv")
+    sim = simulate(scenario, drone, link=link, tables_root=tables_root)
+    return write_outputs(out, sim, extra_meta)
+
+
+def rerun(run_dir: str | Path, out_dir: str | Path, tables_root=None, link: rf_link.Link | None = None) -> RunResult:
+    """Run a run folder's own scenario, site and pose table again into out_dir, carrying over a
+    flown run's algorithm and drone description (run.json) and its command log."""
     run_dir = Path(run_dir)
-    return run(run_dir / "scenario.yaml", run_dir / "poses.csv", out_dir, tables_root=tables_root)
+    extra, files = {}, []
+    meta_path = run_dir / "run.json"
+    if meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        extra = {k: meta[k] for k in CARRIED_META if k in meta}
+    files = [run_dir / n for n in CARRIED_FILES if (run_dir / n).is_file()]
+    return run(run_dir / "scenario.yaml", run_dir / "poses.csv", out_dir, tables_root=tables_root, link=link,
+               extra_meta=extra, extra_files=tuple(files))
 
 
-__all__ = ["RunResult", "Simulation", "rerun", "run", "simulate", "tag_numbers"]
+def compare_folders(a: str | Path, b: str | Path, ignore: tuple = ()) -> dict[str, bool]:
+    """File by file, whether two run folders hold the same bytes, apart from lines holding
+    created_utc (run.json and truth.csv). A file in only one folder counts as different. ignore:
+    file names left out (a sweep's trial.json)."""
+    a, b = Path(a), Path(b)
+    names = sorted(({p.name for p in a.iterdir() if p.is_file()} | {p.name for p in b.iterdir() if p.is_file()})
+                   - set(ignore))
+    out = {}
+    for n in names:
+        pa, pb = a / n, b / n
+        if not (pa.is_file() and pb.is_file()):
+            out[n] = False
+            continue
+        ta, tb = pa.read_bytes(), pb.read_bytes()
+        if n in ("run.json", "truth.csv"):
+            ta = b"\n".join(x for x in ta.split(b"\n") if b"created_utc" not in x)
+            tb = b"\n".join(x for x in tb.split(b"\n") if b"created_utc" not in x)
+        out[n] = ta == tb
+    return out
+
+
+__all__ = ["RunResult", "Simulation", "compare_folders", "prepare_folder", "rerun", "run", "simulate",
+           "simulation_of", "tag_numbers", "write_outputs"]

@@ -110,16 +110,26 @@ def read_pose_table(path: str | Path) -> PoseTable:
     return PoseTable(comments, *(a[:, i].copy() for i in range(len(COLUMNS))))
 
 
+# One row as write_pose_table writes it: time to the millisecond, positions to 1e-7 degrees (about
+# 1 cm), heights to the centimeter and angles to 0.01 degree.
+ROW_FORMAT = "%.3f,%.7f,%.7f,%.2f,%.2f,%.2f,%.2f"
+
+
 def write_pose_table(path: str | Path, table: PoseTable) -> None:
-    """Write a pose table: time to the millisecond, positions to 1e-7 degrees (about 1 cm), heights
-    to the centimeter and angles to 0.01 degree."""
+    """Write a pose table, each row as ROW_FORMAT."""
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         for k, v in table.comments.items():
             f.write(f"# {k}: {v}\n")
         f.write(",".join(COLUMNS) + "\n")
         for r in zip(table.time_s, table.lat_deg, table.lon_deg, table.amsl_m, table.roll_deg, table.pitch_deg,
                      table.yaw_deg):
-            f.write("%.3f,%.7f,%.7f,%.2f,%.2f,%.2f,%.2f\n" % r)
+            f.write(ROW_FORMAT % r + "\n")
+
+
+def as_written(row) -> tuple[float, ...]:
+    """A row's seven values as they read back from a written pose table (ROW_FORMAT, then float):
+    a drone that hands the chain these values gives the same pulses as a replay of its table."""
+    return tuple(float(x) for x in (ROW_FORMAT % tuple(row)).split(","))
 
 
 class ReplayDrone:
@@ -171,5 +181,5 @@ def yaw_close(a_deg, b_deg) -> np.ndarray:
     return np.abs(d)
 
 
-__all__ = ["COLUMNS", "PoseTable", "ReplayDrone", "format_utc", "parse_utc", "read_pose_table", "write_pose_table",
-           "yaw_close"]
+__all__ = ["COLUMNS", "ROW_FORMAT", "PoseTable", "ReplayDrone", "as_written", "format_utc", "parse_utc",
+           "read_pose_table", "write_pose_table", "yaw_close"]
