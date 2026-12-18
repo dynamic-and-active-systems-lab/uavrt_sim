@@ -1,0 +1,38 @@
+Phase-3 sweep at Graythwaite (examples/fast/phase3_graythwaite.yaml), from its index.csv.
+Written by examples/fast/phase3_summary.py (task w5-2). Values: median [5%, 95%] over trials.
+
+Trials: 360, done 360, failed 0.
+Run time per trial (wall clock, in a worker):    1.7 [   1.6,    2.1]  min     1  max     7 s
+Flight length:  729.0 [ 719.0,  739.0]  min   719  max   739 s
+Lowest height above ground after the climb (min_agl_m):   11.2 [  11.2,   11.2]  min    11  max    11 m; time more than 0.5 m below 10 m: 0 s at most
+
+Tag A: pulses sent (inside the flight) and reported (in the pulse log)
+  all trials      sent  484.0 [ 477.0,  491.0]  min   477  max   491
+  all trials  reported  464.0 [ 449.9,  478.1]  min   436  max   481
+  height above take-off, m    61.0  reported  458.0 [ 444.9,  466.0]  min   436  max   467  share 0.958
+  height above take-off, m   121.9  reported  472.0 [ 459.0,  479.1]  min   447  max   481  share 0.961
+  shadowing sigma, dB          2.9  reported  466.0 [ 451.9,  478.1]  min   450  max   481  share 0.959
+  shadowing sigma, dB         3.65  reported  465.0 [ 446.0,  478.1]  min   443  max   481  share 0.958
+  shadowing sigma, dB          4.4  reported  463.0 [ 442.9,  478.1]  min   436  max   481  share 0.957
+  K-factor, dB                -3.0  reported  463.0 [ 447.9,  478.1]  min   436  max   481  share 0.958
+  K-factor, dB                -0.5  reported  464.0 [ 449.8,  478.1]  min   436  max   481  share 0.958
+  K-factor, dB                 2.0  reported  466.0 [ 451.0,  478.1]  min   439  max   481  share 0.958
+  lost on the radio link: 414 in all,    1.0 [   0.0,    2.1]  min     0  max     3 per trial
+  false reports: 0 in all
+  lawnmower's estimate (the drone at the strongest report), error:   92.0 [  36.1,  223.7]  min    25  max   357 m
+
+Tag B: pulses sent (inside the flight) and reported (in the pulse log)
+  all trials      sent  484.0 [ 477.0,  491.0]  min   477  max   491
+  all trials  reported  468.5 [ 457.0,  482.0]  min   452  max   486
+  height above take-off, m    61.0  reported  465.0 [ 456.9,  469.1]  min   452  max   471  share 0.974
+  height above take-off, m   121.9  reported  478.0 [ 465.0,  482.2]  min   464  max   486  share 0.974
+  shadowing sigma, dB          2.9  reported  468.5 [ 457.0,  482.0]  min   455  max   486  share 0.974
+  shadowing sigma, dB         3.65  reported  468.5 [ 457.0,  482.0]  min   455  max   486  share 0.974
+  shadowing sigma, dB          4.4  reported  468.5 [ 457.0,  482.0]  min   452  max   486  share 0.974
+  K-factor, dB                -3.0  reported  468.5 [ 457.0,  482.0]  min   452  max   486  share 0.974
+  K-factor, dB                -0.5  reported  468.5 [ 457.0,  482.0]  min   452  max   486  share 0.974
+  K-factor, dB                 2.0  reported  468.5 [ 457.0,  482.0]  min   452  max   486  share 0.974
+  lost on the radio link: 261 in all,    1.0 [   0.0,    2.0]  min     0  max     2 per trial
+  false reports: 0 in all
+  lawnmower's estimate (the drone at the strongest report), error:  103.9 [  43.7,  190.0]  min    39  max   263 m
+
