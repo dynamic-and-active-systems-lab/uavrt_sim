@@ -23,3 +23,14 @@ refractivity: {lapse_n_units_per_km: 43.3, sea_level_n_units: 333.7}
 
 ground_type: medium_dry_ground
 clutter: {clutter_class: scrub, height_m: 4}
+
+# Background imagery for the viewer only (rf_prop contract section 7). LINZ Basemaps aerial, CC BY 4.0;
+# the key comes from the environment variable and is never written to a file.
+imagery_sources:
+  - name: linz_aerial
+    type: xyz_tiles
+    url: "https://basemaps.linz.govt.nz/v1/tiles/aerial/WebMercatorQuad/{z}/{x}/{y}.webp?api={api_key}"
+    max_zoom: 22
+    api_key_env: LINZ_BASEMAPS_API_KEY
+    license: CC BY 4.0
+    attribution: "LINZ CC BY 4.0 © Imagery Basemap contributors (https://www.linz.govt.nz/data/linz-data/linz-basemaps/data-attribution)"
