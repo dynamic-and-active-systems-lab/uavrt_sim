@@ -15,8 +15,9 @@ the linear mean of its three pulses' P/N0, using the search-mode (D) rows after 
 nothing and the C, I and T rows otherwise; the shares are pooled over every setting with the same
 detector settings and pulse width, made nondecreasing, and interpolated linearly (0 below the table,
 1 above), exactly as w4-2's group model (validation/detection/grouping.py, model_found_prob). A found
-segment after a found one is confirmed with the measured share (grouping/confirmation_rule.csv:
-4,350 of 4,442, 97.9%; INTERFACES section 13 as changed 2026-12-18), and never after a miss; a
+segment after a found one is confirmed with the measured steady share at its level
+(grouping/confirmation_steady.csv: 97.1% below 26 dB-Hz, 99.94% to 29, 99.97% above; INTERFACES
+section 13 as decided 2026-12-18 after task w5-2), and never after a miss; a
 confirmed segment reports its three pulses, none twice. This is w4-2's model with two differences:
 the segment grid starts at a random phase here and at 0 in w4-2's check, and w4-2's model
 confirmed every found segment after a found one (confirm_share=1 here gives that back exactly).
@@ -231,16 +232,30 @@ def _uavrt_tables(root: Path, model: str, name: str):
 
 
 @lru_cache(maxsize=None)
-def confirmation_share(root: Path | None = None) -> float:
-    """The share of uavrt_detection's found segments after a found one that it confirmed:
-    confirmed / found_segments on the prev_found = 1 row of grouping/confirmation_rule.csv (task w4-2:
-    4,350 / 4,442 = 0.9793). The prev_found = 0 row is 0 of 534, which is the never-after-a-miss rule."""
+def confirmation_shares(root: Path | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """The share of uavrt_detection's found segments after a found one that it confirmed, by the
+    segment's level, at steady levels (INTERFACES section 13, decided 2026-12-18 after task w5-2):
+    grouping/confirmation_steady.csv, counted from w4-2's Cumbria-setting runs
+    (data/uavrt_segments.csv.gz, runs ca- and cb-): 612 of 630 below 26 dB-Hz, 3,415 of 3,417 from
+    26 to 29, 7,983 of 7,985 from 29 up. Returns (upper bin edges, shares); the last edge is +inf.
+
+    Not grouping/confirmation_rule.csv's pooled 0.9793: that comes from runs with every pulse's level
+    drawn independently over a wide range, and with it the replay gave 8 double and 22 triple misses
+    where Cumbria had 1 and 1 (w5-2 report, item 1). Never confirmed after a miss (0 of 534)."""
     root = Path(root or tables_dir())
-    rows = _read_csv(root / "uavrt_detection" / "grouping" / "confirmation_rule.csv")
-    row = next((r for r in rows if r["prev_found"] == "1"), None)
-    if row is None:
-        raise DetectionError(f"{root}/uavrt_detection/grouping/confirmation_rule.csv has no prev_found = 1 row")
-    return int(row["confirmed"]) / int(row["found_segments"])
+    rows = _read_csv(root / "uavrt_detection" / "grouping" / "confirmation_steady.csv")
+    edges = np.array([_num(r["level_to_db_hz"]) for r in rows], dtype=float)
+    edges[~np.isfinite(edges)] = np.inf
+    shares = np.array([int(r["confirmed"]) / int(r["found_after_found"]) for r in rows], dtype=float)
+    if not (np.all(np.diff(edges) > 0) and np.isinf(edges[-1])):
+        raise DetectionError(f"{root}/uavrt_detection/grouping/confirmation_steady.csv: bins must rise and end open")
+    return edges, shares
+
+
+def confirmation_share_at(level_db_hz: float, root: Path | None = None) -> float:
+    """The steady confirmation share at a segment's level (linear mean of its pulses' P/N0)."""
+    edges, shares = confirmation_shares(Path(root or tables_dir()))
+    return float(shares[int(np.searchsorted(edges, level_db_hz, side="right"))])
 
 
 @lru_cache(maxsize=None)
@@ -382,9 +397,11 @@ class UavrtGroupDetector(_Detector):
                  gen: np.random.Generator, start_s: float = 0.0, confirm_share: float | None = None):
         # The group tables first: a setting without them is the more useful error.
         _, self.curves, self.step_pulses, self.pooled = _uavrt_tables(root, setting.model, setting.name)
-        # confirm_share: the share of found segments after a found one that are confirmed; None reads
-        # it from grouping/confirmation_rule.csv (1.0 gives w4-2's and w5-1's always-confirm rule).
-        self.confirm_share = confirmation_share(root) if confirm_share is None else float(confirm_share)
+        # confirm_share: the share of found segments after a found one that are confirmed; None uses
+        # the measured steady shares by level (confirmation_shares), a number holds it constant (1.0
+        # gives w4-2's and w5-1's always-confirm rule).
+        self.confirm_share = None if confirm_share is None else float(confirm_share)
+        self._root = root
         super().__init__(setting, root, tag_id, interval_s, noise_dbm_per_hz, gen, start_s)
         ds = setting.detector_settings
         # The detector's guess at the next pulse: start + tip - tipu - tipj, as the Cumbria logs show
@@ -424,7 +441,9 @@ class UavrtGroupDetector(_Detector):
         level = lin_mean_db(pn0)
         p = float(self.curves["T" if self._prev_found else "D"](level)) if np.isfinite(level) else 0.0
         found = u < p
-        confirmed = found and self._prev_found and u < p * self.confirm_share
+        share = self.confirm_share if self.confirm_share is not None else (
+            confirmation_share_at(level, self._root) if np.isfinite(level) else 1.0)
+        confirmed = found and self._prev_found and u < p * share
         self._prev_found = found
         self.segments += 1
         self.segments_found += int(found)

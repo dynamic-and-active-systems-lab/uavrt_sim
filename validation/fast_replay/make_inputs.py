@@ -141,6 +141,7 @@ def scenario_text(flight: dict, tags: list[dict], noise: float, fading_comment: 
         f"  noise_floor_dbm_per_hz: {noise:.2f}   # median of this flight's heard pulses, both tags",
         f"  cable_loss_db: {rx['cable_loss_db']}",
         "  detector: {model: uavrt_detection, setting: cumbria_tag_a}",
+        "  report_loss_fraction: 0.00165   # 8 of 4,861 detected pulses lost on the radio link (results/radio_drops.txt; task w5-2)",
         "  antenna:",
         f"    pattern: {rx['antenna']['pattern']}",
         f"    mount: {rx['antenna']['mount']}",

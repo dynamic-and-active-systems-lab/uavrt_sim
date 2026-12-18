@@ -221,7 +221,9 @@ def write_outputs(out: Path, sim: Simulation, extra_meta: dict | None = None) ->
         "pose_table": {"start_utc": drone.table.comments["start_utc"], "source": drone.table.comments["source"],
                        "start_s": drone.start_s, "end_s": drone.end_s, "max_gap_s": drone.table.max_gap_s},
         "detector": {t.id: dict(zip(("model", "setting"), detector_setting(scenario, t))) for t in scenario.tags},
-        "confirm_share": {t.id: getattr(sim.chain.detectors[t.id], "confirm_share", None) for t in scenario.tags},
+        # A number when held constant; "steady by level" for the measured shares (detection.confirmation_shares).
+        "confirm_share": {t.id: (lambda d: "steady by level" if hasattr(d, "confirm_share") and d.confirm_share is None
+                                 else getattr(d, "confirm_share", None))(sim.chain.detectors[t.id]) for t in scenario.tags},
         "report_loss_fraction": sim.chain.report_loss_fraction,
         "tag_id_map": {t.id: numbers[t.id] for t in scenario.tags},
         "noise_floor_dbm_per_hz": scenario.receiver.noise_floor_dbm_per_hz,

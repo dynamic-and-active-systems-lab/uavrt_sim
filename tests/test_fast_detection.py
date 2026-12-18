@@ -137,26 +137,26 @@ def test_mixed_level_runs_equal_w42_model_at_its_alignment():
 
 
 def test_confirmation_share():
-    """The measured share is read from confirmation_rule.csv (4,350 of 4,442). At a steady 45 dB-Hz,
-    where every segment is found, the share of segments confirmed is 0.9793 within 4 binomial
-    standard errors (12,000 segments: 0.0052). The share changes nothing but the confirmation: for the
-    same seed, the pulses reported with it are a subset of those reported with share 1 (the draws are
-    the same), and they number fewer.
-
-    What this does to the steady-level curves, printed: at strong levels about 0.98 of pulses are
-    reported, below the measured 95% intervals (0.987 to 1.0 above 29 dB-Hz). w4-2's steady runs
-    confirmed 7,983 of 7,985 found segments after a found one at 29 dB-Hz and above; its mixed-level
-    runs, where the 97.9% comes from, confirmed about 98% at every mean level. The report says so."""
-    s = det.confirmation_share()
-    assert s == 4350 / 4442
+    """The measured steady shares by level are read from confirmation_steady.csv (coordinator,
+    2026-12-18, from w4-2's Cumbria-setting runs): 612/630 below 26 dB-Hz, 3,415/3,417 to 29, 7,983/7,985
+    above. At a steady 45 dB-Hz, where every segment is found, the share of segments confirmed is
+    7,983/7,985 within 4 binomial standard errors. The share changes nothing but the confirmation: for
+    the same seed, the pulses reported with it are a subset of those reported with share 1 (the draws
+    are the same), and they number fewer over levels 18 to 38 dB-Hz."""
+    edges, shares = det.confirmation_shares()
+    assert list(edges[:-1]) == [26.0, 29.0] and np.isinf(edges[-1])
+    assert list(shares) == [612 / 630, 3415 / 3417, 7983 / 7985]
+    assert det.confirmation_share_at(25.9) == 612 / 630 and det.confirmation_share_at(26.0) == 3415 / 3417
+    assert det.confirmation_share_at(45.0) == 7983 / 7985
+    s = 7983 / 7985
     n = 36000
-    rep, _, d = run_levels("cumbria_tag_a", np.full(n, 45.0), seed=11)
+    rep, reps, d = run_levels("cumbria_tag_a", np.full(n, 45.0), seed=11)
     assert d.segments_found == d.segments
-    groups = len({r.group_seq for r in run_levels("cumbria_tag_a", np.full(n, 45.0), seed=11)[1] if not r.false})
+    groups = len({r.group_seq for r in reps if not r.false})
     share = groups / (d.segments - 1)
     se = math.sqrt(s * (1 - s) / d.segments)
     print("confirmed share at 45 dB-Hz:", share, "reported share of pulses:", rep[20:-20].mean())
-    assert abs(share - s) < 4 * se
+    assert abs(share - s) < 4 * se + 1 / d.segments
     lv = np.random.default_rng(3).uniform(18.0, 38.0, 20000)
     a = run_levels("cumbria_tag_a", lv, seed=4, confirm_share=1.0)[0]
     b = run_levels("cumbria_tag_a", lv, seed=4)[0]

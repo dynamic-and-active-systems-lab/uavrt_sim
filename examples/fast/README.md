@@ -9,7 +9,7 @@ not search methods and not research results.
 | `lawnmower.py` | `Lawnmower`: climbs over take-off, flies east-west lines across a box, returns and ends, the way the Cumbria surveys were flown. Its estimate of each tag's position is the drone's position at the strongest report. |
 | `toward_strongest.py` | `TowardStrongest`: flies one leg out, goes to where the strongest report of one tag was heard, circles it once, and ends there. |
 | `phase3_graythwaite.yaml` | Phase 3's sweep (DESIGN.md section 12): the lawnmower at Graythwaite with both Cumbria tags, at 61 and 122 m, over the shadowing sigma (2.9 to 4.4 dB) and the K-factor (-3 to +2 dB), 20 seeds: 360 trials. Its index is in `phase3/`. |
-| `replay_short_misses.py` | Task w5-1's Cumbria replay run again with the two measured kinds of short miss (not an example; it lives here because `validation/` was outside task w5-2's files). Results in `replay_short_misses/`. |
+| `replay_short_misses.py` | Task w5-1's Cumbria replay run again with the two measured kinds of short miss (not an example; it lives here because `validation/` was outside task w5-2's files). Results in `replay_short_misses/`. Made before the coordinator's decision of 2026-12-18: its `contract` setting is the flat 97.9% that section 13 then asked for, and its `steady-share` setting the 99.97% above 29 dB-Hz; the fast simulator now uses the steady shares by level (`validation/detection/uavrt_detection/grouping/confirmation_steady.csv`), and `validation/fast_replay/` is the current replay. |
 
 ## Flying an algorithm
 

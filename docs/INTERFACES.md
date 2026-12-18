@@ -41,6 +41,7 @@ is dimensionless. This is the rule that prevents most integration bugs, so it ha
 | `_iq2` | receiver digital units: IQ sample units squared | A power in receiver units (task w3-1). |
 | `_rad` | radians | Only for the phase of a complex signal (`carrier_phase_rad`); angles in space stay in degrees. |
 | `_s_per_m` | siemens per meter | Ground conductivity. |
+| `_m_per_s`, `_m_per_s2`, `_deg_per_s` | meters per second, per second squared; degrees per second | Speeds, accelerations, turn rates (added 2026-12-18, task w5-2). |
 
 Heights add a reference before the unit: `_amsl_m` (above mean sea level), `_agl_m` (above
 ground level) or `_above_takeoff_m` (above the take-off point, as flight logs record it). A bare `height_m` is allowed only where the reference is defined right beside it
@@ -77,7 +78,7 @@ and also checks the parts of rf_prop that uavrt_sim relies on.
 | `models/tag_signal.py` | task w3-1 | done: pulse times, envelope, the tag's IQ and receiver noise as IQ, shared with the fast simulator; signatures below |
 | `sitl/` | task w3-1 | done: the SITL injector (section 7, "HF+ IQ stream", "Truth log", "Detection events") |
 | `cli.py` | coordinator | done: `uavrt-sim`, rf_prop's commands with UAV-RT's scenario loader |
-| `fast/` | task w5-1 (core: detection, chain, replay drone, logs, `uavrt-sim fast`), then w5-2 (kinematic drone, algorithm interface, batch runner) | core done (w5-1, 2026-12-18); w5-2 briefed |
+| `fast/` | task w5-1 (core: detection, chain, replay drone, logs, `uavrt-sim fast`), task w5-2 (kinematic drone, algorithm interface, batch runner, short misses) | done (2026-12-18, section 13) |
 
 The propagation modules (geometry, terrain, two-ray, terrain model, antennas, blend, cover, rng,
 link), maps, the signal file format and the viewer moved to rf_prop with their history; import
@@ -229,7 +230,9 @@ Then one header row and these columns, in order:
 
 The fast simulator adds, after these, `level_jitter_db` (this pulse's draw, section 13),
 `p_over_n0_db_hz` (the pulse's power over the noise density, with the jitter), `reported` (1 if
-the detection model reported it, else 0) and `reported_snr_db` (empty if not reported). The SITL
+it reached the ground station's log, else 0), `reported_snr_db` (the detector's SNR when it was
+reported or lost; empty otherwise) and `report_lost` (1 if the detector sent it and the radio link
+lost it). The SITL
 injector leaves them out; readers find columns by name.
 
 ### Detection events (SITL injector)
@@ -380,14 +383,18 @@ specification:
 
 - **uavrt_detection** decides on segments of three pulse intervals; a segment is found with the
   measured chance at the linear mean of its pulses' P/N0, by mode (search after a miss, otherwise
-  the other rows). A found segment after a found one is confirmed with the measured share (w4-2's
-  `grouping/confirmation_rule.csv`, 97.9%; changed 2026-12-18 from "always", w5-1 item 5), and never
-  after a miss; a confirmed segment reports its pulses, none twice.
+  the other rows). A found segment after a found one is confirmed with the measured steady share at
+  that level (`validation/detection/uavrt_detection/grouping/confirmation_steady.csv`, from w4-2's
+  Cumbria-setting runs: 97.1% below 26 dB-Hz, 99.94% to 29, 99.97% above), and never after a miss; a
+  confirmed segment reports its pulses, none twice. Decided 2026-12-18 after w5-2: the pooled 97.9%
+  of w4-2's mixed-level runs gave 8 double and 22 triple misses in the replay where Cumbria had 1
+  and 1, and failed the steady-level curves; the field shows about 99.9%.
 - **pulse_detector** decides once per fold of K pulse intervals; one report per fold, stamped
   with the fold's start.
 - **Reports lost on the way to the ground station:** after the detection model, each report is
   dropped with probability `receiver.report_loss_fraction` (default 0; Cumbria measured 8 in about
-  5,000, w5-1), from stream `report_link/<tag id>`. Dropped reports stay in the truth log, marked.
+  5,000, w5-1), from stream `report_link/<tag id>`. Dropped reports stay in the truth log, with
+  `reported` 0 and `report_lost` 1. A lost pulse_detector report takes its fold's pulses with it.
 - **Reported SNR** = P/N0 minus the setting's offset (by pulse width, from `reported.csv`) plus a
   normal error with the measured spread at that level. **False reports** come at the measured
   rate, as a Poisson process.
@@ -407,18 +414,51 @@ Two sources, one interface (`pose_at(t_s) -> (GeoPoint of the drone, Attitude)`)
   time span is not simulated and the run says how many. An optional `# max_gap_s` comment (added
   2026-12-18, w5-1) makes the time inside any longer gap between rows count as outside the table.
   For real flights, heights follow gap 3.
-- **Kinematic** (task w5-2): a waypoint follower with speed, acceleration and climb limits that a
-  search algorithm commands one step at a time. Its interface is w5-2's to propose, on w5-1's
-  `FastChain.step(until_s, drone)` (the drone must know its poses up to `until_s`); the realized
-  poses are written as a pose table, so the run folder replays exactly.
+- **Kinematic** (task w5-2, `fast/kinematic.py`): a point mass in the take-off point's
+  east-north plane, holding height above take-off as PX4 does, commanded by `GoTo(lat_deg,
+  lon_deg, above_takeoff_m or amsl_m, speed_m_per_s, yaw_deg)`, `Hold(yaw_deg)`,
+  `Velocity(east_m_per_s, north_m_per_s, up_m_per_s, yaw_deg)` and `End()`, within `Limits` whose
+  defaults are PX4 v1.14.3's multicopter mission parameters, and never below 10 m above the ground
+  under it (the simulator's own floor). Roll and pitch follow from its acceleration. It draws no
+  random numbers. Its poses (10 a second by default) are rounded as the pose table holds them
+  before the chain sees them, and written as the run's pose table, so the run folder replays it
+  exactly. A run folder steps the chain once per pose-table row.
+
+### The search algorithm (`fast/sim.py`)
+
+An object with `step(update) -> command or None` (optional `name`, `version`, `settings`,
+`summary()`), driven by `fly(scenario, algorithm, out_dir, duration_s, step_s)` or by `Sim` step by
+step. An Update holds `t_s`, `state` (time, position, heights above sea level, take-off and ground,
+velocity, attitude, `at_target`) and `reports`: the pulse-log records that reached the ground
+station during the step (pulse time, tag id and number, frequency, SNR, noise density, the drone's
+pose) with `received_s`. It never sees the truth log. A report arrives once its segment is decided:
+1.55 s after the pulse's start at the median in w5-2's test (5 to 95%: 0.01 to 3.10 s); the real
+detector's delay is not measured. The run folder adds `commands.csv` (one row each time the command
+changes) and run.json's `algorithm` block (spec, name, version, settings, summary, the source
+file's SHA-256) and `drone` block (limits, rates, `below_min_agl_s`).
+
+### Sweeps (`fast/sweep.py`, `uavrt-sim fast sweep`)
+
+A sweep file has `name`, `scenario`, optional `set` (fixed changes to the scenario), `algorithm:
+{class: module:Class, settings}` or `poses`, `flight: {duration_s, step_s, pose_rate_hz, limits}`,
+`vary` (dotted paths into the scenario, with `tags[i]` or `tags[<id>]`, or
+`algorithm.settings.<key>`, each a list of values or `{from, to, count}`), `seeds` (a count or a
+list) and optional `processes`. Trials run over every combination in file order, seeds varying
+fastest. The sweep folder holds a copy of the sweep file, `index.csv` (each trial's values, seed
+and counts, and the algorithm's summary) and `trials/tNNNNN/`, a run folder plus `trial.json`.
+Finished trials are skipped on a rerun. `uavrt-sim fast verify FOLDER [--random N]` reruns run
+folders from themselves and compares every file but the `created_utc` lines. The full text is
+`sweep.py`'s docstring.
 
 ### Outputs of one run
 
 A run folder (default `data_dir()/runs/<scenario name>/<UTC time>/`, or one given) holding:
 
 - copies of the scenario and site files and the pose table, and `run.json`: tool `fast`, seed,
-  code version, rf_prop version, detector model and setting, the tag id map (below), counts
-  (pulses sent, reported, out of the pose table, false reports);
+  code version, rf_prop version, detector model and setting, `confirm_share` ("steady by level"
+  or a number), `report_loss_fraction`, the tag id map (below), counts (pulses sent, simulated,
+  out of the pose table, detected, reported, lost on the link, false reports), and for a flown run
+  the `algorithm` and `drone` blocks;
 - `truth.csv`: section 7's truth log with `tool` `fast`, `emit_px4_boot_s` and `emit_stream_s`
   empty, `pose_age_s` 0, `emit_wall_unix_s` = the pose table's `start_utc` plus the pulse's time,
   and the fast simulator's added columns;

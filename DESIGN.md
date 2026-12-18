@@ -1,7 +1,7 @@
 # uavrt_sim: a radio propagation simulator for UAV-RT
 
-**Status** (2026-12-18): phases 1 and 2 done, phase 3 half done (fading fitted, detection measured;
-the fast simulator is next), phase 4's SITL injector built. Written 2026-12-04 and revised
+**Status** (2026-12-18): phases 1 to 3 done (the fast simulator with its drone, detection model and
+batch runner, tasks w5-1 and w5-2), phase 4's SITL injector built. Written 2026-12-04 and revised
 2026-12-05 from a design conversation with Michael Shafer (PI); the phase table below says where
 each part stands, `docs/PLAN.md` holds the details. The propagation model moved to its own
 package, rf_prop, on 2026-12-15.
@@ -486,7 +486,7 @@ true SNR. This is what the detector, planner and estimator are scored against.
 |---|---|---|---|
 | 1 | The model library and signal-strength maps: two-ray on flat ground, then real terrain (elevation download and cache, a terrain model, the blend with two-ray), hand-set clutter, textbook monopole pattern, isotropic tag, fixed noise floor | See the task brief in section 15 | Done; now rf_prop |
 | 2 | Comparison with the Cumbria flights (section 13) | Measured signal strength, after one offset per tag, follows the predicted shape with position and altitude, or the disagreement is understood and written down | Done (validation report); weak-signal and deep-fade gaps passed to rf_prop |
-| 3 | Position-tied shadowing and Rician fading; the fast simulator with its drone model, its detection model and the batch runner that sweeps parameters and seeds | A sweep of a few hundred trials runs unattended and every trial regenerates exactly from its folder | Fading fitted (w4-1), detection measured (w4-2); fast simulator next (w5-1, w5-2) |
+| 3 | Position-tied shadowing and Rician fading; the fast simulator with its drone model, its detection model and the batch runner that sweeps parameters and seeds | A sweep of a few hundred trials runs unattended and every trial regenerates exactly from its folder | Done 2026-12-18: fading fitted (w4-1), detection measured (w4-2), fast simulator built (w5-1, w5-2); 360 trials in 60 s, all rerun byte for byte |
 | 4 | The SITL injector (brief in section 16). Needs the pull request in section 6, which goes to Don early, during phase 1 | The test in section 16 passes | Built (w3-1); Don's pull request #210 in review |
 | 5 | Realism: NEC antenna pattern, pendulum swing with drag and wind, full timing layers, polarization loss, external and throttle-dependent noise, clipping, DC spur | Each feature can be switched off and the results return to phase 3's | Not started |
 | Later | Satellite clutter data, the Yagi, possibly the Mini | | |
