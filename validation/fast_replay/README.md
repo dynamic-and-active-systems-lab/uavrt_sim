@@ -46,6 +46,7 @@ python -m uavrt_sim.fast --rerun /tmp/run --out /tmp/run-again
 | `results/runs.csv` | Runs of consecutive heard pulses and runs of missed pulses between heard ones, by length; run count and mean length. |
 | `results/false_reports.csv` | Real off-train pulses and simulated false reports. |
 | `results/summary.txt` | All of the above as text. |
+| `radio_drops.py`, `results/radio_drops.txt` | For each real hole of 1 to 3 pulses, what the drone's own detector log holds at the missing pulse: confirmed there (lost on the radio link) or found but not confirmed. Needs the raw logs; not part of `--check`. |
 | `figures/` | `heard_by_distance.png`, `snr.png`, `runs.png` and `map_<flight>.png` (share heard along the track). Re-drawn by every run, not compared by `--check`. |
 
 ## How the inputs were made

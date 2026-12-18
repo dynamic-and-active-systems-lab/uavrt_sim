@@ -1,0 +1,20 @@
+Short holes in the real primary detectors' trains (1 to 3 pulses, drone at least 6 m up), and what the
+drone's own detector log holds within 0.1 s of each missing pulse. Written by validation/fast_replay/radio_drops.py.
+
+  200ft       tag B (detector 42), hole of 1, pulse 1: confirmed on the drone, not in the ground log (SNR 32.9 dB, group 155, place 3)
+  300ft       tag A (detector 40), hole of 2, pulse 1: found on the drone, not confirmed (SNR 33.4 dB)
+  300ft       tag A (detector 40), hole of 2, pulse 2: found on the drone, not confirmed (SNR 42.3 dB)
+  300ft       tag A (detector 40), hole of 1, pulse 1: confirmed on the drone, not in the ground log (SNR 16.8 dB, group 131, place 2)
+  300ft       tag B (detector 42), hole of 1, pulse 1: confirmed on the drone, not in the ground log (SNR 31.9 dB, group 61, place 1)
+  300ft       tag B (detector 42), hole of 1, pulse 1: confirmed on the drone, not in the ground log (SNR 26.5 dB, group 169, place 1)
+  400ft       tag B (detector 42), hole of 1, pulse 1: confirmed on the drone, not in the ground log (SNR 23.0 dB, group 50, place 3)
+  range-line  tag B (detector 42), hole of 3, pulse 1: found on the drone, not confirmed (SNR -inf dB)
+  range-line  tag B (detector 42), hole of 3, pulse 2: found on the drone, not confirmed (SNR 46.2 dB)
+  range-line  tag B (detector 42), hole of 3, pulse 3: confirmed on the drone, not in the ground log (SNR 43.0 dB, group 164, place 1)
+  long-range  tag B (detector 43), hole of 1, pulse 1: confirmed on the drone, not in the ground log (SNR 16.2 dB, group 121, place 1)
+  long-range  tag B (detector 43), hole of 1, pulse 1: confirmed on the drone, not in the ground log (SNR 17.1 dB, group 173, place 3)
+
+Totals:
+  confirmed on the drone, not in the ground log: 8
+  found on the drone, not confirmed: 4
+  nothing on the drone: 0

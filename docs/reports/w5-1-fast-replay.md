@@ -15,8 +15,11 @@ which w4-2 already saw as a slope of 0.52 to 0.95 dB of measurement per dB of pr
 noise floor by w4-2's 8.2 dB fixes the far counts (long-range B 633, A 58, range line A 474) but
 raises every survey's median SNR by about 8 dB, so a constant offset cannot be the explanation. Two
 differences belong to the simulator itself. Its misses come in chunks of 4 or more pulses, where the
-real logs also have 7 single, 1 double and 1 triple miss. And one noise floor per flight misstates tag A's SNR
-by 0.4 to 2.7 dB, because tag A sat at the channel's edge, where the noise is lower.
+real logs also have 7 single, 1 double and 1 triple miss. The drone's own detector logs show that 8 of
+those 12 pulses were confirmed on the drone and lost on the way to the ground station, and the other 4
+were found but not confirmed at strong signal, which the detection model's always-confirm rule leaves
+out. And one noise floor per flight misstates tag A's SNR by 0.4 to 2.7 dB, because tag A sat at the
+channel's edge, where the noise is lower.
 
 **Words used below.** P/N0: a pulse's power while on over the noise density at the detector's
 input, dB-Hz. A **segment** is the stretch of samples uavrt_detection searches for three pulses at
@@ -161,9 +164,14 @@ From `validation/fast_replay/results/summary.txt`:
 - **Runs** (consecutive heard pulses) and **missed runs** (pulses missed between heard ones).
   Simulated misses come only in chunks of 4 or more, because a missed segment drops 3 pulses and the
   next cannot be confirmed. The real logs have 7 single, 1 double and 1 triple miss over the five
-  flights, and the simulation none of 3 or fewer in any seed. Their number fits the 1 to 3 pulses per flight that the w1-5 dataset
-  found in the drone's detector logs but not in the ground station's, probably lost on the radio
-  link. Longer real misses are rarer than simulated ones on the long-range flight: tag B has 1 hole
+  flights, and the simulation none of 3 or fewer in any seed. The drone's detector logs say why
+  (`validation/fast_replay/radio_drops.py`, `results/radio_drops.txt`). All 7 single misses, and the
+  third pulse of the triple, were confirmed by the detector on the drone and never reached the ground
+  station's log: lost on the radio link, 8 pulses in about 5,000. The double (300 ft, tag A) and
+  the triple's first two pulses were found but not confirmed, at SNRs of 33 to 46 dB (one with no
+  measurable signal). That is the 2.1% of found segments after a found one that w4-2 saw go
+  unconfirmed (its grouping/confirmation_rule.csv: 4,350 of 4,442 confirmed), which the model's rule,
+  confirm whenever the segment before was found, leaves out. Longer real misses are rarer than simulated ones on the long-range flight: tag B has 1 hole
   of 4 to 6 pulses in the field, against 5 [1, 11] of 4 to 6 and 4 [1, 7] of 7 to 20 simulated.
 - **False reports.** The real logs have 1 off-train pulse in all five flights (long-range, tag A),
   a pulse more than 0.1 s from the train on both sides. The simulator gave 1 in its 500 flight runs.
@@ -192,7 +200,9 @@ The simulator's, which I could change or the contract should decide:
 1. One noise floor per scenario. Tag A's own noise was 0.4 to 2.7 dB below each flight's median
    (channel edge, w4-2 item 6), so its simulated SNRs are low by that much for the same level: 2.7 dB
    on the long-range flight.
-2. No isolated misses: radio-link drops between the drone and the ground station are not modeled.
+2. No short misses. Two causes, both measured: radio-link drops between the drone and the ground
+   station (8 pulses in about 5,000), which are not modeled; and found segments that are not
+   confirmed (2.1% in w4-2's runs), which the contract's confirmation rule leaves out.
 3. Nothing else showed up. The survey counts, distributions and runs agree within the seed range.
 
 ## How it was checked
@@ -231,9 +241,12 @@ The simulator's, which I could change or the contract should decide:
 4. **One noise floor per receiver** costs tag A up to 2.7 dB of SNR (above). Options: a per-tag noise
    floor, or the channel filter's shape that DESIGN.md section 11 lists. My preference is the channel
    filter, since it is the measured cause (w4-2 item 6).
-5. **No isolated misses.** If the estimator cares, a per-pulse chance of losing a report on the radio
-   link could be measured from the w1-5 dataset (confirmed pulses in the drone's detector logs but
-   not in the ground station's, 1 to 3 per detector per flight) and added after the detection model.
+5. **No short misses.** Two changes would produce them, each from a measurement: (a) in section 13,
+   confirm a found segment after a found one with the measured 97.9% (w4-2's confirmation_rule.csv)
+   in place of always; (b) after the detection model, drop each report with the measured radio-link
+   loss, 8 in about 5,000 pulses on these flights (`results/radio_drops.txt`; Michael does not know
+   whether the Herelink link dropped messages, and these logs say it did). I recommend both; (a) is
+   one line in `detection.py` once the contract allows it.
 6. **The group model exists only for uavrt_detection's Cumbria settings.** The bench and 15 ms
    settings have per-pulse curves but no segment table, so the simulator refuses them. The 2.878
    interval step was measured at 1.505 s and is used unchanged at 1.0 s (long-range flight).
@@ -254,6 +267,6 @@ The simulator's, which I could change or the contract should decide:
 
 ## For Michael
 
-1. The real logs have single and double missed pulses that the simulator never produces (above).
-   If you know whether the Herelink link dropped pulse messages in flight, that would say whether
-   they are radio-link losses or something in the detector.
+1. Answered on 2026-12-18: you did not know whether the Herelink link dropped pulse messages. The
+   drone's detector logs show it did: 8 pulses confirmed on the drone are missing from the ground
+   station's logs, about 1 in 600 (above). Nothing more is needed from you.
