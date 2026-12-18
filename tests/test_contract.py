@@ -101,7 +101,7 @@ def test_tag_layer_on_rf_prop():
     assert issubclass(scenario.ReceiverSpec, core.ReceiverSpec)
     assert issubclass(scenario.ScenarioSpec, core.ScenarioSpec)
     assert list(scenario.TagSpec.__dataclass_fields__)[-3:] == ["pulse", "timing", "detector_setting"]
-    assert list(scenario.ReceiverSpec.__dataclass_fields__)[-2:] == ["tuned_frequency_hz", "detector"]
+    assert list(scenario.ReceiverSpec.__dataclass_fields__)[-3:] == ["tuned_frequency_hz", "detector", "report_loss_fraction"]
     assert list(scenario.PulseSpec.__dataclass_fields__) == ["width_s", "rise_s", "frequency_offset_hz", "level_jitter_db"]
     assert list(scenario.DetectorSpec.__dataclass_fields__) == ["model", "setting"]
     assert list(scenario.ScenarioSpec.__dataclass_fields__)[-1] == "takeoff"
@@ -123,7 +123,7 @@ def test_pulse_train_class():
 def test_cli_dispatches_known_commands():
     from uavrt_sim import cli
 
-    assert set(cli.COMMANDS) == {"prefetch", "volume", "section", "export", "view", "figures"}
+    assert set(cli.COMMANDS) == {"prefetch", "volume", "section", "export", "view", "figures", "fast"}
     assert cli.main([]) == 0
 
 

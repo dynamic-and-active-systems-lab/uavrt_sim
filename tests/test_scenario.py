@@ -130,6 +130,7 @@ def test_fast_simulator_keys_load(tmp_path):
     d["site"] = str(ROOT / "sites" / "ponui" / "site.yaml")
     d["tags"][0]["pulse"]["level_jitter_db"] = 1.4
     d["receiver"]["detector"] = {"model": "uavrt_detection", "setting": "cumbria_tag_a"}
+    d["receiver"]["report_loss_fraction"] = 0.0016
     d["takeoff"] = {"lat_deg": -36.88, "lon_deg": 175.18}
     d["tags"][0]["detector_setting"] = "cumbria_tag_b"
     p = tmp_path / "f.yaml"
@@ -139,12 +140,14 @@ def test_fast_simulator_keys_load(tmp_path):
     assert (s.receiver.detector.model, s.receiver.detector.setting) == ("uavrt_detection", "cumbria_tag_a")
     assert (s.takeoff.lat_deg, s.takeoff.lon_deg) == (-36.88, 175.18)
     assert s.tags[0].detector_setting == "cumbria_tag_b"
+    assert s.receiver.report_loss_fraction == 0.0016
 
     for change, match in [
         (lambda d: d["tags"][0]["pulse"].update(level_jitter_db=-1), "level_jitter_db"),
         (lambda d: d["receiver"]["detector"].update(model="matlab"), "detector.model"),
         (lambda d: d["receiver"]["detector"].pop("setting"), "setting"),
         (lambda d: d["takeoff"].update(alt_m=3), "alt_m"),
+        (lambda d: d["receiver"].update(report_loss_fraction=1.0), "report_loss_fraction"),
         (lambda d: d["tags"][0].update(detector_setting=""), "detector_setting"),
     ]:
         e = yaml.safe_load(yaml.safe_dump(d))

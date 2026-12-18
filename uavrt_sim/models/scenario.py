@@ -131,10 +131,14 @@ class ReceiverSpec(_core.ReceiverSpec):
       stream"). None means the first tag's stamped frequency, which is how the operator tunes.
     detector: the detection model for the fast simulator; None where a scenario does not simulate
       detection.
+    report_loss_fraction: the share of the detector's reports lost on the radio link to the ground
+      station, each independently (INTERFACES section 13); 0 for none. Task w5-1 measured 8 in about
+      5,000 at Cumbria.
     """
 
     tuned_frequency_hz: float | None = None
     detector: DetectorSpec | None = None
+    report_loss_fraction: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -247,6 +251,7 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
     r = d["receiver"]
     tuned = None
     detector = None
+    loss = 0.0
     if isinstance(r, dict):
         if r.get("tuned_frequency_hz") is not None:
             tuned = _num(r, "tuned_frequency_hz", f"{w}.receiver")
@@ -259,6 +264,13 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
                 raise ScenarioError(f"{w}.receiver.detector.setting: a setting's folder name")
             detector = DetectorSpec(dd["model"], dd["setting"])
         r.pop("detector", None)
+        if r.get("report_loss_fraction") is not None:
+            loss = _num(r, "report_loss_fraction", f"{w}.receiver")
+            if not 0 <= loss < 1:
+                raise ScenarioError(f"{w}.receiver.report_loss_fraction: must be >= 0 and < 1")
+        else:
+            loss = 0.0
+        r.pop("report_loss_fraction", None)
         a = r.get("antenna")
         if isinstance(a, dict):
             if "height_below_platform_m" in a:
@@ -274,7 +286,8 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
         msg = msg.replace("height_below_platform_m", "height_below_drone_m")
         raise ScenarioError(msg) from e
     tags = tuple(TagSpec(**_shallow(t), pulse=p, timing=tm, detector_setting=ds) for t, (p, tm, ds) in zip(core.transmitters, extras))
-    receiver = ReceiverSpec(**_shallow(core.receiver), tuned_frequency_hz=tuned, detector=detector)
+    receiver = ReceiverSpec(**_shallow(core.receiver), tuned_frequency_hz=tuned, detector=detector,
+                            report_loss_fraction=loss)
     out = _shallow(core)
     out.update(transmitters=tags, receiver=receiver, takeoff=takeoff)
     return ScenarioSpec(**out)

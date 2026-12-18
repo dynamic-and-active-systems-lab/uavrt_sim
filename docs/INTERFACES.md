@@ -77,7 +77,7 @@ and also checks the parts of rf_prop that uavrt_sim relies on.
 | `models/tag_signal.py` | task w3-1 | done: pulse times, envelope, the tag's IQ and receiver noise as IQ, shared with the fast simulator; signatures below |
 | `sitl/` | task w3-1 | done: the SITL injector (section 7, "HF+ IQ stream", "Truth log", "Detection events") |
 | `cli.py` | coordinator | done: `uavrt-sim`, rf_prop's commands with UAV-RT's scenario loader |
-| `fast/` | task w5-1 (replay, detection, logs), then w5-2 (drone model, algorithm interface, batch runner) | contract written (section 13); not built |
+| `fast/` | task w5-1 (core: detection, chain, replay drone, logs, `uavrt-sim fast`), then w5-2 (kinematic drone, algorithm interface, batch runner) | core done (w5-1, 2026-12-18); w5-2 briefed |
 
 The propagation modules (geometry, terrain, two-ray, terrain model, antennas, blend, cover, rng,
 link), maps, the signal file format and the viewer moved to rf_prop with their history; import
@@ -259,7 +259,8 @@ Every random draw comes from `rng.stream(seed, name)` with the scenario's seed. 
 | `tag_phase` | Each tag's random starting point in its cycle |
 | `carrier_phase` | Each pulse's carrier phase |
 | `tag_level` | Each pulse's level jitter (section 13) |
-| `detection` | The fast simulator's detection model: group phases, found or not, reported-SNR errors, false reports |
+| `detection/<tag id>` | The fast simulator's detection model, per tag: group phases, found or not, confirmed or not, reported-SNR errors, false reports |
+| `report_link/<tag id>` | Which reports are lost on the radio link to the ground station (section 13) |
 | `drone` | The fast simulator's drone model, if it draws anything (w5-2) |
 
 `shadowing` and `fast_fading` are rf_prop's (its section 13). Add a name here before using it.
@@ -297,6 +298,17 @@ These are open. A task that runs into one says so in its report rather than deci
 11. **The frequency the detector reports** is the tag's channel center plus its measured offset
     (`CommandHandler.cpp:185`), not the radio center. They were equal in every run so far; a
     ground station that sets them differently would shift reported frequencies by the difference.
+12. **One noise floor per receiver.** The fast simulator uses `noise_floor_dbm_per_hz` for every
+    tag, but the Cumbria channelizer's noise was up to 2.5 dB lower toward the channel's edges
+    (w4-2 item 6), so a tag near the edge reports up to 2.7 dB less SNR in simulation than in the
+    field (w5-1). The likely fix is the channel filter's shape as a receiver property (DESIGN.md
+    section 11). Open.
+13. **pulse_detector's pulse log.** TagTracker writes pulse_detector's reports in its own
+    23-field record, not the 20 columns of section 7; the fast simulator writes the 20 columns for
+    both detectors (w5-1 item 7). Open until a pulse_detector log is needed.
+14. **Constants in code.** The GPS antenna's 0.3 m on the landed drone (gap 3) and the noise
+    calibration per receiver type (Airspy Mini 59.81 dB, measured; HF+ 95.51 dB, unchecked) are in
+    `uavrt_sim/fast/logs.py`, not in scenario or site files. Open.
 
 ## 10. Dependencies
 
@@ -368,14 +380,18 @@ specification:
 
 - **uavrt_detection** decides on segments of three pulse intervals; a segment is found with the
   measured chance at the linear mean of its pulses' P/N0, by mode (search after a miss, otherwise
-  the other rows), and a found segment is confirmed if the one before was found; a confirmed
-  segment reports its pulses, none twice.
+  the other rows). A found segment after a found one is confirmed with the measured share (w4-2's
+  `grouping/confirmation_rule.csv`, 97.9%; changed 2026-12-18 from "always", w5-1 item 5), and never
+  after a miss; a confirmed segment reports its pulses, none twice.
 - **pulse_detector** decides once per fold of K pulse intervals; one report per fold, stamped
   with the fold's start.
+- **Reports lost on the way to the ground station:** after the detection model, each report is
+  dropped with probability `receiver.report_loss_fraction` (default 0; Cumbria measured 8 in about
+  5,000, w5-1), from stream `report_link/<tag id>`. Dropped reports stay in the truth log, marked.
 - **Reported SNR** = P/N0 minus the setting's offset (by pulse width, from `reported.csv`) plus a
   normal error with the measured spread at that level. **False reports** come at the measured
   rate, as a Poisson process.
-- All its draws come from stream `detection`, in time order. The detector is configured with the
+- All its draws come from stream `detection/<tag id>`, in time order (per-tag rule, section 8). The detector is configured with the
   tag's true interval and width; testing a wrong operator setting (DESIGN.md decision 5) is later.
 
 A per-pulse curve alone is not the model: the grouping is what makes faded pulses come out right
@@ -388,9 +404,13 @@ Two sources, one interface (`pose_at(t_s) -> (GeoPoint of the drone, Attitude)`)
 - **Replay** (task w5-1): a pose table, CSV with `#` comment lines (`start_utc`, `source`), then
   `time_s, drone_lat_deg, drone_lon_deg, drone_amsl_m, roll_deg, pitch_deg, yaw_deg`, `time_s` from
   the start. Interpolated linearly between rows (yaw on the circle); a pulse outside the table's
-  time span is not simulated and the run says how many. For real flights, heights follow gap 3.
+  time span is not simulated and the run says how many. An optional `# max_gap_s` comment (added
+  2026-12-18, w5-1) makes the time inside any longer gap between rows count as outside the table.
+  For real flights, heights follow gap 3.
 - **Kinematic** (task w5-2): a waypoint follower with speed, acceleration and climb limits that a
-  search algorithm commands one step at a time. Its interface is defined with w5-2.
+  search algorithm commands one step at a time. Its interface is w5-2's to propose, on w5-1's
+  `FastChain.step(until_s, drone)` (the drone must know its poses up to `until_s`); the realized
+  poses are written as a pose table, so the run folder replays exactly.
 
 ### Outputs of one run
 

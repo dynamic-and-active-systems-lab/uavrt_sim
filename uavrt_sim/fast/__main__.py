@@ -16,8 +16,8 @@ import time
 from .run import rerun, run
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m uavrt_sim.fast", description=__doc__.split("\n\n")[0])
+def main(argv=None, prog: str = "python -m uavrt_sim.fast") -> int:
+    ap = argparse.ArgumentParser(prog=prog, description=__doc__.split("\n\n")[0])
     ap.add_argument("scenario", nargs="?", help="UAV-RT scenario file")
     ap.add_argument("poses", nargs="?", help="pose table (CSV, INTERFACES section 13)")
     ap.add_argument("--out", help="run folder to write")
