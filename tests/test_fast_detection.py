@@ -6,6 +6,12 @@ their 95% intervals at 92 of 96 levels and within 0.11 of the measured share at 
 points in every cell of at least 100 pulses, 2.7 points high on average
 (grouping/model_vs_mixed_summary.csv). The same checks are made here on this module, with the same
 data, plus a direct comparison with w4-2's own model values. Tolerances are stated where used.
+
+Changed by task w5-2: a found segment after a found one is now confirmed with the measured share
+(97.9%, INTERFACES section 13 as of 2026-12-18) instead of always. w4-2's model confirmed always, so
+the checks against w4-2's model and the steady-level curves run with confirm_share=1 (the found
+curves are what they test); test_confirmation_share checks the share itself and says how it
+compares with the steady-level measurements.
 """
 
 import csv
@@ -27,10 +33,12 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
-def run_levels(setting, levels, seed, start=0, phase=None):
+def run_levels(setting, levels, seed, start=0, phase=None, confirm_share=None):
     """Feed a sequence of P/N0 levels at 1.505 s; return a 0/1 array of reported pulses and the reports.
-    phase: force the segment grid's phase (w4-2 evaluated its model with the grid at 0)."""
-    d = det.detector_for("uavrt_detection", setting, "A", 1.505, -158.0, np.random.default_rng(seed))
+    phase: force the segment grid's phase (w4-2 evaluated its model with the grid at 0).
+    confirm_share: None for the measured share, 1.0 for w4-2's always-confirm rule."""
+    d = det.detector_for("uavrt_detection", setting, "A", 1.505, -158.0, np.random.default_rng(seed),
+                         confirm_share=confirm_share)
     if phase is not None:
         d.phase = phase
     reported = np.zeros(len(levels), dtype=bool)
@@ -50,13 +58,13 @@ def test_steady_levels_match_measured_curve():
     scatter at levels where its model sits on an interval's edge), none more than 0.11 from the
     measured share, and every level within 0.03 of w4-2's own model value (0.03 is about 4
     standard errors of a share from 24,000 pulses, 7,300 segments, near 0.5, combined with w4-2's
-    30,000-pulse estimate)."""
+    30,000-pulse estimate). Run with w4-2's always-confirm rule (module docstring)."""
     cons = rows(U / "grouping" / "model_on_constant_levels.csv")
     assert len(cons) == 96
     outside, far, vs_w42 = [], [], []
     for k, r in enumerate(cons):
         lv = float(r["pn0_dbhz"])
-        rep, _, _ = run_levels(r["setting"], np.full(24000, lv), seed=1000 + k)
+        rep, _, _ = run_levels(r["setting"], np.full(24000, lv), seed=1000 + k, confirm_share=1.0)
         share = rep[20:-20].mean()
         lo, hi, meas = float(r["ci95_lo"]), float(r["ci95_hi"]), float(r["measured"])
         if not lo - 1e-9 <= share <= hi + 1e-9:
@@ -70,7 +78,7 @@ def test_steady_levels_match_measured_curve():
     assert max(vs_w42) < 0.03, max(vs_w42)
 
 
-def _mixed_cells(phase, reps=40):
+def _mixed_cells(phase, reps=40, confirm_share=None):
     """Reported share by cell over w4-2's mixed-level runs, each run's own level sequence fed reps
     times. Cells by own level (2 dB bins) and the linear mean of the two neighbours (4 dB bins),
     pulses from index 10 on, as w4-2's grouping.py bins them."""
@@ -83,7 +91,7 @@ def _mixed_cells(phase, reps=40):
         meas = np.array([int(r["reported"]) for r in p])
         model = np.zeros(lv.size)
         for k in range(reps):
-            model += run_levels("cumbria_tag_a", lv, seed=1000 * j + k, phase=phase)[0]
+            model += run_levels("cumbria_tag_a", lv, seed=1000 * j + k, phase=phase, confirm_share=confirm_share)[0]
         model /= reps
         nb = np.full(lv.size, np.nan)
         nb[1:-1] = 10 * np.log10((10 ** (lv[:-2] / 10) + 10 ** (lv[2:] / 10)) / 2)
@@ -119,12 +127,40 @@ def test_mixed_level_runs_equal_w42_model_at_its_alignment():
     """With the grid at phase 0, as w4-2 evaluated its own model, every cell within 0.03 of w4-2's
     model share (neighbour_effect.csv, model_share): the two are the same model. At a random phase
     single cells differ from it by up to about 0.07, because a cell's pulses then sit at other
-    places in their segments; the shares over all alignments are what a run gives."""
-    cells = _mixed_cells(phase=0.0)
+    places in their segments; the shares over all alignments are what a run gives. Run with w4-2's
+    always-confirm rule, which is its model's."""
+    cells = _mixed_cells(phase=0.0, confirm_share=1.0)
     w42 = {(float(r["own_bin"]), float(r["nb_bin"])): r for r in rows(U / "grouping" / "neighbour_effect.csv")}
     d = [abs(v[2] / v[0] - float(w42[k]["model_share"])) for k, v in cells.items()]
     print("largest |this model - w4-2's model| at phase 0:", max(d))
     assert max(d) < 0.03
+
+
+def test_confirmation_share():
+    """The measured share is read from confirmation_rule.csv (4,350 of 4,442). At a steady 45 dB-Hz,
+    where every segment is found, the share of segments confirmed is 0.9793 within 4 binomial
+    standard errors (12,000 segments: 0.0052). The share changes nothing but the confirmation: for the
+    same seed, the pulses reported with it are a subset of those reported with share 1 (the draws are
+    the same), and they number fewer.
+
+    What this does to the steady-level curves, printed: at strong levels about 0.98 of pulses are
+    reported, below the measured 95% intervals (0.987 to 1.0 above 29 dB-Hz). w4-2's steady runs
+    confirmed 7,983 of 7,985 found segments after a found one at 29 dB-Hz and above; its mixed-level
+    runs, where the 97.9% comes from, confirmed about 98% at every mean level. The report says so."""
+    s = det.confirmation_share()
+    assert s == 4350 / 4442
+    n = 36000
+    rep, _, d = run_levels("cumbria_tag_a", np.full(n, 45.0), seed=11)
+    assert d.segments_found == d.segments
+    groups = len({r.group_seq for r in run_levels("cumbria_tag_a", np.full(n, 45.0), seed=11)[1] if not r.false})
+    share = groups / (d.segments - 1)
+    se = math.sqrt(s * (1 - s) / d.segments)
+    print("confirmed share at 45 dB-Hz:", share, "reported share of pulses:", rep[20:-20].mean())
+    assert abs(share - s) < 4 * se
+    lv = np.random.default_rng(3).uniform(18.0, 38.0, 20000)
+    a = run_levels("cumbria_tag_a", lv, seed=4, confirm_share=1.0)[0]
+    b = run_levels("cumbria_tag_a", lv, seed=4)[0]
+    assert np.all(a[b]) and b.sum() < a.sum()
 
 
 def test_reported_snr_and_level_spread():

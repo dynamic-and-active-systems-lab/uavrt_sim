@@ -1,0 +1,15 @@
+Pulses heard (median over seeds) and median reported SNR (median over seeds), fitted noise floor:
+task w5-1's results (validation/fast_replay/results/) and each setting's change from them.
+Written by examples/fast/replay_short_misses.py (task w5-2).
+
+  flight, tag      w5-1 heard  w5-1 SNR   stepping-only heard    SNR        contract heard    SNR    steady-share heard    SNR
+  200ft, A              479.5     24.10                  +0.0  +0.00                 -11.0  -0.02                  -1.0  -0.03
+  200ft, B              495.0     36.30                  +0.0  +0.00                  -9.0  +0.07                  -1.0  +0.03
+  300ft, A              517.0     25.27                  +0.0  +0.00                 -14.0  +0.11                  -1.0  +0.03
+  300ft, B              539.0     37.06                  +0.0  +0.00                 -12.0  +0.02                  -1.0  -0.03
+  400ft, A              530.0     28.15                  +0.0  +0.00                 -13.0  +0.00                  -1.0  +0.00
+  400ft, B              543.0     39.05                  +0.0  +0.00                 -13.0  -0.05                  -1.0  +0.00
+  range-line, A         421.5     29.84                  +0.0  +0.00                  -9.0  +0.00                  -1.0  +0.01
+  range-line, B         502.0     35.24                  +0.0  +0.00                  -9.0  -0.05                  +0.0  -0.02
+  long-range, A           0.0     10.07                  +0.0  +0.00                  +0.0  +0.00                  +0.0  +0.00
+  long-range, B         470.0     14.57                  +0.0  +0.00                 -13.5  +0.01                  +0.0  -0.02

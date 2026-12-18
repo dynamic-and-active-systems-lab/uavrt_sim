@@ -1,0 +1,35 @@
+# Phase 3's test (DESIGN.md section 12; task w5-2, item 6): a sweep of a few hundred trials, run
+# unattended, every trial reproducible from its folder.
+#
+#   uavrt-sim fast sweep examples/fast/phase3_graythwaite.yaml --processes 12
+#   uavrt-sim fast verify <data folder>/sweeps/phase3-graythwaite --random 8 --seed 1
+#
+# The Graythwaite site with both Cumbria test tags where they were, from task w5-1's replay scenario
+# for the 200 ft survey (w4-1's median link and fading, level_jitter_db 1.4, uavrt_detection's
+# Cumbria settings, each tag's fitted EIRP, that flight's noise floor). The lawnmower example flies the
+# box the Cumbria surveys flew (east-west lines from 128 m south to 299 m north of take-off, 100 to
+# 565 m east, 61 m apart, at 6.7 m/s; validation/cumbria/tracks.csv), at 200 and 400 ft above take-off.
+# Swept: the shadowing's standard deviation over w4-1's 95% range (2.9 to 4.4 dB) and the Rician
+# K-factor over -3 to +2 dB, 3 values each, and 20 seeds: 2 x 3 x 3 x 20 = 360 trials.
+name: phase3-graythwaite
+scenario: ../../validation/fast_replay/scenarios/200ft.yaml
+set:
+  receiver.report_loss_fraction: 0.00165    # 8 / 4,861 at Cumbria (examples/fast/replay_short_misses.py)
+algorithm:
+  class: lawnmower.py:Lawnmower
+  settings:
+    south_deg: 54.3268282
+    north_deg: 54.3306640
+    west_deg: -2.9691160
+    east_deg: -2.9619680
+    spacing_m: 61.0
+    speed_m_per_s: 6.7
+flight:
+  duration_s: 1500     # the 122 m survey takes about 900 s; a trial ends when the lawnmower does
+  step_s: 1.0
+  pose_rate_hz: 10
+vary:
+  algorithm.settings.above_takeoff_m: [61.0, 121.9]
+  fading.shadowing_sigma_db: {from: 2.9, to: 4.4, count: 3}
+  fading.k_factor_db: {from: -3, to: 2, count: 3}
+seeds: 20
