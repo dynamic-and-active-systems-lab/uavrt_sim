@@ -1,0 +1,9 @@
+Missed runs of 1, 2, 3 and 4 to 6 pulses, all five flights and both tags, compared pulses, fitted noise
+floor. Real: the pulse logs. Simulated: median [5%, 95%] over 50 totals, each adding the five flights at different seeds.
+Written by examples/fast/replay_short_misses.py (task w5-2).
+
+                              1 pulses            2 pulses            3 pulses          4-6 pulses
+  real                               7                   1                   1                   4
+  stepping-only         0 [   0,    0]      0 [   0,    0]      0 [   0,    0]      8 [   3,   13]
+  contract              7 [   4,   10]      8 [   3,   13]     22 [  16,   28]      9 [   3,   15]
+  steady-share          7 [   5,   10]      0 [   0,    1]      0 [   0,    1]      8 [   3,   13]

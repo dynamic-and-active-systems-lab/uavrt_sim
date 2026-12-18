@@ -15,9 +15,15 @@ the linear mean of its three pulses' P/N0, using the search-mode (D) rows after 
 nothing and the C, I and T rows otherwise; the shares are pooled over every setting with the same
 detector settings and pulse width, made nondecreasing, and interpolated linearly (0 below the table,
 1 above), exactly as w4-2's group model (validation/detection/grouping.py, model_found_prob). A found
-segment is confirmed if the segment before it was found; a confirmed segment reports its three
-pulses, none twice. This is w4-2's model: same table, same rule, same interpolation; the one
-difference is that the segment grid starts at a random phase here and at 0 in w4-2's check.
+segment after a found one is confirmed with the measured share (grouping/confirmation_rule.csv:
+4,350 of 4,442, 97.9%; INTERFACES section 13 as changed 2026-12-18), and never after a miss; a
+confirmed segment reports its three pulses, none twice. This is w4-2's model with two differences:
+the segment grid starts at a random phase here and at 0 in w4-2's check, and w4-2's model
+confirmed every found segment after a found one (confirm_share=1 here gives that back exactly).
+
+The confirmation reuses the segment's one uniform draw u: found is u < p, confirmed is u < p s
+(s the share). Given found, u/p is uniform on [0, 1), so a found segment is confirmed with
+probability s exactly, whatever p, and the draws per segment stay as task w5-1 made them.
 
 pulse_detector (`PulseFoldDetector`). One decision per cycle of K pulse intervals at a random phase:
 reported with `share_reported` and confirmed with `share_confirmed` from curve.csv at the linear
@@ -225,6 +231,19 @@ def _uavrt_tables(root: Path, model: str, name: str):
 
 
 @lru_cache(maxsize=None)
+def confirmation_share(root: Path | None = None) -> float:
+    """The share of uavrt_detection's found segments after a found one that it confirmed:
+    confirmed / found_segments on the prev_found = 1 row of grouping/confirmation_rule.csv (task w4-2:
+    4,350 / 4,442 = 0.9793). The prev_found = 0 row is 0 of 534, which is the never-after-a-miss rule."""
+    root = Path(root or tables_dir())
+    rows = _read_csv(root / "uavrt_detection" / "grouping" / "confirmation_rule.csv")
+    row = next((r for r in rows if r["prev_found"] == "1"), None)
+    if row is None:
+        raise DetectionError(f"{root}/uavrt_detection/grouping/confirmation_rule.csv has no prev_found = 1 row")
+    return int(row["confirmed"]) / int(row["found_segments"])
+
+
+@lru_cache(maxsize=None)
 def _reported(root: Path, model: str, name: str) -> dict:
     rows = _read_csv(root / model / name / "reported.csv")
     x = _column(rows, "pn0_dbhz")
@@ -277,7 +296,9 @@ class Report:
     snr_db, noise_dbm_per_hz: as reported. group_seq, group_ind, group_snr_db: the detector's group
     counter (1, 2, ... per tag), the pulse's place in its segment (1 to 3) and the group's SNR.
     predict_next_s: when the detector expects the next pulse. false: a false report on noise.
-    logged: True for what goes in the pulse log.
+    logged: True for what the detector sends to the ground station (what goes in the pulse log).
+    lost: set by the chain (chain.py, step 6) when the radio link lost it; a lost report is not in
+    the pulse log.
     """
 
     tag_id: str
@@ -291,6 +312,7 @@ class Report:
     pulse_index: int | None = None
     false: bool = False
     logged: bool = True
+    lost: bool = False
 
 
 class _Detector:
@@ -357,9 +379,12 @@ class UavrtGroupDetector(_Detector):
     """uavrt_detection's group model (module docstring)."""
 
     def __init__(self, setting: Setting, root: Path, tag_id: str, interval_s: float, noise_dbm_per_hz: float,
-                 gen: np.random.Generator, start_s: float = 0.0):
+                 gen: np.random.Generator, start_s: float = 0.0, confirm_share: float | None = None):
         # The group tables first: a setting without them is the more useful error.
         _, self.curves, self.step_pulses, self.pooled = _uavrt_tables(root, setting.model, setting.name)
+        # confirm_share: the share of found segments after a found one that are confirmed; None reads
+        # it from grouping/confirmation_rule.csv (1.0 gives w4-2's and w5-1's always-confirm rule).
+        self.confirm_share = confirmation_share(root) if confirm_share is None else float(confirm_share)
         super().__init__(setting, root, tag_id, interval_s, noise_dbm_per_hz, gen, start_s)
         ds = setting.detector_settings
         # The detector's guess at the next pulse: start + tip - tipu - tipj, as the Cumbria logs show
@@ -399,7 +424,7 @@ class UavrtGroupDetector(_Detector):
         level = lin_mean_db(pn0)
         p = float(self.curves["T" if self._prev_found else "D"](level)) if np.isfinite(level) else 0.0
         found = u < p
-        confirmed = found and self._prev_found
+        confirmed = found and self._prev_found and u < p * self.confirm_share
         self._prev_found = found
         self.segments += 1
         self.segments_found += int(found)
@@ -481,15 +506,18 @@ class PulseFoldDetector(_Detector):
 
 
 def detector_for(model: str, setting: str, tag_id: str, interval_s: float, noise_dbm_per_hz: float,
-                 gen: np.random.Generator, start_s: float = 0.0, root: Path | None = None) -> _Detector:
+                 gen: np.random.Generator, start_s: float = 0.0, root: Path | None = None,
+                 confirm_share: float | None = None) -> _Detector:
     """The detection model for one tag: model and setting as the scenario names them
     (receiver.detector, or the tag's detector_setting), the tag's true interval (the detector is
     configured with it, INTERFACES section 13), the noise density and the tag's "detection/<id>"
-    generator. start_s is when the detector starts, for the false-report process."""
+    generator. start_s is when the detector starts, for the false-report process. confirm_share
+    (uavrt_detection only): None for the measured share, 1.0 for w4-2's always-confirm rule."""
     root = Path(root or tables_dir())
     s = load_setting(model, setting, root)
-    cls = UavrtGroupDetector if model == "uavrt_detection" else PulseFoldDetector
-    return cls(s, root, tag_id, interval_s, noise_dbm_per_hz, gen, start_s)
+    if model == "uavrt_detection":
+        return UavrtGroupDetector(s, root, tag_id, interval_s, noise_dbm_per_hz, gen, start_s, confirm_share)
+    return PulseFoldDetector(s, root, tag_id, interval_s, noise_dbm_per_hz, gen, start_s)
 
 
 def strong_signal_offset_db(model: str, setting: str, min_pn0_dbhz: float = 29.0, root: Path | None = None) -> float:

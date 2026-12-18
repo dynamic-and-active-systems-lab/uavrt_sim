@@ -12,21 +12,31 @@ For each tag and each pulse it sends (models/tag_signal.PulseTrain, with the tag
    "tag_level/<tag id>", one per pulse whether or not the pulse is simulated, none when it is 0;
 4. P/N0 = received power + jitter - receiver.noise_floor_dbm_per_hz, dB-Hz;
 5. the detection model (detection.py), one detector per tag, fed every pulse in order (a pulse
-   outside the pose table as carrying no signal, P/N0 = -inf).
+   outside the pose table as carrying no signal, P/N0 = -inf);
+6. the radio link to the ground station: each report the detector sends (Report.logged) is lost
+   with probability receiver.report_loss_fraction, one uniform draw per sent report from stream
+   "report_link/<tag id>" in the order the detector sends them, none when the fraction is 0. A lost
+   report comes back with lost=True; its pulse stays in the truth log with reported False and
+   report_lost True. A lost pulse_detector fold report loses the fold's pulses with it.
 
 Random streams (INTERFACES section 8): "tag_phase" (shared, one draw per tag in the scenario's
-order), and per tag "tag_timing/<id>", "carrier_phase/<id>", "tag_level/<id>" and "detection/<id>".
+order), and per tag "tag_timing/<id>", "carrier_phase/<id>", "tag_level/<id>", "detection/<id>"
+and "report_link/<id>".
 rf_prop's fields use "shadowing" and "fast_fading".
 
 The chain runs forward in steps: step(until_s, drone) simulates every pulse that starts before
 until_s and has not been simulated yet. A replay calls it once; a drone that a search algorithm
 steers (task w5-2) calls it as the drone moves, with a drone source whose poses up to until_s are
 known. A pulse's `reported` flag is final once the detector has decided every segment holding it,
-at most two segments (about 6 pulse intervals) after the pulse.
+at most two segments (about 6 pulse intervals) after the pulse. A run folder steps the chain once
+per row of its pose table (run.py), which makes the result independent of how a live run was
+stepped: each step's batch holds at most one pulse per tag whenever rows are closer than the
+pulse interval.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from dataclasses import dataclass, field
 
@@ -69,8 +79,9 @@ class PulseRecord:
     noise_dbm_per_hz: float = math.nan
     level_jitter_db: float = 0.0
     p_over_n0_db_hz: float = -math.inf
-    reported: bool = False
-    reported_snr_db: float = math.nan
+    reported: bool = False  # in the ground station's pulse log
+    reported_snr_db: float = math.nan  # the detector's SNR, whenever it reported the pulse (lost or not)
+    report_lost: bool = False  # confirmed on the drone, lost on the radio link
 
 
 def tag_carrier_hz(tag: TagSpec) -> float:
@@ -102,7 +113,8 @@ def check_scenario(scenario: ScenarioSpec) -> None:
 class FastChain:
     """The chain for one scenario and seed. Build one per run; step it forward in time."""
 
-    def __init__(self, scenario: ScenarioSpec, link: rf_link.Link | None = None, tables_root=None, start_s: float = 0.0):
+    def __init__(self, scenario: ScenarioSpec, link: rf_link.Link | None = None, tables_root=None, start_s: float = 0.0,
+                 confirm_share: float | None = None):
         check_scenario(scenario)
         self.scenario = scenario
         self.link = link if link is not None else rf_link.Link(scenario)
@@ -122,7 +134,11 @@ class FastChain:
             model, setting = detector_setting(scenario, tag)
             self.detectors[tid] = detection.detector_for(
                 model, setting, tid, tag_signal.true_interval_s(tag.timing), self.noise_dbm_per_hz,
-                rng.stream(seed, f"detection/{tid}"), start_s, tables_root)
+                rng.stream(seed, f"detection/{tid}"), start_s, tables_root, confirm_share)
+        self.report_loss_fraction = float(scenario.receiver.report_loss_fraction)
+        if not 0.0 <= self.report_loss_fraction <= 1.0:
+            raise ValueError(f"receiver.report_loss_fraction must be in [0, 1], got {self.report_loss_fraction}")
+        self.link_rngs = {t.id: rng.stream(seed, f"report_link/{t.id}") for t in scenario.tags}
         self.records: dict[tuple[str, int], PulseRecord] = {}
         self.reports: list[detection.Report] = []
         self.now_s = float(start_s)
@@ -136,7 +152,7 @@ class FastChain:
             pulses = self.trains[tag.id].until(until_s)
             recs, reps = self._tag_pulses(tag, pulses, drone)
             new_records += recs
-            new_reports += reps
+            new_reports += self._radio_link(tag.id, reps)
         self.now_s = max(self.now_s, float(until_s))
         self._apply(new_reports)
         return new_records, new_reports
@@ -145,15 +161,33 @@ class FastChain:
         """End the run at end_s: the false reports still due."""
         out = []
         for tag in self.scenario.tags:
-            out += self.detectors[tag.id].finish(end_s)
+            out += self._radio_link(tag.id, self.detectors[tag.id].finish(end_s))
         self._apply(out)
+        return out
+
+    def _radio_link(self, tag_id: str, reports: list[detection.Report]) -> list[detection.Report]:
+        """Step 6: each sent report lost with receiver.report_loss_fraction (module docstring)."""
+        f = self.report_loss_fraction
+        if f <= 0.0 or not reports:
+            return reports
+        g = self.link_rngs[tag_id]
+        out, lost_folds = [], set()
+        for r in reports:
+            if r.logged and float(g.random()) < f:
+                r = dataclasses.replace(r, lost=True)
+                if r.pulse_index is None and not r.false:
+                    lost_folds.add(r.group_seq)
+            out.append(r)
+        if lost_folds:  # a pulse_detector fold's own pulses go with its one report
+            out = [dataclasses.replace(r, lost=True) if not r.logged and r.group_seq in lost_folds else r for r in out]
         return out
 
     def _apply(self, reports: list[detection.Report]) -> None:
         for r in reports:
             if r.pulse_index is not None:
                 rec = self.records[(r.tag_id, r.pulse_index)]
-                rec.reported = True
+                rec.reported = not r.lost
+                rec.report_lost = r.lost
                 rec.reported_snr_db = r.snr_db
         self.reports += reports
 

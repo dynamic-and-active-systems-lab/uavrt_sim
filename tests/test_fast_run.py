@@ -18,15 +18,16 @@ from uavrt_sim.fast.run import rerun, run  # noqa: E402
 
 FADING = {"enabled": True, "k_factor_db": 0, "shadowing_sigma_db": 3.6, "shadowing_corr_distance_m": 80}
 
-# INTERFACES section 7, "Truth log", then the fast simulator's four, written out here so the test
-# checks the code against the contract rather than against itself.
+# INTERFACES section 7, "Truth log", then the fast simulator's five (report_lost added by task w5-2
+# for section 13's lost reports), written out here so the test checks the code against the contract
+# rather than against itself.
 CONTRACT_COLUMNS = [
     "tag_id", "pulse_index", "emit_wall_unix_s", "emit_px4_boot_s", "emit_stream_s",
     "drone_lat_deg", "drone_lon_deg", "drone_amsl_m", "roll_deg", "pitch_deg", "yaw_deg", "pose_age_s",
     "tag_carrier_hz", "tuned_frequency_hz", "stream_offset_hz", "slant_range_m", "elevation_at_drone_deg",
     "near_loss_db", "far_loss_db", "blend_weight", "rx_gain_direct_dbi", "polarization_loss_db",
     "tag_cover_loss_db", "cable_loss_db", "shadowing_db", "fading_db", "received_power_dbm", "noise_dbm_per_hz",
-    "level_jitter_db", "p_over_n0_db_hz", "reported", "reported_snr_db",
+    "level_jitter_db", "p_over_n0_db_hz", "reported", "reported_snr_db", "report_lost",
 ]
 
 
@@ -82,7 +83,8 @@ def test_truth_log_columns_and_comments(first_run):
     assert list(rows[0].keys()) == CONTRACT_COLUMNS
     for r in rows:
         assert r["emit_px4_boot_s"] == "" and r["emit_stream_s"] == "" and r["pose_age_s"] == "0.0"
-        assert (r["reported_snr_db"] == "") == (r["reported"] == "0")
+        assert (r["reported_snr_db"] == "") == (r["reported"] == "0" and r["report_lost"] == "0")
+        assert not (r["reported"] == "1" and r["report_lost"] == "1")
     meta = json.loads((first_run.out_dir / "run.json").read_text())
     c = meta["counts"]["all"]
     assert c["simulated"] == len(rows)
