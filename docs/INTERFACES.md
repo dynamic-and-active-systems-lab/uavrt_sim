@@ -77,6 +77,7 @@ and also checks the parts of rf_prop that uavrt_sim relies on.
 | `models/tag_signal.py` | task w3-1 | done: pulse times, envelope, the tag's IQ and receiver noise as IQ, shared with the fast simulator; signatures below |
 | `sitl/` | task w3-1 | done: the SITL injector (section 7, "HF+ IQ stream", "Truth log", "Detection events") |
 | `cli.py` | coordinator | done: `uavrt-sim`, rf_prop's commands with UAV-RT's scenario loader |
+| `fast/` | task w5-1 (replay, detection, logs), then w5-2 (drone model, algorithm interface, batch runner) | contract written (section 13); not built |
 
 The propagation modules (geometry, terrain, two-ray, terrain model, antennas, blend, cover, rng,
 link), maps, the signal file format and the viewer moved to rf_prop with their history; import
@@ -222,9 +223,14 @@ Then one header row and these columns, in order:
 | `tag_carrier_hz`, `tuned_frequency_hz`, `stream_offset_hz` | true carrier, tuning in effect, and their difference |
 | `slant_range_m`, `elevation_at_drone_deg` | from `LinkResult` |
 | `near_loss_db`, `far_loss_db`, `blend_weight`, `rx_gain_direct_dbi`, `polarization_loss_db`, `tag_cover_loss_db`, `cable_loss_db` | from `LinkResult` |
-| `shadowing_db`, `fading_db` | 0 until phase 3 defines them |
-| `received_power_dbm` | at the receiver input, after shadowing and fading |
+| `shadowing_db`, `fading_db` | rf_prop's (its contract, section 13); 0 when the scenario's fading is off |
+| `received_power_dbm` | at the receiver input, after shadowing and fading, before the pulse's level jitter |
 | `noise_dbm_per_hz` | the noise density put into the samples |
+
+The fast simulator adds, after these, `level_jitter_db` (this pulse's draw, section 13),
+`p_over_n0_db_hz` (the pulse's power over the noise density, with the jitter), `reported` (1 if
+the detection model reported it, else 0) and `reported_snr_db` (empty if not reported). The SITL
+injector leaves them out; readers find columns by name.
 
 ### Detection events (SITL injector)
 
@@ -237,7 +243,8 @@ documents in its report.
 ### Pulse logs
 
 Output pulse logs use TagTracker's CSV format exactly, as described in the hub's
-`docs/SOFTWARE_CONTEXT.md` section 9, so existing tools read them. Not needed in wave 1.
+`docs/SOFTWARE_CONTEXT.md` section 9, so existing tools read them. Section 13 says how the fast
+simulator fills each column.
 
 ## 8. Random numbers
 
@@ -251,10 +258,15 @@ Every random draw comes from `rng.stream(seed, name)` with the scenario's seed. 
 | `tag_timing` | Per-pulse jitter, drift, rate switching |
 | `tag_phase` | Each tag's random starting point in its cycle |
 | `carrier_phase` | Each pulse's carrier phase |
+| `tag_level` | Each pulse's level jitter (section 13) |
+| `detection` | The fast simulator's detection model: group phases, found or not, reported-SNR errors, false reports |
+| `drone` | The fast simulator's drone model, if it draws anything (w5-2) |
 
-`noise`, `shadowing` and `fast_fading` are reserved by rf_prop for its fading phase. Add a name
-here before using it. A stream is shared by all tags; components that need one draw
-per tag take them in the scenario's tag order.
+`shadowing` and `fast_fading` are rf_prop's (its section 13). Add a name here before using it.
+Per-tag, per-pulse draws in the fast simulator use one stream per tag, named
+`"<name>/<tag id>"` (`tag_timing/kiwi-1`), so adding a tag never changes another tag's
+draws (gap 9). Draws made once per tag (`tag_phase`) still come from the shared stream in the
+scenario's tag order.
 
 ## 9. Known gaps in this contract
 
@@ -275,11 +287,13 @@ These are open. A task that runs into one says so in its report rather than deci
    start of the segment it searched, up to one pulse interval before the pulse. Not checked on
    hardware. Comparisons of simulated and real pulse logs, and the tag estimator, must allow
    for both; the truth log's own times are exact.
-9. **Random streams for several tags.** With one tag the per-pulse draws (`tag_timing`,
-   `carrier_phase`) come in pulse order. How several tags share those streams is not defined;
-   the fast simulator needs it decided first.
-10. **A take-off point.** The SITL run sets PX4's home to the site's reference point (at
-    Graythwaite, the take-off point). A site with several launch points needs a scenario key.
+9. **Random streams for several tags.** Decided 2026-12-18 for the fast simulator: one stream
+   per tag for per-pulse draws (section 8). The SITL injector still uses the shared streams with
+   one tag; it moves to the per-tag names the next time a task changes `sitl/`, and says that its
+   draws change. Closed for the fast simulator.
+10. **A take-off point.** Decided 2026-12-18: the scenario key `takeoff: {lat_deg, lon_deg}`,
+    default the site's reference point. The SITL run still sets PX4's home to the site's
+    reference point; using `takeoff` there is for the next task that changes `sitl/`.
 11. **The frequency the detector reports** is the tag's channel center plus its measured offset
     (`CommandHandler.cpp:185`), not the radio center. They were equal in every run so far; a
     ground station that sets them differently would shift reported frequencies by the difference.
@@ -303,14 +317,103 @@ other package: ask first.
 ## 12. rf_prop
 
 uavrt_sim depends on rf_prop through `pyproject.toml`, pinned to a release tag or a commit on
-rf_prop's `main` (now the tag `v0.1.0`, commit 86a22de). Rules:
+rf_prop's `main` (now the tag `v0.4.0`). rf_prop has its own coordinator since 2026-12-18. Rules:
 
-- **Only the coordinator changes the pin,** in a pull request that runs this repository's tests
-  and reruns the validation report (`validation/cumbria/report/build_report.py --rerun`) and
-  says whether any prediction changed, by how much and why.
-- **A change uavrt_sim needs in rf_prop** goes to rf_prop as its own pull request first; a task
-  here says so under "For the coordinator".
+- **Only the coordinator changes the pin,** after running this repository's tests and rerunning
+  the validation report (`validation/cumbria/report/build_report.py --rerun`), saying whether any
+  prediction changed, by how much and why.
+- **A change uavrt_sim needs in rf_prop** goes to rf_prop's coordinator first, through Michael, as
+  a self-contained note; a task here says so under "For the coordinator".
 - **Working on both at once:** `pip install -e ~/Developer/rf_prop` after installing uavrt_sim
   uses a local checkout instead of the pin. Say so in a report if results depend on it.
 - **Access:** rf_prop is public, so pip installs it from GitHub with no credentials, on the Mac,
   in the VM and in the tests on GitHub.
+
+## 13. The fast simulator
+
+Added 2026-12-18 (DESIGN.md section 5). It turns a scenario and a drone's path into the pulses the
+drone would have heard, with no flight controller, radio or detector, writing a truth log and a
+TagTracker pulse log. It lives in `uavrt_sim/fast/` and imports rf_prop and `models/`; it has no
+copy of any model.
+
+### The chain, per pulse
+
+For each tag and each pulse it sends (`models/tag_signal.PulseTrain`, with the tag's `timing`):
+
+1. **The drone's pose at the pulse's start**, from the drone source (below).
+2. **The link:** `rf_prop.link.Link(scenario).faded_power(tag, drone, attitude)` gives
+   `received_power_dbm` with shadowing and fading from the scenario's `fading` section (off: both
+   0). The same `Link` serves the whole run.
+3. **The pulse's level jitter:** a normal draw in dB with standard deviation
+   `pulse.level_jitter_db`, from stream `tag_level/<tag id>`, added to the received power. It
+   stands for what the tag and its antenna do from pulse to pulse (task w4-2, item 4: about 1.4 dB
+   at Cumbria). It is not drawn when the standard deviation is 0.
+4. **P/N0** in dB-Hz: the pulse's power with the jitter, minus `receiver.noise_floor_dbm_per_hz`.
+5. **The detection model** (below) decides which pulses are reported and with what SNR.
+
+Fitted values the scenario should use for Cumbria (not defaults; a scenario sets them): w4-1's
+`fading` block (`validation/cumbria/fading_fit/fading.yaml`, which already assumes 1.7 dB of
+pulse-to-pulse scatter on top of fading) and `level_jitter_db: 1.4`; the detection model supplies
+the other 1.0 dB (w4-2's report, "For the coordinator" item 2). Do not add a further 1.7 dB.
+
+### The detection model (`fast/detection.py`)
+
+Measured, not guessed: the tables are those of task w4-2 in `validation/detection/<model>/`, read
+at run time, never copied into code. The scenario chooses with `receiver.detector: {model,
+setting}`; `setting` names a folder there (for example `uavrt_detection/cumbria_tag_a`); an unknown
+one is an error that lists the folders. A tag may name its own `detector_setting` (one detector
+runs per tag, and the Cumbria settings differ by the tag's frequency offset). How each detector's groups work is in w4-2's report, "For
+the coordinator" item 1, and in `validation/detection/<model>/README.md`, which are the
+specification:
+
+- **uavrt_detection** decides on segments of three pulse intervals; a segment is found with the
+  measured chance at the linear mean of its pulses' P/N0, by mode (search after a miss, otherwise
+  the other rows), and a found segment is confirmed if the one before was found; a confirmed
+  segment reports its pulses, none twice.
+- **pulse_detector** decides once per fold of K pulse intervals; one report per fold, stamped
+  with the fold's start.
+- **Reported SNR** = P/N0 minus the setting's offset (by pulse width, from `reported.csv`) plus a
+  normal error with the measured spread at that level. **False reports** come at the measured
+  rate, as a Poisson process.
+- All its draws come from stream `detection`, in time order. The detector is configured with the
+  tag's true interval and width; testing a wrong operator setting (DESIGN.md decision 5) is later.
+
+A per-pulse curve alone is not the model: the grouping is what makes faded pulses come out right
+(w4-2, item 3).
+
+### The drone
+
+Two sources, one interface (`pose_at(t_s) -> (GeoPoint of the drone, Attitude)`):
+
+- **Replay** (task w5-1): a pose table, CSV with `#` comment lines (`start_utc`, `source`), then
+  `time_s, drone_lat_deg, drone_lon_deg, drone_amsl_m, roll_deg, pitch_deg, yaw_deg`, `time_s` from
+  the start. Interpolated linearly between rows (yaw on the circle); a pulse outside the table's
+  time span is not simulated and the run says how many. For real flights, heights follow gap 3.
+- **Kinematic** (task w5-2): a waypoint follower with speed, acceleration and climb limits that a
+  search algorithm commands one step at a time. Its interface is defined with w5-2.
+
+### Outputs of one run
+
+A run folder (default `data_dir()/runs/<scenario name>/<UTC time>/`, or one given) holding:
+
+- copies of the scenario and site files and the pose table, and `run.json`: tool `fast`, seed,
+  code version, rf_prop version, detector model and setting, the tag id map (below), counts
+  (pulses sent, reported, out of the pose table, false reports);
+- `truth.csv`: section 7's truth log with `tool` `fast`, `emit_px4_boot_s` and `emit_stream_s`
+  empty, `pose_age_s` 0, `emit_wall_unix_s` = the pose table's `start_utc` plus the pulse's time,
+  and the fast simulator's added columns;
+- `Pulse-<start time>.csv`: TagTracker's 20-column pulse log (section 7, "Pulse logs"), confirmed
+  pulses only, in time order, false reports included. TagTracker's `tag_id` is a number: tags are
+  numbered 1, 2, ... in the scenario's order unless the task finds a better rule, and `run.json`
+  records the map. `altitude_rel` inverts gap 3, so reading the log back gives the same heights.
+  Where the model has no value for a column (`stft_score`, say), the task chooses one that the
+  hub's readers accept and says which. No rotation records.
+
+A run is reproducible from its folder alone: the same folder and code give the same files, byte
+for byte except the creation time.
+
+### What stays out
+
+The SITL injector, rotations, the directional antenna, a wrong operator setting, receiver clock
+lag (gap 8: the truth log's times are exact and the pulse log's are the pulse's start), and any
+change to the link or fading, which are rf_prop's.

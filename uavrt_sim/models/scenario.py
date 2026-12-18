@@ -3,8 +3,11 @@
 A UAV-RT scenario is an rf_prop scenario (docs/INTERFACES.md, "Scenario and site files", and
 rf_prop's own contract) with three differences, kept so existing files and code work unchanged:
 
-- the transmitters are called `tags`, and each may carry `pulse` and `timing`;
-- the receiver may carry `tuned_frequency_hz` (for the SITL injector);
+- the transmitters are called `tags`, and each may carry `pulse`, `timing` and
+  `detector_setting`;
+- the receiver may carry `tuned_frequency_hz` (for the SITL injector) and `detector` (for the
+  fast simulator);
+- the scenario may give a `takeoff` point (for heights above take-off in pulse logs);
 - the antenna's drop below the drone is `height_below_drone_m`.
 
 load_scenario takes those keys out, passes the rest to rf_prop.scenario.scenario_from_dict, and
@@ -54,11 +57,15 @@ class PulseSpec:
     rise_s: the length of each raised-cosine edge, inside width_s; 0 for a rectangular pulse.
     frequency_offset_hz: the tag's true carrier minus its stamped frequency (TagSpec.frequency_hz),
       the error in the tag's crystal.
+    level_jitter_db: the standard deviation of each pulse's power about the link's value, drawn
+      independently per pulse, normal in dB (random stream "tag_level/<tag id>"; INTERFACES
+      section 13). 0 for none. Task w4-2 put it at about 1.4 dB for the Cumbria tags.
     """
 
     width_s: float
     rise_s: float = 0.0
     frequency_offset_hz: float = 0.0
+    level_jitter_db: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -88,6 +95,31 @@ class TagSpec(_core.TransmitterSpec):
 
     pulse: PulseSpec | None = None
     timing: TimingSpec | None = None
+    detector_setting: str | None = None  # this tag's detector setting, overriding receiver.detector.setting
+
+
+@dataclass(frozen=True)
+class DetectorSpec:
+    """Which measured detection model the fast simulator uses (INTERFACES section 13).
+
+    model: the detector, "uavrt_detection" or "pulse_detector".
+    setting: a measured setting of it, the name of a folder in validation/detection/<model>/
+      (for example "cumbria_tag_a"). Checked by the fast simulator, not here.
+    """
+
+    model: str
+    setting: str
+
+
+DETECTOR_MODELS = ("uavrt_detection", "pulse_detector")
+
+
+@dataclass(frozen=True)
+class TakeoffSpec:
+    """Where the drone takes off: the origin of heights above take-off (INTERFACES section 9, gap 3)."""
+
+    lat_deg: float
+    lon_deg: float
 
 
 @dataclass(frozen=True)
@@ -97,14 +129,22 @@ class ReceiverSpec(_core.ReceiverSpec):
     tuned_frequency_hz: the frequency the receiver is tuned to, used by the SITL injector only
       when it has not seen the operator's start of detection (INTERFACES section 7, "HF+ IQ
       stream"). None means the first tag's stamped frequency, which is how the operator tunes.
+    detector: the detection model for the fast simulator; None where a scenario does not simulate
+      detection.
     """
 
     tuned_frequency_hz: float | None = None
+    detector: DetectorSpec | None = None
 
 
 @dataclass(frozen=True)
 class ScenarioSpec(_core.ScenarioSpec):
-    """A UAV-RT scenario: rf_prop's, with TagSpec transmitters and a ReceiverSpec with tuning."""
+    """A UAV-RT scenario: rf_prop's, with TagSpec transmitters and a ReceiverSpec with tuning.
+
+    takeoff: the take-off point; None means the site's reference point.
+    """
+
+    takeoff: TakeoffSpec | None = None
 
     @property
     def tags(self) -> tuple[TagSpec, ...]:
@@ -138,14 +178,17 @@ def _take(d: Any, where: str, required: tuple[str, ...], optional: tuple[str, ..
 def _pulse(d: Any, where: str) -> PulseSpec | None:
     if d is None:
         return None
-    _take(d, where, ("width_s",), ("rise_s", "frequency_offset_hz"))
+    _take(d, where, ("width_s",), ("rise_s", "frequency_offset_hz", "level_jitter_db"))
     width = _num(d, "width_s", where)
     rise = _num(d, "rise_s", where) if "rise_s" in d else 0.0
     if width <= 0:
         raise ScenarioError(f"{where}.width_s: must be > 0")
     if not (0 <= 2 * rise <= width):
         raise ScenarioError(f"{where}.rise_s: must be >= 0 and at most half of width_s")
-    return PulseSpec(width, rise, _num(d, "frequency_offset_hz", where) if "frequency_offset_hz" in d else 0.0)
+    jitter = _num(d, "level_jitter_db", where) if "level_jitter_db" in d else 0.0
+    if not jitter >= 0:
+        raise ScenarioError(f"{where}.level_jitter_db: must be >= 0")
+    return PulseSpec(width, rise, _num(d, "frequency_offset_hz", where) if "frequency_offset_hz" in d else 0.0, jitter)
 
 
 def _timing(d: Any, where: str) -> TimingSpec | None:
@@ -183,7 +226,12 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
     if not isinstance(raw, dict):
         raise ScenarioError(f"{w}: top level must be a mapping")
     d = copy.deepcopy(raw)
-    _take(d, w, ("name", "seed", "site", "tags", "receiver"), ("propagation", "fading"))
+    _take(d, w, ("name", "seed", "site", "tags", "receiver"), ("propagation", "fading", "takeoff"))
+    takeoff = None
+    if d.get("takeoff") is not None:
+        t = _take(d["takeoff"], f"{w}.takeoff", ("lat_deg", "lon_deg"))
+        takeoff = TakeoffSpec(_num(t, "lat_deg", f"{w}.takeoff"), _num(t, "lon_deg", f"{w}.takeoff"))
+    d.pop("takeoff", None)
     if not isinstance(d["tags"], list) or not d["tags"]:
         raise ScenarioError(f"{w}.tags: must be a non-empty list")
     extras = []
@@ -191,14 +239,26 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
         where = f"{w}.tags[{i}]"
         if not isinstance(t, dict):
             raise ScenarioError(f"{where}: expected a mapping, got {type(t).__name__}")
-        extras.append((_pulse(t.pop("pulse", None), f"{where}.pulse"), _timing(t.pop("timing", None), f"{where}.timing")))
+        ds = t.pop("detector_setting", None)
+        if ds is not None and (not isinstance(ds, str) or not ds):
+            raise ScenarioError(f"{where}.detector_setting: a setting's folder name")
+        extras.append((_pulse(t.pop("pulse", None), f"{where}.pulse"), _timing(t.pop("timing", None), f"{where}.timing"), ds))
     d["transmitters"] = d.pop("tags")
     r = d["receiver"]
     tuned = None
+    detector = None
     if isinstance(r, dict):
         if r.get("tuned_frequency_hz") is not None:
             tuned = _num(r, "tuned_frequency_hz", f"{w}.receiver")
         r.pop("tuned_frequency_hz", None)
+        if r.get("detector") is not None:
+            dd = _take(r["detector"], f"{w}.receiver.detector", ("model", "setting"))
+            if dd["model"] not in DETECTOR_MODELS:
+                raise ScenarioError(f"{w}.receiver.detector.model: one of {list(DETECTOR_MODELS)}, got {dd['model']!r}")
+            if not isinstance(dd["setting"], str) or not dd["setting"]:
+                raise ScenarioError(f"{w}.receiver.detector.setting: a setting's folder name")
+            detector = DetectorSpec(dd["model"], dd["setting"])
+        r.pop("detector", None)
         a = r.get("antenna")
         if isinstance(a, dict):
             if "height_below_platform_m" in a:
@@ -213,8 +273,8 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
         msg = str(e).replace(".transmitters", ".tags").replace("transmitters:", "tags:")
         msg = msg.replace("height_below_platform_m", "height_below_drone_m")
         raise ScenarioError(msg) from e
-    tags = tuple(TagSpec(**_shallow(t), pulse=p, timing=tm) for t, (p, tm) in zip(core.transmitters, extras))
-    receiver = ReceiverSpec(**_shallow(core.receiver), tuned_frequency_hz=tuned)
+    tags = tuple(TagSpec(**_shallow(t), pulse=p, timing=tm, detector_setting=ds) for t, (p, tm, ds) in zip(core.transmitters, extras))
+    receiver = ReceiverSpec(**_shallow(core.receiver), tuned_frequency_hz=tuned, detector=detector)
     out = _shallow(core)
-    out.update(transmitters=tags, receiver=receiver)
+    out.update(transmitters=tags, receiver=receiver, takeoff=takeoff)
     return ScenarioSpec(**out)

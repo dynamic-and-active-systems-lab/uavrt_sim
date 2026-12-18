@@ -117,3 +117,38 @@ def test_pulse_timing_and_tuning_load(tmp_path):
         p.write_text(yaml.safe_dump(e))
         with pytest.raises(ScenarioError, match=match):
             load_scenario(p)
+
+
+def test_fast_simulator_keys_load(tmp_path):
+    """INTERFACES section 13: pulse.level_jitter_db, receiver.detector and takeoff (coordinator, 2026-12-18)."""
+    import yaml
+
+    s = load_scenario(ROOT / "scenarios" / "example-ponui.yaml")
+    assert s.tags[0].pulse.level_jitter_db == 0.0 and s.receiver.detector is None and s.takeoff is None
+
+    d = yaml.safe_load((ROOT / "scenarios" / "example-ponui.yaml").read_text())
+    d["site"] = str(ROOT / "sites" / "ponui" / "site.yaml")
+    d["tags"][0]["pulse"]["level_jitter_db"] = 1.4
+    d["receiver"]["detector"] = {"model": "uavrt_detection", "setting": "cumbria_tag_a"}
+    d["takeoff"] = {"lat_deg": -36.88, "lon_deg": 175.18}
+    d["tags"][0]["detector_setting"] = "cumbria_tag_b"
+    p = tmp_path / "f.yaml"
+    p.write_text(yaml.safe_dump(d))
+    s = load_scenario(p)
+    assert s.tags[0].pulse.level_jitter_db == 1.4
+    assert (s.receiver.detector.model, s.receiver.detector.setting) == ("uavrt_detection", "cumbria_tag_a")
+    assert (s.takeoff.lat_deg, s.takeoff.lon_deg) == (-36.88, 175.18)
+    assert s.tags[0].detector_setting == "cumbria_tag_b"
+
+    for change, match in [
+        (lambda d: d["tags"][0]["pulse"].update(level_jitter_db=-1), "level_jitter_db"),
+        (lambda d: d["receiver"]["detector"].update(model="matlab"), "detector.model"),
+        (lambda d: d["receiver"]["detector"].pop("setting"), "setting"),
+        (lambda d: d["takeoff"].update(alt_m=3), "alt_m"),
+        (lambda d: d["tags"][0].update(detector_setting=""), "detector_setting"),
+    ]:
+        e = yaml.safe_load(yaml.safe_dump(d))
+        change(e)
+        p.write_text(yaml.safe_dump(e))
+        with pytest.raises(ScenarioError, match=match):
+            load_scenario(p)
