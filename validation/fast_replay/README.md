@@ -67,7 +67,7 @@ python -m uavrt_sim.fast --rerun /tmp/run --out /tmp/run-again
   survey pulses with rf_prop 0.4.0.
 - **Noise floor**, one per flight: the median `noise_dbm_per_hz` of the flight's heard pulses, both
   tags (10 log10(noise_psd) - 59.81, the Airspy Mini's calibration). A scenario has one noise floor;
-  the tags' own medians differ from it by -2.66 to +1.18 dB (`inputs.csv`), tag A lower on every
+  the tags' own medians differ from it by -2.66 to +0.85 dB (`inputs.csv`), tag A lower on every
   flight, being at the channel's edge (w4-2, item 6).
 
 ## Limits of this comparison
