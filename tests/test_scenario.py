@@ -133,6 +133,7 @@ def test_fast_simulator_keys_load(tmp_path):
     d["receiver"]["report_loss_fraction"] = 0.0016
     d["takeoff"] = {"lat_deg": -36.88, "lon_deg": 175.18}
     d["tags"][0]["detector_setting"] = "cumbria_tag_b"
+    d["tags"][0]["direction"] = {"peak_to_peak_db": 10, "above_elevation_deg": 60}
     p = tmp_path / "f.yaml"
     p.write_text(yaml.safe_dump(d))
     s = load_scenario(p)
@@ -140,6 +141,8 @@ def test_fast_simulator_keys_load(tmp_path):
     assert (s.receiver.detector.model, s.receiver.detector.setting) == ("uavrt_detection", "cumbria_tag_a")
     assert (s.takeoff.lat_deg, s.takeoff.lon_deg) == (-36.88, 175.18)
     assert s.tags[0].detector_setting == "cumbria_tag_b"
+    assert (s.tags[0].direction.peak_to_peak_db, s.tags[0].direction.above_elevation_deg) == (10.0, 60.0)
+    assert load_scenario(ROOT / "scenarios" / "example-ponui.yaml").tags[0].direction is None
     assert s.receiver.report_loss_fraction == 0.0016
 
     for change, match in [
@@ -149,6 +152,9 @@ def test_fast_simulator_keys_load(tmp_path):
         (lambda d: d["takeoff"].update(alt_m=3), "alt_m"),
         (lambda d: d["receiver"].update(report_loss_fraction=1.0), "report_loss_fraction"),
         (lambda d: d["tags"][0].update(detector_setting=""), "detector_setting"),
+        (lambda d: d["tags"][0]["direction"].update(peak_to_peak_db=-1), "peak_to_peak_db"),
+        (lambda d: d["tags"][0]["direction"].update(above_elevation_deg=90), "above_elevation_deg"),
+        (lambda d: d["tags"][0]["direction"].update(shape="cos"), "shape"),
     ]:
         e = yaml.safe_load(yaml.safe_dump(d))
         change(e)

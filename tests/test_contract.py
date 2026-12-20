@@ -100,7 +100,8 @@ def test_tag_layer_on_rf_prop():
     assert issubclass(scenario.TagSpec, core.TransmitterSpec)
     assert issubclass(scenario.ReceiverSpec, core.ReceiverSpec)
     assert issubclass(scenario.ScenarioSpec, core.ScenarioSpec)
-    assert list(scenario.TagSpec.__dataclass_fields__)[-3:] == ["pulse", "timing", "detector_setting"]
+    assert list(scenario.TagSpec.__dataclass_fields__)[-4:] == ["pulse", "timing", "detector_setting", "direction"]
+    assert list(scenario.DirectionSpec.__dataclass_fields__) == ["peak_to_peak_db", "above_elevation_deg"]
     assert list(scenario.ReceiverSpec.__dataclass_fields__)[-3:] == ["tuned_frequency_hz", "detector", "report_loss_fraction"]
     assert list(scenario.PulseSpec.__dataclass_fields__) == ["width_s", "rise_s", "frequency_offset_hz", "level_jitter_db"]
     assert list(scenario.DetectorSpec.__dataclass_fields__) == ["model", "setting"]

@@ -3,7 +3,7 @@
 A UAV-RT scenario is an rf_prop scenario (docs/INTERFACES.md, "Scenario and site files", and
 rf_prop's own contract) with three differences, kept so existing files and code work unchanged:
 
-- the transmitters are called `tags`, and each may carry `pulse`, `timing` and
+- the transmitters are called `tags`, and each may carry `pulse`, `timing`, `direction` and
   `detector_setting`;
 - the receiver may carry `tuned_frequency_hz` (for the SITL injector) and `detector` (for the
   fast simulator);
@@ -85,6 +85,20 @@ class TimingSpec:
 
 
 @dataclass(frozen=True)
+class DirectionSpec:
+    """A tag's own direction-dependent loss, random per tag (INTERFACES section 13, "The tag's direction
+    term"; asked for by rf_prop's coordinator on 2026-12-19 after its task rp2-1).
+
+    peak_to_peak_db: the term's range over azimuth from the tag, exactly, for every tag.
+    above_elevation_deg: the term applies only where the drone is at least this many degrees above the
+      tag's horizon; 0 applies it everywhere. Cumbria tag B's was 60 (rp2-1, step 5).
+    """
+
+    peak_to_peak_db: float
+    above_elevation_deg: float = 0.0
+
+
+@dataclass(frozen=True)
 class TagSpec(_core.TransmitterSpec):
     """One tag as it really is (the truth), not as the operator configured it.
 
@@ -96,6 +110,7 @@ class TagSpec(_core.TransmitterSpec):
     pulse: PulseSpec | None = None
     timing: TimingSpec | None = None
     detector_setting: str | None = None  # this tag's detector setting, overriding receiver.detector.setting
+    direction: DirectionSpec | None = None  # the tag's own direction-dependent loss; None for none
 
 
 @dataclass(frozen=True)
@@ -243,10 +258,20 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
         where = f"{w}.tags[{i}]"
         if not isinstance(t, dict):
             raise ScenarioError(f"{where}: expected a mapping, got {type(t).__name__}")
+        dr = t.pop("direction", None)
+        if dr is not None:
+            dd = _take(dr, f"{where}.direction", ("peak_to_peak_db",), ("above_elevation_deg",))
+            ptp = _num(dd, "peak_to_peak_db", f"{where}.direction")
+            el = _num(dd, "above_elevation_deg", f"{where}.direction") if "above_elevation_deg" in dd else 0.0
+            if not ptp >= 0:
+                raise ScenarioError(f"{where}.direction.peak_to_peak_db: must be >= 0")
+            if not 0 <= el < 90:
+                raise ScenarioError(f"{where}.direction.above_elevation_deg: must be >= 0 and < 90")
+            dr = DirectionSpec(ptp, el)
         ds = t.pop("detector_setting", None)
         if ds is not None and (not isinstance(ds, str) or not ds):
             raise ScenarioError(f"{where}.detector_setting: a setting's folder name")
-        extras.append((_pulse(t.pop("pulse", None), f"{where}.pulse"), _timing(t.pop("timing", None), f"{where}.timing"), ds))
+        extras.append((_pulse(t.pop("pulse", None), f"{where}.pulse"), _timing(t.pop("timing", None), f"{where}.timing"), ds, dr))
     d["transmitters"] = d.pop("tags")
     r = d["receiver"]
     tuned = None
@@ -285,7 +310,8 @@ def load_scenario(path: str | Path) -> ScenarioSpec:
         msg = str(e).replace(".transmitters", ".tags").replace("transmitters:", "tags:")
         msg = msg.replace("height_below_platform_m", "height_below_drone_m")
         raise ScenarioError(msg) from e
-    tags = tuple(TagSpec(**_shallow(t), pulse=p, timing=tm, detector_setting=ds) for t, (p, tm, ds) in zip(core.transmitters, extras))
+    tags = tuple(TagSpec(**_shallow(t), pulse=p, timing=tm, detector_setting=ds, direction=dr)
+                 for t, (p, tm, ds, dr) in zip(core.transmitters, extras))
     receiver = ReceiverSpec(**_shallow(core.receiver), tuned_frequency_hz=tuned, detector=detector,
                             report_loss_fraction=loss)
     out = _shallow(core)

@@ -228,7 +228,8 @@ Then one header row and these columns, in order:
 | `received_power_dbm` | at the receiver input, after shadowing and fading, before the pulse's level jitter |
 | `noise_dbm_per_hz` | the noise density put into the samples |
 
-The fast simulator adds, after these, `level_jitter_db` (this pulse's draw, section 13),
+The fast simulator adds, after these, `direction_db` (the tag's direction term, section 13; 0 without
+one), `level_jitter_db` (this pulse's draw, section 13),
 `p_over_n0_db_hz` (the pulse's power over the noise density, with the jitter), `reported` (1 if
 it reached the ground station's log, else 0), `reported_snr_db` (the detector's SNR when it was
 reported or lost; empty otherwise) and `report_lost` (1 if the detector sent it and the radio link
@@ -264,6 +265,7 @@ Every random draw comes from `rng.stream(seed, name)` with the scenario's seed. 
 | `tag_level` | Each pulse's level jitter (section 13) |
 | `detection/<tag id>` | The fast simulator's detection model, per tag: group phases, found or not, confirmed or not, reported-SNR errors, false reports |
 | `report_link/<tag id>` | Which reports are lost on the radio link to the ground station (section 13) |
+| `tag_direction/<tag id>` | The shape of the tag's direction term, drawn once per tag (section 13) |
 | `drone` | The fast simulator's drone model, if it draws anything (w5-2) |
 
 `shadowing` and `fast_fading` are rf_prop's (its section 13). Add a name here before using it.
@@ -359,17 +361,58 @@ For each tag and each pulse it sends (`models/tag_signal.PulseTrain`, with the t
 2. **The link:** `rf_prop.link.Link(scenario).faded_power(tag, drone, attitude)` gives
    `received_power_dbm` with shadowing and fading from the scenario's `fading` section (off: both
    0). The same `Link` serves the whole run.
-3. **The pulse's level jitter:** a normal draw in dB with standard deviation
+3. **The tag's direction term** (below), when the tag has one, added to the received power.
+4. **The pulse's level jitter:** a normal draw in dB with standard deviation
    `pulse.level_jitter_db`, from stream `tag_level/<tag id>`, added to the received power. It
    stands for what the tag and its antenna do from pulse to pulse (task w4-2, item 4: about 1.4 dB
    at Cumbria). It is not drawn when the standard deviation is 0.
-4. **P/N0** in dB-Hz: the pulse's power with the jitter, minus `receiver.noise_floor_dbm_per_hz`.
-5. **The detection model** (below) decides which pulses are reported and with what SNR.
+5. **P/N0** in dB-Hz: the pulse's power with the direction term and the jitter, minus `receiver.noise_floor_dbm_per_hz`.
+6. **The detection model** (below) decides which pulses are reported and with what SNR.
 
 Fitted values the scenario should use for Cumbria (not defaults; a scenario sets them): w4-1's
 `fading` block (`validation/cumbria/fading_fit/fading.yaml`, which already assumes 1.7 dB of
 pulse-to-pulse scatter on top of fading) and `level_jitter_db: 1.4`; the detection model supplies
 the other 1.0 dB (w4-2's report, "For the coordinator" item 2). Do not add a further 1.7 dB.
+
+### Where the results can be trusted
+
+rf_prop's contract (section 9, gap 8, recorded 2026-12-18) validates its model to 500 m of ground
+distance from the tag: there the median matches the field to about 2 dB with the drone 30 to 120 m
+up. Beyond 500 m it predicts too little signal (9 to 10 dB for Cumbria tag A at 0.5 to 1 km, more
+at 2 km) and falls off too steeply, though the direction of increasing signal is right. So in the
+fast simulator, beyond 500 m:
+
+- path planning, which needs only the direction toward stronger signal, can be tested;
+- pulses heard, detection ranges, and any estimate of range or tag power are **pessimistic and
+  unvalidated**, and a report or result that uses them says so.
+
+To bracket a far-range result, run the same scenario a second time with `propagation.blend_start_m`
+and `blend_end_m` set beyond the site (thousands of meters): rf_prop then uses two-ray alone, which
+was within about 3 dB for tag A at 0.5 to 1 km but has no terrain. The two runs bound the answer;
+neither is validated. rf_prop's coordinator will say before the far model changes.
+
+### The tag's direction term
+
+A tag's own direction-dependent loss: its antenna's orientation and what lies next to it, which
+the link model does not see. Cumbria tag B showed about 10 dB, repeating from flight to flight, at
+elevations above 60 degrees (rf_prop task rp2-1, step 5), and rf_prop's coordinator asked
+(2026-12-19) that the simulated tags carry one. Scenario key `direction: {peak_to_peak_db,
+above_elevation_deg}` on a tag (default: none):
+
+- In dB, a function of the azimuth from the tag to the drone:
+  `a1 cos(az - phi1) + a2 cos(2 (az - phi2))`, with phi1 and phi2 uniform on 0 to 360 degrees and
+  `a2 / a1` uniform on 0 to 1, drawn once per tag from stream `tag_direction/<tag id>`, then scaled
+  so that its range over azimuth is exactly `peak_to_peak_db` and shifted so that its median over
+  azimuth is 0 (the per-tag offsets of the validation stay valid).
+- It applies where the drone's elevation above the tag's horizon is at least
+  `above_elevation_deg`, and is 0 below (0 applies it everywhere).
+- It is added to the received power before the level jitter, logged in the truth log as
+  `direction_db`, and is the same for every pulse from the same direction (no time variation).
+- It is a gain: positive means stronger signal (unlike the contract's losses, which are positive
+  when the signal is weaker).
+
+Not known: how the term varies between tags. Tag A showed no term the data could fit (too few
+directions). Sweep `peak_to_peak_db` (0 to about 10 dB) rather than choosing one value.
 
 ### The detection model (`fast/detection.py`)
 
