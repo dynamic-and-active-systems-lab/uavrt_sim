@@ -1,0 +1,55 @@
+The far-range bracket (task w5-3): the Cumbria replay with rf_prop's default blend and with two-ray alone,
+against the field, by horizontal distance from the tag. Written by validation/fast_replay/replay.py.
+Neither model is validated beyond 500 m (INTERFACES section 13); between them they bound the answer there.
+Fitted variant. Simulated: median over 50 seeds [5%, 95%]. 'field': where the real value falls against
+the two sets' 5 to 95% ranges (inside their span, below both or above both).
+
+1. Pulses heard: real | blend | two-ray, of sent
+  200ft       A     0-500 m    430 |   426 [ 407,  436] |   430 [ 420,  437] of   442   inside
+  200ft       A  500-1000 m     54 |    54 [  40,   55] |    53 [  33,   55] of    54   inside
+  200ft       B     0-500 m    495 |   494 [ 492,  496] |   494 [ 491,  496] of   496   inside
+  300ft       A     0-500 m    481 |   462 [ 444,  479] |   456 [ 448,  478] of   485   above both
+  300ft       A  500-1000 m     54 |    54 [  45,   55] |    54 [  47,   55] of    54   inside
+  300ft       B     0-500 m    536 |   538 [ 533,  540] |   538 [ 531,  540] of   540   inside
+  400ft       A     0-500 m    489 |   475 [ 470,  484] |   474 [ 470,  484] of   489   above both
+  400ft       A  500-1000 m     54 |    54 [  48,   55] |    54 [  49,   55] of    54   inside
+  400ft       B     0-500 m    543 |   542 [ 534,  544] |   542 [ 533,  544] of   544   inside
+  range-line  A     0-500 m    398 |   393 [ 383,  398] |   396 [ 385,  399] of   399   inside
+  range-line  A  500-1000 m    104 |    27 [  15,   48] |    69 [  52,   97] of   103   above both
+  range-line  B     0-500 m    380 |   383 [ 381,  385] |   383 [ 381,  385] of   384   below both
+  range-line  B  500-1000 m     68 |    68 [  67,   69] |    68 [  67,   69] of    68   inside
+  range-line  B 1000-1500 m     51 |    51 [  50,   51] |    51 [  37,   51] of    51   inside
+  long-range  A     >1500 m     70 |     0 [   0,    0] |     0 [   0,    0] of   735   above both
+  long-range  B     >1500 m    646 |   470 [ 364,  569] |    44 [   7,  120] of   733   above both
+  all         A     0-500 m   1798 |  1756 [1720, 1790] |  1760 [1736, 1786] of  1815   above both
+  all         A  500-1000 m    266 |   184 [ 162,  211] |   228 [ 202,  258] of   266   above both
+  all         A     >1500 m     70 |     0 [   0,    0] |     0 [   0,    0] of   735   above both
+  all         B     0-500 m   1954 |  1956 [1946, 1963] |  1956 [1944, 1961] of  1963   inside
+  all         B  500-1000 m     68 |    68 [  67,   69] |    68 [  67,   69] of    68   inside
+  all         B 1000-1500 m     51 |    51 [  50,   51] |    51 [  37,   51] of    51   inside
+  all         B     >1500 m    646 |   470 [ 364,  569] |    44 [   7,  120] of   733   above both
+
+2. Median reported SNR of the heard pulses, dB: real | blend | two-ray
+  200ft       A     0-500 m   24.9 |  25.2 [ 23.7,  26.9] |  24.9 [ 23.7,  27.1]   inside
+  200ft       A  500-1000 m   20.0 |  17.7 [ 15.1,  20.9] |  16.1 [ 13.7,  19.8]   inside
+  200ft       B     0-500 m   35.0 |  36.3 [ 34.2,  38.0] |  35.9 [ 33.9,  37.7]   inside
+  300ft       A     0-500 m   25.8 |  26.7 [ 24.9,  28.3] |  26.7 [ 25.4,  28.5]   inside
+  300ft       A  500-1000 m   22.3 |  17.2 [ 14.4,  21.5] |  17.9 [ 15.1,  22.2]   above both
+  300ft       B     0-500 m   35.8 |  37.0 [ 35.3,  39.4] |  36.9 [ 35.2,  39.1]   inside
+  400ft       A     0-500 m   28.7 |  29.2 [ 27.4,  31.0] |  29.3 [ 27.6,  30.9]   inside
+  400ft       A  500-1000 m   24.5 |  19.2 [ 15.7,  22.5] |  21.3 [ 17.5,  24.8]   inside
+  400ft       B     0-500 m   38.0 |  39.0 [ 37.0,  41.0] |  39.0 [ 36.9,  40.8]   inside
+  range-line  A     0-500 m   27.6 |  30.8 [ 28.9,  33.3] |  30.7 [ 28.6,  32.9]   below both
+  range-line  A  500-1000 m   15.0 |  12.9 [ 11.3,  14.7] |  16.3 [ 13.4,  18.9]   inside
+  range-line  B     0-500 m   43.0 |  38.4 [ 36.7,  40.3] |  37.9 [ 36.4,  40.0]   above both
+  range-line  B  500-1000 m   34.6 |  27.1 [ 24.8,  29.4] |  25.9 [ 23.3,  28.8]   above both
+  range-line  B 1000-1500 m   30.5 |  23.0 [ 19.2,  27.1] |  16.6 [ 13.6,  20.6]   above both
+  long-range  A     >1500 m   11.4 |  10.1 [  9.7,  10.4] |   9.9 [  9.5,  10.3]   above both
+  long-range  B     >1500 m   19.4 |  14.6 [ 13.1,  16.2] |  10.8 [  9.7,  12.5]   above both
+  all         A     0-500 m   26.9 |  28.0 [ 26.7,  29.4] |  27.8 [ 26.6,  29.6]   inside
+  all         A  500-1000 m   19.5 |  17.1 [ 14.5,  20.7] |  17.6 [ 15.8,  20.3]   inside
+  all         A     >1500 m   11.4 |  10.1 [  9.7,  10.4] |   9.9 [  9.5,  10.3]   above both
+  all         B     0-500 m   37.9 |  37.6 [ 35.8,  39.6] |  37.4 [ 35.8,  39.3]   inside
+  all         B  500-1000 m   34.6 |  27.1 [ 24.8,  29.4] |  25.9 [ 23.3,  28.8]   above both
+  all         B 1000-1500 m   30.5 |  23.0 [ 19.2,  27.1] |  16.6 [ 13.6,  20.6]   above both
+  all         B     >1500 m   19.4 |  14.6 [ 13.1,  16.2] |  10.8 [  9.7,  12.5]   above both

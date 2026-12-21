@@ -1,15 +1,30 @@
 """Replay the five Cumbria flights in the fast simulator and compare the simulated pulse logs with
-the real ones (task w5-1, item 6).
+the real ones (task w5-1, item 6), with the far-range bracket (task w5-3).
 
 Run from the repository root, with the Graythwaite lidar in the shared data folder:
 
-    python validation/fast_replay/replay.py           # tables, summary and figures (about 2 minutes)
-    python validation/fast_replay/replay.py --check   # re-create the tables in a temporary folder and
-                                                      # compare byte for byte; also run one flight
-                                                      # through `python -m uavrt_sim.fast` and check
-                                                      # that its run folder regenerates byte for byte
+    python validation/fast_replay/replay.py           # tables, summaries and figures (about 3 minutes)
+    python validation/fast_replay/replay.py --check   # re-create both sets' tables in a temporary
+                                                      # folder and compare byte for byte; also run the
+                                                      # 200 ft flight of each set through
+                                                      # `python -m uavrt_sim.fast` and check that its
+                                                      # run folder regenerates byte for byte
 
-Inputs: make_inputs.py's scenarios/ and poses/, and validation/cumbria/pulses.csv (the real pulses).
+Two sets of runs (SETS), each with its own scenarios, results and figures:
+
+- **blend** (scenarios/, results/, figures/): rf_prop's default, two-ray close in and P.1812 beyond
+  250 to 500 m, the replay of task w5-1, rerun under the current rules;
+- **two-ray** (scenarios_two_ray/, results_two_ray/, figures_two_ray/): the far-range bracket of
+  INTERFACES section 13, "Where the results can be trusted": the blend pushed beyond the site, so
+  two-ray alone, with the transmit power refitted on the surveys the same way (make_inputs.py).
+
+rf_prop's model is validated to 500 m from the tag only. Beyond that it predicts too little signal,
+so the blend set's pulses heard and SNRs there are pessimistic and unvalidated; two-ray alone has no
+terrain. Neither is validated beyond 500 m: the two sets bound the answer there.
+results_two_ray/bracket.csv and bracket.txt set the two against the field by distance band (BANDS_M).
+
+Inputs: make_inputs.py's scenarios/, scenarios_two_ray/ and poses/, and validation/cumbria/pulses.csv
+(the real pulses).
 For each flight, each of SEEDS, and each variant ("fitted": the scenario as made; "noise-8.2": its
 noise floor 8.2 dB lower, the single offset w4-2's field check fitted, applied to show how much of
 the gap it accounts for, not as a fix), the simulator runs the whole pose table in memory
@@ -30,10 +45,20 @@ Definitions:
 - **runs**: maximal sequences of heard pulses one interval apart (a real gap is k intervals when
   round(gap / interval) = k, with the flight's measured interval, inputs.csv); **missed runs**: the
   k - 1 pulses missed in a gap of k intervals. Counted over the compared pulses.
+- **short misses** (results/short_misses.csv): missed runs of 1, 2, 3 and 4 to 6 pulses added over
+  all five flights and both tags. Simulated: median and 5 to 95% range over 50 totals, total k adding
+  flight number f's (0 to 4) seed (k + 10 f) mod 50, because one seed draws the same streams on every
+  flight (task w5-2's examples/fast/replay_short_misses.py, which this repeats).
 - **off-train** (real only): a heard pulse whose time to each neighbour is more than 0.1 s from a
   whole number of intervals: the real logs' candidates for false reports. The simulated false
   reports are the detection model's.
 - **share heard along the track** (maps): heard over sent (simulated, seed 0 for the real share) in 20 s windows of the flight.
+- **distance bands** (the bracket, fitted variant only): BANDS_M by horizontal distance, per flight
+  and tag and pooled over the flights ("all"). Pulses heard as above; median SNR: the median reported
+  SNR of the heard pulses in the band (simulated: its median and 5 to 95% range over seeds). Where the
+  field falls (heard_field, snr_field): "below both" if the real value is below both sets' 5% points,
+  "above both" if above both sets' 95% points, else "inside" (within the span of the two sets' 5 to
+  95% ranges); empty where the band has fewer than 5 pulses sent.
 """
 
 from __future__ import annotations
@@ -58,6 +83,16 @@ CUMBRIA = REPO / "validation" / "cumbria"
 sys.path.insert(0, str(REPO))
 
 SEEDS = range(50)
+# The two sets of runs: scenario folder, results folder, figures folder, and a line for the summary.
+SETS = {
+    "blend": ("scenarios", "results", "figures",
+              "rf_prop's default blend (two-ray to 250 m, P.1812 from 500 m)"),
+    "two-ray": ("scenarios_two_ray", "results_two_ray", "figures_two_ray",
+                "the far-range bracket: two-ray alone (blend from 50 km), transmit power refitted with it"),
+}
+BANDS_M = ((0, 500), (500, 1000), (1000, 1500), (1500, 10**6))
+MIN_SENT_FOR_BAND = 5
+SHORT_MISSES = ("1-1", "2-2", "3-3", "4-6")
 VARIANTS = {"fitted": 0.0, "noise-8.2": -8.2}
 FLIGHTS = ("200ft", "300ft", "400ft", "range-line", "long-range")
 FLIGHT_ID = {f: f"cumbria-2025-11-21-{f}" for f in FLIGHTS}
@@ -95,6 +130,10 @@ def runs_of(index: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return ends - starts + 1, d[d > 1] - 1
 
 
+def band_label(lo, hi):
+    return bin_label(lo, hi) if hi < 10**6 else f">{lo}"
+
+
 def binned_counts(values, bins) -> list[int]:
     return [int(np.sum((values >= lo) & (values <= hi))) for lo, hi in bins]
 
@@ -116,7 +155,9 @@ def log_stats(heard_dist, heard_h, heard_snr, heard_index, sent_dist=None, sent_
         st[("missed", bin_label(lo, hi) if hi < 10**6 else f">{lo - 1}")] = n
     st[("runs", "mean length")] = float(np.mean(runs)) if runs.size else math.nan
     st[("runs", "count")] = int(runs.size)
+    st["_dist"], st["_snr"] = np.asarray(heard_dist, float), np.asarray(heard_snr, float)
     if sent_dist is not None:
+        st["_sent_dist"] = np.asarray(sent_dist, float)
         st["sent"] = len(sent_dist)
         for (lo, hi) in zip(DIST_BINS_M[:-1], DIST_BINS_M[1:]):
             st[("sent_dist", bin_label(lo, hi))] = int(np.sum((sent_dist >= lo) & (sent_dist < hi)))
@@ -128,12 +169,12 @@ def log_stats(heard_dist, heard_h, heard_snr, heard_index, sent_dist=None, sent_
 # --- real and simulated ---------------------------------------------------------------------------
 
 
-def context(flight: str):
+def context(flight: str, set_name: str = "blend"):
     """Scenario, drone, inputs row per tag, take-off base height and the window of one flight."""
     from uavrt_sim.fast.drone import ReplayDrone
     from uavrt_sim.models.scenario import load_scenario
 
-    sc = load_scenario(HERE / "scenarios" / f"{flight}.yaml")
+    sc = load_scenario(HERE / SETS[set_name][0] / f"{flight}.yaml")
     drone = ReplayDrone(HERE / "poses" / f"{flight}.csv")
     inp = {r["tag"]: r for r in read_csv(HERE / "inputs.csv") if r["flight_id"] == FLIGHT_ID[flight]}
     base = float(next(iter(inp.values()))["takeoff_ground_amsl_m"]) + 0.3
@@ -195,18 +236,18 @@ def sim_stats(sim, base: float) -> dict:
 
 
 def simulate_flight(args) -> tuple[str, str, list[dict]]:
-    """All seeds of one flight and variant (a worker process)."""
-    flight, variant = args
+    """All seeds of one set, flight and variant (a worker process)."""
+    set_name, flight, variant = args
     from rf_prop import link
     from uavrt_sim.fast.run import simulate
 
-    sc, drone, inp, base = context(flight)
+    sc, drone, inp, base = context(flight, set_name)
     sc = replace(sc, receiver=replace(sc.receiver, noise_floor_dbm_per_hz=sc.receiver.noise_floor_dbm_per_hz + VARIANTS[variant]))
     lk = link.Link(sc)
     out = []
     for seed in SEEDS:
         out.append(sim_stats(simulate(replace(sc, seed=seed), drone, link=lk), base))
-    return flight, variant, out
+    return set_name, flight, variant, out
 
 
 # --- tables -----------------------------------------------------------------------------------------
@@ -253,7 +294,16 @@ def tables(real: dict, sims: dict) -> dict[str, list[dict]]:
                 false.append({**base, "real_off_train": R["false"],
                               **dict(zip(("sim_median", "sim_p05", "sim_p95"), band([s["false"] for s in S]))),
                               "sim_total_over_seeds": int(sum(s["false"] for s in S))})
-    return {"heard": heard, "snr_quantiles": snr, "runs": runs, "false_reports": false}
+    short = []
+    n = len(SEEDS)
+    for variant in VARIANTS:
+        for k in SHORT_MISSES:
+            r = sum(real[fl][t][("missed", k)] for fl in FLIGHTS for t in ("A", "B"))
+            per = [sum(sims[(fl, variant)][(s + 10 * f) % n][t][("missed", k)] for f, fl in enumerate(FLIGHTS)
+                       for t in ("A", "B")) for s in range(n)]
+            short.append({"variant": variant, "missed_run_length": k, "real": r,
+                          **dict(zip(("sim_median", "sim_p05", "sim_p95"), band(per)))})
+    return {"heard": heard, "snr_quantiles": snr, "runs": runs, "false_reports": false, "short_misses": short}
 
 
 def write_table(path: Path, rows: list[dict]) -> None:
@@ -264,14 +314,18 @@ def write_table(path: Path, rows: list[dict]) -> None:
             w.writerow([fmt(v) if not isinstance(v, str) else v for v in r.values()])
 
 
-def summary_text(tabs: dict, inputs: list[dict]) -> str:
-    L = ["Fast-simulator replay of the five Cumbria flights (task w5-1). Written by validation/fast_replay/replay.py.",
+def summary_text(tabs: dict, inputs: list[dict], set_name: str = "blend") -> str:
+    eirp = "eirp_dbm" if set_name == "blend" else "eirp_two_ray_dbm"
+    L = ["Fast-simulator replay of the five Cumbria flights (tasks w5-1 and w5-3). Written by validation/fast_replay/replay.py.",
+         f"Set '{set_name}': {SETS[set_name][3]}.",
+         "Beyond 500 m from a tag rf_prop's model is not validated and predicts too little signal (INTERFACES section 13):",
+         "pulses heard and SNRs there are pessimistic and unvalidated; results_two_ray/bracket.txt bounds them.",
          f"Simulated: median over {len(SEEDS)} seeds [5%, 95%]. Compared pulses: inside each pose table, drone at least",
          f"{MIN_ABOVE_TAKEOFF_M:g} m above take-off. Variant 'noise-8.2': the noise floor 8.2 dB lower (w4-2's field offset).", ""]
     L.append("Inputs (inputs.csv): per-flight noise floor and each tag's own median noise, dBm/Hz")
     for r in inputs:
         L.append(f"  {r['flight_id'][19:]:11s} {r['tag']}  floor {r['noise_floor_dbm_per_hz']}  tag {r['tag_noise_median_dbm_per_hz']}"
-                 f"  interval {r['interval_s']} s  EIRP {r['eirp_dbm']} dBm")
+                 f"  interval {r['interval_s']} s  EIRP {r[eirp]} dBm")
     L += ["", "1. Pulses heard (compared pulses): real, simulated median [5%, 95%], of sent"]
     for r in tabs["heard"]:
         if r["group"] == "total":
@@ -304,7 +358,11 @@ def summary_text(tabs: dict, inputs: list[dict]) -> str:
         one = q[("heard run", "1-1")]
         L.append(f"  {fl:11s} {tg} {var:10s} runs {c['real']:4d} | {c['sim_median']:5.0f} [{c['sim_p05']:4.0f}, {c['sim_p95']:4.0f}]"
                  f"   mean length {m['real']:6.1f} | {m['sim_median']:6.1f}   single pulses {one['real']:3d} | {one['sim_median']:4.0f}")
-    L += ["", "6. False reports: real off-train pulses | simulated, median [5%, 95%], total over all seeds"]
+    L += ["", "6. Short misses, all flights and both tags: missed runs by length, real | sim median [5%, 95%] of 50 totals"]
+    for r in tabs["short_misses"]:
+        L.append(f"  {r['variant']:10s} {r['missed_run_length']:>4s} pulses  real {r['real']:3d} | "
+                 f"sim {r['sim_median']:3.0f} [{r['sim_p05']:3.0f}, {r['sim_p95']:3.0f}]")
+    L += ["", "7. False reports: real off-train pulses | simulated, median [5%, 95%], total over all seeds"]
     for r in tabs["false_reports"]:
         if r["variant"] == "fitted":
             L.append(f"  {r['flight']:11s} {r['tag']}  real {r['real_off_train']:3d} | sim {r['sim_median']:.0f} "
@@ -312,16 +370,149 @@ def summary_text(tabs: dict, inputs: list[dict]) -> str:
     return "\n".join(L) + "\n"
 
 
-# --- figures ----------------------------------------------------------------------------------------
+# --- the far-range bracket ------------------------------------------------------------------------
 
 
-def figures(out: Path, real: dict, sims: dict, tabs: dict) -> None:
+def band_values(st: dict, lo: float, hi: float) -> tuple[int, int | None, float]:
+    """(heard, sent or None, median SNR) of one statistics dict in one distance band."""
+    d, snr = st["_dist"], st["_snr"]
+    m = (d >= lo) & (d < hi)
+    sent = int(np.sum((st["_sent_dist"] >= lo) & (st["_sent_dist"] < hi))) if "_sent_dist" in st else None
+    return int(m.sum()), sent, float(np.median(snr[m])) if m.any() else math.nan
+
+
+def pooled(stats: list[dict]) -> dict:
+    """One statistics dict holding the heard and sent pulses of several flights."""
+    out = {"_dist": np.concatenate([s["_dist"] for s in stats]), "_snr": np.concatenate([s["_snr"] for s in stats])}
+    if all("_sent_dist" in s for s in stats):
+        out["_sent_dist"] = np.concatenate([s["_sent_dist"] for s in stats])
+    return out
+
+
+def where(real: float, ranges: list[tuple[float, float]]) -> str:
+    """Where the field falls against the two sets' 5 to 95% ranges (module docstring)."""
+    if not math.isfinite(real) or not all(math.isfinite(x) for r in ranges for x in r):
+        return ""
+    if real < min(r[0] for r in ranges):
+        return "below both"
+    if real > max(r[1] for r in ranges):
+        return "above both"
+    return "inside"
+
+
+def bracket_rows(real: dict, sims: dict) -> list[dict]:
+    rows = []
+    for flight in FLIGHTS + ("all",):
+        for tag in ("A", "B"):
+            fls = FLIGHTS if flight == "all" else (flight,)
+            R = pooled([real[f][tag] for f in fls])
+            S = {sn: [pooled([sims[(sn, f, "fitted")][i][tag] for f in fls]) for i in range(len(SEEDS))] for sn in SETS}
+            for lo, hi in BANDS_M:
+                rh, _, rs = band_values(R, lo, hi)
+                row = {"flight": flight, "tag": tag, "band_m": band_label(lo, hi)}
+                vals = {sn: [band_values(x, lo, hi) for x in S[sn]] for sn in SETS}
+                sent = band([v[1] for v in vals["blend"]])[0]
+                row["sent_sim"] = sent
+                row["heard_real"] = rh
+                for sn in SETS:
+                    k = sn.replace("-", "_")
+                    row.update(dict(zip((f"heard_{k}_median", f"heard_{k}_p05", f"heard_{k}_p95"),
+                                        band([v[0] for v in vals[sn]]))))
+                row["snr_p50_real"] = rs
+                for sn in SETS:
+                    k = sn.replace("-", "_")
+                    row.update(dict(zip((f"snr_p50_{k}_median", f"snr_p50_{k}_p05", f"snr_p50_{k}_p95"),
+                                        band([v[2] for v in vals[sn]]))))
+                ok = sent >= MIN_SENT_FOR_BAND
+                row["heard_field"] = where(rh, [(row[f"heard_{k}_p05"], row[f"heard_{k}_p95"])
+                                                for k in ("blend", "two_ray")]) if ok else ""
+                row["snr_field"] = where(rs, [(row[f"snr_p50_{k}_p05"], row[f"snr_p50_{k}_p95"])
+                                              for k in ("blend", "two_ray")]) if ok else ""
+                rows.append(row)
+    return rows
+
+
+def bracket_text(rows: list[dict]) -> str:
+    L = ["The far-range bracket (task w5-3): the Cumbria replay with rf_prop's default blend and with two-ray alone,",
+         "against the field, by horizontal distance from the tag. Written by validation/fast_replay/replay.py.",
+         "Neither model is validated beyond 500 m (INTERFACES section 13); between them they bound the answer there.",
+         f"Fitted variant. Simulated: median over {len(SEEDS)} seeds [5%, 95%]. 'field': where the real value falls against",
+         "the two sets' 5 to 95% ranges (inside their span, below both or above both).", "",
+         "1. Pulses heard: real | blend | two-ray, of sent"]
+    for r in rows:
+        if r["sent_sim"] < MIN_SENT_FOR_BAND:
+            continue
+        L.append(f"  {r['flight']:11s} {r['tag']} {r['band_m']:>9s} m  {r['heard_real']:5d} | "
+                 f"{r['heard_blend_median']:5.0f} [{r['heard_blend_p05']:4.0f}, {r['heard_blend_p95']:4.0f}] | "
+                 f"{r['heard_two_ray_median']:5.0f} [{r['heard_two_ray_p05']:4.0f}, {r['heard_two_ray_p95']:4.0f}] "
+                 f"of {r['sent_sim']:5.0f}   {r['heard_field']}")
+    L += ["", "2. Median reported SNR of the heard pulses, dB: real | blend | two-ray"]
+    for r in rows:
+        if r["sent_sim"] < MIN_SENT_FOR_BAND:
+            continue
+        f1 = lambda x: "  nan" if not math.isfinite(x) else f"{x:5.1f}"  # noqa: E731
+        L.append(f"  {r['flight']:11s} {r['tag']} {r['band_m']:>9s} m  {f1(r['snr_p50_real'])} | "
+                 f"{f1(r['snr_p50_blend_median'])} [{f1(r['snr_p50_blend_p05'])}, {f1(r['snr_p50_blend_p95'])}] | "
+                 f"{f1(r['snr_p50_two_ray_median'])} [{f1(r['snr_p50_two_ray_p05'])}, {f1(r['snr_p50_two_ray_p95'])}]"
+                 f"   {r['snr_field']}")
+    return "\n".join(L) + "\n"
+
+
+def bracket_figure(path: Path, rows: list[dict]) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fd = out / "figures"
+    colors = {"real": "#222222", "blend": "#2a6fbb", "two_ray": "#c0392b"}
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7.5))
+    for i, tag in enumerate(("A", "B")):
+        rs = [r for r in rows if r["flight"] == "all" and r["tag"] == tag and r["sent_sim"] >= MIN_SENT_FOR_BAND]
+        x = np.arange(len(rs))
+        s = np.array([r["sent_sim"] for r in rs])
+        ax = axes[i, 0]
+        for j, k in enumerate(("blend", "two_ray")):
+            med = np.array([r[f"heard_{k}_median"] for r in rs]) / s
+            err = [med - np.array([r[f"heard_{k}_p05"] for r in rs]) / s, np.array([r[f"heard_{k}_p95"] for r in rs]) / s - med]
+            ax.errorbar(x + (j - 0.5) * 0.15, med, err, fmt="o", color=colors[k], capsize=3,
+                        label={"blend": "blend (default)", "two_ray": "two-ray alone"}[k])
+        ax.plot(x, np.array([r["heard_real"] for r in rs]) / s, "s", color=colors["real"], ms=7, label="field")
+        ax.set_xticks(x, [r["band_m"] + " m" for r in rs])
+        ax.set_ylim(0, 1.05)
+        ax.set_ylabel("share of pulses heard")
+        ax.set_title(f"tag {tag}, all flights: pulses heard", fontsize=10)
+        ax.axvspan(0.5, len(rs) - 0.5, color="#eeeeee", zorder=0)
+        ax.grid(alpha=0.3)
+        ax = axes[i, 1]
+        for j, k in enumerate(("blend", "two_ray")):
+            med = np.array([r[f"snr_p50_{k}_median"] for r in rs])
+            err = [med - np.array([r[f"snr_p50_{k}_p05"] for r in rs]), np.array([r[f"snr_p50_{k}_p95"] for r in rs]) - med]
+            ax.errorbar(x + (j - 0.5) * 0.15, med, err, fmt="o", color=colors[k], capsize=3)
+        ax.plot(x, [r["snr_p50_real"] for r in rs], "s", color=colors["real"], ms=7)
+        ax.set_xticks(x, [r["band_m"] + " m" for r in rs])
+        ax.set_ylabel("median reported SNR, dB")
+        ax.set_title(f"tag {tag}, all flights: median SNR of the heard pulses", fontsize=10)
+        ax.axvspan(0.5, len(rs) - 0.5, color="#eeeeee", zorder=0)
+        ax.grid(alpha=0.3)
+    axes[0, 0].legend(fontsize=8, loc="lower left")
+    fig.suptitle("The far-range bracket: field against the default blend and two-ray alone (median, 5 to 95% over "
+                 f"{len(SEEDS)} seeds).\nShaded: beyond 500 m, where neither model is validated.", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)
+
+
+# --- figures ----------------------------------------------------------------------------------------
+
+
+def figures(out: Path, real: dict, sims: dict, tabs: dict, set_name: str = "blend") -> None:
+    """The set's figures; sims holds that set's runs, keyed (flight, variant)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fd = out / SETS[set_name][2]
     fd.mkdir(parents=True, exist_ok=True)
     real_c, sim_c, sim82_c = "#222222", "#2a6fbb", "#d9822b"
     # Heard by distance: share of sent, per flight and tag.
@@ -347,7 +538,7 @@ def figures(out: Path, real: dict, sims: dict, tabs: dict) -> None:
     axes[1, 0].set_ylabel("share of pulses heard")
     axes[1, 2].set_xlabel("horizontal distance from the tag, m")
     axes[0, 0].legend(fontsize=7, loc="lower left")
-    fig.suptitle("Pulses heard against distance: real, and simulated (median, 5 to 95% over 50 seeds)")
+    fig.suptitle(f"Pulses heard against distance: real, and simulated (median, 5 to 95% over 50 seeds); set '{set_name}'")
     fig.tight_layout()
     fig.savefig(fd / "heard_by_distance.png", dpi=110)
     plt.close(fig)
@@ -399,7 +590,7 @@ def figures(out: Path, real: dict, sims: dict, tabs: dict) -> None:
     from uavrt_sim.fast.drone import ReplayDrone
 
     for fl in FLIGHTS:
-        sc, drone, inp, base = context(fl)
+        sc, drone, inp, base = context(fl, set_name)
         fig, axes = plt.subplots(2, 3, figsize=(15, 9.5))
         for i, tg in enumerate(("A", "B")):
             S = [s[tg] for s in sims[(fl, "fitted")]]
@@ -431,34 +622,42 @@ def figures(out: Path, real: dict, sims: dict, tabs: dict) -> None:
 
 def build(out: Path, draw: bool = True, workers: int = 5) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(f, v) for f in FLIGHTS for v in VARIANTS]
+    jobs = [(sn, f, v) for sn in SETS for f in FLIGHTS for v in VARIANTS]
     t0 = time.time()
     sims = {}
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        for fl, var, res in ex.map(simulate_flight, jobs):
-            sims[(fl, var)] = res
-    print(f"simulated {len(jobs)} flight-variants x {len(SEEDS)} seeds in {time.time() - t0:.0f} s with {workers} processes")
+        for sn, fl, var, res in ex.map(simulate_flight, jobs):
+            sims[(sn, fl, var)] = res
+    print(f"simulated {len(jobs)} set-flight-variants x {len(SEEDS)} seeds in {time.time() - t0:.0f} s with {workers} processes")
     real = {}
     for fl in FLIGHTS:
         sc, drone, inp, _ = context(fl)
         real[fl] = real_stats(fl, sc, drone, inp)
-    tabs = tables(real, sims)
-    (out / "results").mkdir(exist_ok=True)
-    for name, rows in tabs.items():
-        write_table(out / "results" / f"{name}.csv", rows)
-    (out / "results" / "summary.txt").write_text(summary_text(tabs, read_csv(HERE / "inputs.csv")))
+    inputs = read_csv(HERE / "inputs.csv")
+    for sn, (_, res_dir, _, _) in SETS.items():
+        own = {(fl, var): v for (s2, fl, var), v in sims.items() if s2 == sn}
+        tabs = tables(real, own)
+        (out / res_dir).mkdir(exist_ok=True)
+        for name, rows in tabs.items():
+            write_table(out / res_dir / f"{name}.csv", rows)
+        (out / res_dir / "summary.txt").write_text(summary_text(tabs, inputs, sn))
+        if draw:
+            figures(out, real, own, tabs, sn)
+    rows = bracket_rows(real, sims)
+    write_table(out / SETS["two-ray"][1] / "bracket.csv", rows)
+    (out / SETS["two-ray"][1] / "bracket.txt").write_text(bracket_text(rows))
     if draw:
-        figures(out, real, sims, tabs)
+        bracket_figure(out / SETS["two-ray"][2] / "bracket.png", rows)
 
 
-def check_run_folder() -> bool:
+def check_run_folder(set_name: str = "blend") -> bool:
     """One flight through `python -m uavrt_sim.fast`, then --rerun from its folder; every file the
     same apart from created_utc lines."""
     from uavrt_sim.fast.__main__ import main as fast_main
 
     with tempfile.TemporaryDirectory() as d:
         a, b = Path(d) / "a", Path(d) / "b"
-        fast_main([str(HERE / "scenarios" / "200ft.yaml"), str(HERE / "poses" / "200ft.csv"), "--out", str(a)])
+        fast_main([str(HERE / SETS[set_name][0] / "200ft.yaml"), str(HERE / "poses" / "200ft.csv"), "--out", str(a)])
         fast_main(["--rerun", str(a), "--out", str(b)])
         same = True
         for p in sorted(a.iterdir()):
@@ -477,13 +676,21 @@ def main(argv=None) -> int:
     if not a.check:
         build(HERE, workers=a.workers)
         return 0
+    bad = []
     with tempfile.TemporaryDirectory() as d:
         build(Path(d), draw=False, workers=a.workers)
-        names = sorted(p.name for p in (Path(d) / "results").iterdir())
-        bad = [n for n in names if not filecmp.cmp(Path(d) / "results" / n, HERE / "results" / n, shallow=False)]
-        print(f"tables: {'all ' + str(len(names)) + ' match' if not bad else 'differ: ' + ', '.join(bad)}")
-    print("run folder regenerates byte for byte:")
-    ok = check_run_folder()
+        for sn, (_, res_dir, _, _) in SETS.items():
+            names = sorted(p.name for p in (Path(d) / res_dir).iterdir())
+            if sorted(p.name for p in (HERE / res_dir).iterdir() if p.name != "radio_drops.txt") != names:
+                bad.append(f"{res_dir}/ (file list)")
+            b = [n for n in names if not (HERE / res_dir / n).is_file()
+                 or not filecmp.cmp(Path(d) / res_dir / n, HERE / res_dir / n, shallow=False)]
+            bad += [f"{res_dir}/{n}" for n in b]
+            print(f"{res_dir}/: {'all ' + str(len(names)) + ' tables match' if not b else 'differ: ' + ', '.join(b)}")
+    ok = True
+    for sn in SETS:
+        print(f"run folder of set '{sn}' regenerates byte for byte:")
+        ok &= check_run_folder(sn)
     return 0 if ok and not bad else 1
 
 

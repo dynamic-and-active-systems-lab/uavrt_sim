@@ -2,7 +2,7 @@
 
 Run from the repository root, with the Graythwaite lidar in the shared data folder:
 
-    python validation/fast_replay/make_inputs.py           # write poses/, scenarios/, inputs.csv
+    python validation/fast_replay/make_inputs.py           # write poses/, scenarios/, scenarios_two_ray/, inputs.csv
     python validation/fast_replay/make_inputs.py --check   # write into a temporary folder, compare
 
 What it does, and the sources:
@@ -44,6 +44,14 @@ What it does, and the sources:
   (validation/cumbria/fading_fit/fading.yaml), level_jitter_db 1.4 (w4-2, item 4), 30 ms pulses,
   uavrt_detection with each tag's Cumbria setting.
 
+- **The far-range bracket** (task w5-3), `scenarios_two_ray/<flight>.yaml`: the same scenarios with
+  propagation.blend_start_m and blend_end_m at TWO_RAY_BLEND_M (50 and 60 km, beyond the site), so
+  rf_prop uses two-ray alone, as INTERFACES section 13 ("Where the results can be trusted") says to
+  bracket a far-range result. The transmit power is refitted the same way with two-ray alone
+  (survey_offset_two_ray_db and eirp_two_ray_dbm in inputs.csv): the blend's P.1812 already acts on
+  the surveys beyond 250 m, and two-ray alone moves the surveys' offset by about -1.3 dB (A) and
+  -0.9 dB (B), so keeping the blend's power would put the bracket off on the surveys as well.
+
 The script also checks the predictions against w4-1's (fading_fit/predictions.csv.gz, made with
 rf_prop 0.2.0) at the same pulses, and prints the largest difference.
 """
@@ -77,6 +85,8 @@ from uavrt_sim.fast.drone import PoseTable, format_utc, write_pose_table  # noqa
 from uavrt_sim.models.scenario import load_scenario  # noqa: E402
 
 RANGE_LINE_MAX_SOURCE_GAP_S = 1.0
+# The far-range bracket's blend (task w5-3): beyond the site, so the far model is never used.
+TWO_RAY_BLEND_M = (50000, 60000)
 LEVEL_JITTER_DB = 1.4
 PULSE_WIDTH_S = 0.030
 STAMPED_INTERVAL_S = {"long_range": 1.000}  # every other flight: 1.505
@@ -105,8 +115,10 @@ def base_scenario_dict(tags_yaml: dict, fading: dict) -> dict:
     return sc
 
 
-def scenario_text(flight: dict, tags: list[dict], noise: float, fading_comment: str, fading: dict, sc: dict) -> str:
-    """The scenario file for one flight, with comments giving each value's source."""
+def scenario_text(flight: dict, tags: list[dict], noise: float, fading_comment: str, fading: dict, sc: dict,
+                  two_ray: bool = False) -> str:
+    """The scenario file for one flight, with comments giving each value's source. two_ray: the
+    far-range bracket's (task w5-3): blend beyond the site, transmit power refitted with two-ray."""
     fid = flight["flight_id"]
     tp = flight["takeoff_point"]
     lines = [
@@ -114,7 +126,16 @@ def scenario_text(flight: dict, tags: list[dict], noise: float, fading_comment: 
         "# The two Cumbria test tags where they really were (validation/cumbria/tags.yaml), w4-1's median model",
         "# (validation/cumbria/comparison/scenario.yaml without path clutter or cover), w4-1's fading, w4-2's",
         "# detection model. Transmit power fitted per tag on the three surveys; noise floor from this flight's pulses.",
-        f"name: cumbria-replay-{SHORT[fid]}",
+    ]
+    if two_ray:
+        lines += [
+            "# The far-range bracket (task w5-3; INTERFACES section 13, \"Where the results can be trusted\"): the",
+            f"# blend starts at {TWO_RAY_BLEND_M[0]} m, beyond the site, so rf_prop uses two-ray alone, and the transmit",
+            "# power is refitted on the surveys with two-ray alone. Neither this nor the default blend is validated",
+            "# beyond 500 m; the two bound the answer there.",
+        ]
+    lines += [
+        f"name: cumbria-replay-{SHORT[fid]}{'-two-ray' if two_ray else ''}",
         "seed: 0                                # the replay runs seeds 0 to 49",
         "site: ../../../sites/cumbria-graythwaite/site.yaml",
         f"takeoff: {{lat_deg: {tp['lat_deg']}, lon_deg: {tp['lon_deg']}}}   # flights.yaml, takeoff_point",
@@ -127,6 +148,8 @@ def scenario_text(flight: dict, tags: list[dict], noise: float, fading_comment: 
             f"    lon_deg: {t['lon_deg']}",
             "    height_agl_m: 0.05                 # as the comparison's scenario (not measured)",
             f"    frequency_hz: {t['frequency_hz']}            # stamped; tags.yaml",
+            (f"    eirp_dbm: {t['eirp_two_ray_dbm']:.2f}               # survey offset with two-ray alone "
+             f"{t['offset_two_ray_db']:.2f} dB + {t['strong_db']:.2f} dB (inputs.csv)") if two_ray else
             f"    eirp_dbm: {t['eirp_dbm']:.2f}               # survey offset {t['offset_db']:.2f} dB + {t['strong_db']:.2f} dB (inputs.csv)",
             "    polarization: horizontal",
             "    polarization_loss_max_db: 0",
@@ -149,6 +172,8 @@ def scenario_text(flight: dict, tags: list[dict], noise: float, fading_comment: 
         "propagation:",
     ]
     for k, v in sc["propagation"].items():
+        if two_ray and k in ("blend_start_m", "blend_end_m"):
+            v = f"{TWO_RAY_BLEND_M[k == 'blend_end_m']}   # beyond the site: two-ray alone (the bracket; default {v})"
         lines.append(f"  {k}: {str(v).lower() if isinstance(v, bool) else v}")
     lines.append(fading_comment.rstrip())
     lines.append("fading:")
@@ -174,6 +199,8 @@ def build(out: Path) -> dict:
     sc_eirp0 = load_scenario(tmp / "s.yaml")
     sc_eirp0 = replace(sc_eirp0, transmitters=tuple(replace(t, cover=None) for t in sc_eirp0.tags))
     lk = link.Link(sc_eirp0)
+    lk2 = link.Link(replace(sc_eirp0, propagation=replace(sc_eirp0.propagation, blend_start_m=float(TWO_RAY_BLEND_M[0]),
+                                                                     blend_end_m=float(TWO_RAY_BLEND_M[1]))))
     tag_spec = {t.id: t for t in sc_eirp0.tags}
     ground = {fid: float(lk.dem.elevation_amsl_m(fl["takeoff_point"]["lat_deg"], fl["takeoff_point"]["lon_deg"]))
               for fid, fl in flights.items()}
@@ -182,7 +209,7 @@ def build(out: Path) -> dict:
     with gzip.open(CUMBRIA / "fading_fit" / "predictions.csv.gz", "rt", newline="") as f:
         w41 = {(r["flight_id"], r["tag"], round(float(r["utc_unix_s"]), 3)): float(r["power_dbm"])
                for r in csv.DictReader(f) if r["dataset"] == "cumbria" and r["heard"] == "1"}
-    offsets, strong, diffs = {}, {}, []
+    offsets, offsets2, strong, diffs = {}, {}, {}, []
     for tid in ("A", "B"):
         sel = [r for r in pulses if r["tag_name"] == tid and flights[r["flight_id"]].get("kind") == "survey"
                and float(r["drone_above_takeoff_m"]) >= compare.MIN_ABOVE_TAKEOFF_FOR_FIT_M]
@@ -196,6 +223,9 @@ def build(out: Path) -> dict:
                                        lat, lon, amsl, att).received_power_dbm[0]
         meas = np.array([float(r["snr_db"]) + float(r["noise_dbm_per_hz"]) for r in sel])
         offsets[tid] = compare.fit_offset_db(meas, pred)
+        pred2 = lk2.received_power_batch(t, np.array([t.position.lat_deg]), np.array([t.position.lon_deg]),
+                                         lat, lon, amsl, att).received_power_dbm[0]
+        offsets2[tid] = compare.fit_offset_db(meas, pred2)
         strong[tid] = detection.strong_signal_offset_db("uavrt_detection", SETTINGS[tid])
         for r, p in zip(sel, pred):
             k = (r["flight_id"], tid, round(float(r["utc_unix_s"]), 3))
@@ -206,6 +236,7 @@ def build(out: Path) -> dict:
 
     (out / "poses").mkdir(parents=True, exist_ok=True)
     (out / "scenarios").mkdir(parents=True, exist_ok=True)
+    (out / "scenarios_two_ray").mkdir(parents=True, exist_ok=True)
     rows = []
     for fid, fl in flights.items():
         kind = fl["kind"]
@@ -220,16 +251,21 @@ def build(out: Path) -> dict:
             tags.append({"id": tid, "lat_deg": ty["position"]["lat_deg"], "lon_deg": ty["position"]["lon_deg"],
                          "frequency_hz": int(ty["nominal_frequency_hz"]), "offset_db": offsets[tid],
                          "strong_db": strong[tid], "eirp_dbm": round(offsets[tid] + strong[tid], 2),
+                         "offset_two_ray_db": offsets2[tid], "eirp_two_ray_dbm": round(offsets2[tid] + strong[tid], 2),
                          "frequency_offset_hz": round(carrier_off[tid]), "interval_s": interval, "stamped_s": stamped,
                          "interval_error_s": round(interval - stamped, 5)})
             rows.append({"flight_id": fid, "tag": tid, "heard_pulses": len(tp), "interval_s": f"{interval:.5f}",
                          "stamped_interval_s": f"{stamped:.3f}", "frequency_offset_hz": f"{round(carrier_off[tid])}",
                          "survey_offset_db": f"{offsets[tid]:.3f}", "strong_signal_db": f"{strong[tid]:.3f}",
                          "eirp_dbm": f"{offsets[tid] + strong[tid]:.2f}",
+                         "survey_offset_two_ray_db": f"{offsets2[tid]:.3f}",
+                         "eirp_two_ray_dbm": f"{offsets2[tid] + strong[tid]:.2f}",
                          "noise_floor_dbm_per_hz": f"{noise:.2f}",
                          "tag_noise_median_dbm_per_hz": f"{np.median([float(r['noise_dbm_per_hz']) for r in fp if r['tag_name'] == tid]):.2f}",
                          "takeoff_ground_amsl_m": f"{ground[fid]:.2f}"})
         (out / "scenarios" / f"{SHORT[fid]}.yaml").write_text(scenario_text(fl, tags, noise, fading_comment, fading, sc0))
+        (out / "scenarios_two_ray" / f"{SHORT[fid]}.yaml").write_text(
+            scenario_text(fl, tags, noise, fading_comment, fading, sc0, two_ray=True))
         # The pose table.
         tr = [r for r in tracks if r["flight_id"] == fid and r["track_source"] != "none"]
         if kind == "range_line":
@@ -254,7 +290,8 @@ def build(out: Path) -> dict:
         w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    return {"w41_max_diff_db": max(diffs), "w41_matched": len(diffs), "offsets": offsets, "strong": strong}
+    return {"w41_max_diff_db": max(diffs), "w41_matched": len(diffs), "offsets": offsets, "offsets_two_ray": offsets2,
+            "strong": strong}
 
 
 def main(argv=None) -> int:
@@ -265,14 +302,16 @@ def main(argv=None) -> int:
         with tempfile.TemporaryDirectory() as d:
             info = build(Path(d))
             names = ["inputs.csv"] + [f"poses/{p.name}" for p in sorted((Path(d) / "poses").iterdir())] + \
-                    [f"scenarios/{p.name}" for p in sorted((Path(d) / "scenarios").iterdir())]
+                    [f"scenarios/{p.name}" for p in sorted((Path(d) / "scenarios").iterdir())] + \
+                    [f"scenarios_two_ray/{p.name}" for p in sorted((Path(d) / "scenarios_two_ray").iterdir())]
             bad = [n for n in names if not filecmp.cmp(Path(d) / n, HERE / n, shallow=False)]
             print("differ:" if bad else f"all {len(names)} files match", *bad)
             ok = not bad
     else:
         info = build(HERE)
         ok = True
-    print(f"survey offsets (dB): {info['offsets']}; strong-signal P/N0 - SNR (dB): {info['strong']}")
+    print(f"survey offsets (dB): {info['offsets']}; with two-ray alone: {info['offsets_two_ray']}; "
+          f"strong-signal P/N0 - SNR (dB): {info['strong']}")
     print(f"against w4-1's predictions at {info['w41_matched']} survey pulses: largest difference {info['w41_max_diff_db']:.2e} dB")
     return 0 if ok else 1
 
