@@ -1,0 +1,180 @@
+Fast-simulator replay of the five Cumbria flights (tasks w5-1 and w5-3). Written by validation/fast_replay/replay.py.
+Set 'two-ray': the far-range bracket: two-ray alone (blend from 50 km), transmit power refitted with it.
+Beyond 500 m from a tag rf_prop's model is not validated and predicts too little signal (INTERFACES section 13):
+pulses heard and SNRs there are pessimistic and unvalidated; results_two_ray/bracket.txt bounds them.
+Simulated: median over 50 seeds [5%, 95%]. Compared pulses: inside each pose table, drone at least
+6 m above take-off. Variant 'noise-8.2': the noise floor 8.2 dB lower (w4-2's field offset).
+
+Inputs (inputs.csv): per-flight noise floor and each tag's own median noise, dBm/Hz
+  200ft       A  floor -158.00  tag -158.43  interval 1.50584 s  EIRP -32.86 dBm
+  200ft       B  floor -158.00  tag -157.20  interval 1.50580 s  EIRP -23.71 dBm
+  300ft       A  floor -157.89  tag -158.27  interval 1.50566 s  EIRP -32.86 dBm
+  300ft       B  floor -157.89  tag -157.04  interval 1.50582 s  EIRP -23.71 dBm
+  400ft       A  floor -159.20  tag -160.06  interval 1.50596 s  EIRP -32.86 dBm
+  400ft       B  floor -159.20  tag -158.35  interval 1.50590 s  EIRP -23.71 dBm
+  range-line  A  floor -161.20  tag -162.28  interval 1.50570 s  EIRP -32.86 dBm
+  range-line  B  floor -161.20  tag -160.62  interval 1.50567 s  EIRP -23.71 dBm
+  long-range  A  floor -156.97  tag -159.63  interval 1.00496 s  EIRP -32.86 dBm
+  long-range  B  floor -156.97  tag -156.62  interval 1.00692 s  EIRP -23.71 dBm
+
+1. Pulses heard (compared pulses): real, simulated median [5%, 95%], of sent
+  200ft       A fitted     real   484  sim    482 [ 459,  489] of  496
+  200ft       A noise-8.2  real   484  sim    491 [ 487,  494] of  496
+  200ft       B fitted     real   495  sim    494 [ 491,  496] of  496
+  200ft       B noise-8.2  real   495  sim    495 [ 493,  497] of  496
+  300ft       A fitted     real   535  sim    510 [ 499,  532] of  540
+  300ft       A noise-8.2  real   535  sim    533 [ 513,  536] of  540
+  300ft       B fitted     real   536  sim    538 [ 531,  540] of  540
+  300ft       B noise-8.2  real   536  sim    539 [ 537,  540] of  540
+  400ft       A fitted     real   543  sim    528 [ 522,  538] of  543
+  400ft       A noise-8.2  real   543  sim    536 [ 529,  541] of  543
+  400ft       B fitted     real   543  sim    542 [ 533,  544] of  544
+  400ft       B noise-8.2  real   543  sim    542 [ 540,  544] of  544
+  range-line  A fitted     real   502  sim    464 [ 448,  495] of  502
+  range-line  A noise-8.2  real   502  sim    500 [ 478,  502] of  502
+  range-line  B fitted     real   499  sim    501 [ 488,  503] of  502
+  range-line  B noise-8.2  real   499  sim    502 [ 500,  503] of  502
+  long-range  A fitted     real    70  sim      0 [   0,    0] of  735
+  long-range  A noise-8.2  real    70  sim     35 [   1,  142] of  735
+  long-range  B fitted     real   646  sim     44 [   7,  120] of  733
+  long-range  B noise-8.2  real   646  sim    424 [ 308,  558] of  733
+
+2. Heard by horizontal distance (fitted variant): real / sim median [5%, 95%] / sent
+  200ft       A     0-100 m    31 /    30 [  29,   32] /   30
+  200ft       A   100-250 m   150 /   147 [ 141,  151] /  156
+  200ft       A   250-500 m   249 /   255 [ 245,  256] /  256
+  200ft       A   500-750 m    54 /    53 [  33,   55] /   54
+  200ft       B     0-100 m    53 /    53 [  52,   54] /   53
+  200ft       B   100-250 m   142 /   142 [ 140,  143] /  142
+  200ft       B   250-500 m   300 /   300 [ 297,  302] /  301
+  300ft       A     0-100 m    28 /    30 [  30,   32] /   30
+  300ft       A   100-250 m   197 /   172 [ 162,  192] /  199
+  300ft       A   250-500 m   256 /   255 [ 253,  257] /  256
+  300ft       A   500-750 m    54 /    54 [  47,   55] /   54
+  300ft       B     0-100 m    53 /    53 [  52,   54] /   53
+  300ft       B   100-250 m   141 /   142 [ 140,  144] /  142
+  300ft       B   250-500 m   342 /   343 [ 336,  345] /  345
+  400ft       A     0-100 m    31 /    30 [  30,   32] /   30
+  400ft       A   100-250 m   202 /   189 [ 184,  198] /  203
+  400ft       A   250-500 m   256 /   255 [ 252,  256] /  255
+  400ft       A   500-750 m    54 /    54 [  49,   55] /   54
+  400ft       B     0-100 m    53 /    53 [  52,   54] /   53
+  400ft       B   100-250 m   141 /   142 [ 141,  143] /  142
+  400ft       B   250-500 m   349 /   347 [ 338,  349] /  349
+  range-line  A     0-100 m    37 /    36 [  36,   37] /   36
+  range-line  A   100-250 m   133 /   134 [ 132,  136] /  134
+  range-line  A   250-500 m   228 /   224 [ 215,  229] /  228
+  range-line  A   500-750 m    35 /    34 [  32,   35] /   34
+  range-line  A  750-1000 m    69 /    36 [  19,   64] /   69
+  range-line  B     0-100 m     5 /     5 [   5,    6] /    5
+  range-line  B   100-250 m   144 /   146 [ 143,  147] /  146
+  range-line  B   250-500 m   231 /   232 [ 230,  236] /  232
+  range-line  B   500-750 m    35 /    34 [  33,   35] /   34
+  range-line  B  750-1000 m    33 /    34 [  33,   34] /   34
+  range-line  B 1000-1500 m    51 /    51 [  37,   51] /   51
+  long-range  A 1500-2000 m    70 /     0 [   0,    0] /  577
+  long-range  A 2000-2500 m     0 /     0 [   0,    0] /  158
+  long-range  B 1500-2000 m   448 /    30 [   1,  111] /  529
+  long-range  B 2000-2500 m   198 /     9 [   0,   44] /  205
+
+3. Heard by height above take-off (fitted variant)
+  200ft       A    6-40 m    20 /    18 [  13,   23] /   27
+  200ft       A   40-75 m   464 /   463 [ 444,  470] /  469
+  200ft       B    6-40 m    27 /    26 [  23,   27] /   27
+  200ft       B   40-75 m   468 /   469 [ 467,  470] /  469
+  300ft       A    6-40 m    48 /    22 [  14,   42] /   50
+  300ft       A   40-75 m    23 /    23 [  22,   24] /   23
+  300ft       A  75-105 m   464 /   466 [ 457,  467] /  467
+  300ft       B    6-40 m    49 /    48 [  41,   50] /   50
+  300ft       B   40-75 m    22 /    23 [  23,   24] /   23
+  300ft       B  75-105 m   465 /   466 [ 464,  467] /  467
+  400ft       A    6-40 m    33 /    19 [  16,   28] /   33
+  400ft       A   40-75 m    23 /    23 [  22,   24] /   23
+  400ft       A  75-105 m    20 /    20 [  19,   21] /   20
+  400ft       A 105-140 m   467 /   466 [ 460,  467] /  467
+  400ft       B    6-40 m    33 /    32 [  24,   34] /   33
+  400ft       B   40-75 m    24 /    23 [  23,   24] /   23
+  400ft       B  75-105 m    20 /    20 [  19,   21] /   20
+  400ft       B 105-140 m   466 /   466 [ 464,  467] /  467
+  range-line  A    6-40 m    25 /    23 [  12,   26] /   25
+  range-line  A   40-75 m   217 /   218 [ 216,  219] /  218
+  range-line  A  75-105 m    21 /    20 [  19,   21] /   21
+  range-line  A 105-140 m   239 /   205 [ 187,  233] /  239
+  range-line  B    6-40 m    24 /    25 [  23,   26] /   25
+  range-line  B   40-75 m   219 /   218 [ 216,  219] /  218
+  range-line  B  75-105 m    21 /    21 [  20,   21] /   21
+  range-line  B 105-140 m   235 /   238 [ 224,  239] /  239
+  long-range  A    6-40 m     0 /     0 [   0,    0] /   36
+  long-range  A   40-75 m     0 /     0 [   0,    0] /   35
+  long-range  A  75-105 m     0 /     0 [   0,    0] /   34
+  long-range  A 105-140 m    70 /     0 [   0,    0] /  630
+  long-range  B    6-40 m     0 /     0 [   0,    0] /   36
+  long-range  B   40-75 m     0 /     0 [   0,    0] /   35
+  long-range  B  75-105 m    25 /     0 [   0,    0] /   34
+  long-range  B 105-140 m   621 /    44 [   7,  120] /  628
+
+4. Reported SNR quantiles 5/25/50/75/95, dB: real | sim median
+  200ft       A fitted       11.3   19.5   24.1   31.0   43.7  |   10.4   18.1   24.0   29.9   40.1
+  200ft       A noise-8.2    11.3   19.5   24.1   31.0   43.7  |   17.0   26.0   31.7   38.0   48.6
+  200ft       B fitted       21.6   29.6   35.0   41.4   56.0  |   21.2   30.1   35.9   42.6   53.0
+  200ft       B noise-8.2    21.6   29.6   35.0   41.4   56.0  |   29.2   38.2   44.1   51.2   61.2
+  300ft       A fitted       11.5   19.4   25.5   30.6   43.0  |   11.4   19.8   25.6   31.5   39.6
+  300ft       A noise-8.2    11.5   19.4   25.5   30.6   43.0  |   17.4   27.4   33.5   39.4   48.0
+  300ft       B fitted       21.3   30.7   35.8   42.2   53.6  |   20.9   30.9   36.9   42.8   51.3
+  300ft       B noise-8.2    21.3   30.7   35.8   42.2   53.6  |   28.8   38.9   45.2   51.3   59.5
+  400ft       A fitted       13.3   23.0   27.9   34.0   43.1  |   14.0   23.0   28.5   33.6   40.0
+  400ft       A noise-8.2    13.3   23.0   27.9   34.0   43.1  |   21.0   30.8   36.5   41.7   48.5
+  400ft       B fitted       23.0   32.7   38.0   44.4   53.7  |   24.5   34.0   39.0   44.5   51.4
+  400ft       B noise-8.2    23.0   32.7   38.0   44.4   53.7  |   32.1   41.9   47.4   52.9   59.6
+  range-line  A fitted       11.4   20.1   25.8   30.3   37.4  |   11.5   21.7   28.5   35.6   44.4
+  range-line  A noise-8.2    11.4   20.1   25.8   30.3   37.4  |   15.7   28.0   36.0   43.5   52.5
+  range-line  B fitted       21.4   34.5   41.1   45.4   51.5  |   14.6   26.5   35.0   42.3   51.2
+  range-line  B noise-8.2    21.4   34.5   41.1   45.4   51.5  |   22.3   34.7   43.1   50.7   59.4
+  long-range  A fitted        4.8    8.8   11.4   13.2   15.7  |    0.9    4.9    9.9   11.8   13.4
+  long-range  A noise-8.2     4.8    8.8   11.4   13.2   15.7  |    4.5    8.8   10.7   12.8   15.2
+  long-range  B fitted       12.5   16.5   19.4   22.1   27.3  |    2.9    8.5   10.8   12.9   16.0
+  long-range  B noise-8.2    12.5   16.5   19.4   22.1   27.3  |    5.9   10.5   13.5   16.6   20.7
+
+5. Runs of consecutive heard pulses: count and mean length, real | sim median [5%, 95%]
+  200ft       A fitted     runs    3 |     3 [   1,    6]   mean length  161.3 |  160.5   single pulses   0 |    0
+  200ft       A noise-8.2  runs    3 |     2 [   1,    3]   mean length  161.3 |  245.5   single pulses   0 |    0
+  200ft       B fitted     runs    2 |     2 [   1,    3]   mean length  247.5 |  247.5   single pulses   0 |    0
+  200ft       B noise-8.2  runs    2 |     2 [   1,    3]   mean length  247.5 |  247.5   single pulses   0 |    0
+  300ft       A fitted     runs    3 |     2 [   1,    5]   mean length  178.3 |  253.0   single pulses   0 |    0
+  300ft       A noise-8.2  runs    3 |     2 [   1,    4]   mean length  178.3 |  264.8   single pulses   0 |    0
+  300ft       B fitted     runs    3 |     2 [   1,    4]   mean length  178.7 |  269.0   single pulses   0 |    0
+  300ft       B noise-8.2  runs    3 |     2 [   1,    4]   mean length  178.7 |  269.5   single pulses   0 |    0
+  400ft       A fitted     runs    1 |     2 [   1,    4]   mean length  543.0 |  263.0   single pulses   0 |    0
+  400ft       A noise-8.2  runs    1 |     2 [   1,    4]   mean length  543.0 |  268.5   single pulses   0 |    0
+  400ft       B fitted     runs    2 |     2 [   1,    4]   mean length  271.5 |  271.0   single pulses   0 |    0
+  400ft       B noise-8.2  runs    2 |     2 [   1,    4]   mean length  271.5 |  271.5   single pulses   0 |    0
+  range-line  A fitted     runs    1 |     4 [   2,    7]   mean length  502.0 |  115.5   single pulses   0 |    0
+  range-line  A noise-8.2  runs    1 |     2 [   1,    5]   mean length  502.0 |  247.8   single pulses   0 |    0
+  range-line  B fitted     runs    2 |     2 [   1,    4]   mean length  249.5 |  250.5   single pulses   0 |    0
+  range-line  B noise-8.2  runs    2 |     2 [   1,    3]   mean length  249.5 |  251.0   single pulses   0 |    0
+  long-range  A fitted     runs   10 |     0 [   0,    0]   mean length    7.0 |    3.0   single pulses   0 |    0
+  long-range  A noise-8.2  runs   10 |     6 [   0,   13]   mean length    7.0 |    6.2   single pulses   0 |    0
+  long-range  B fitted     runs    4 |     6 [   2,   13]   mean length  161.5 |    6.1   single pulses   0 |    0
+  long-range  B noise-8.2  runs    4 |    16 [  10,   22]   mean length  161.5 |   25.6   single pulses   0 |    0
+
+6. Short misses, all flights and both tags: missed runs by length, real | sim median [5%, 95%] of 50 totals
+  fitted      1-1 pulses  real   7 | sim   7 [  4,  10]
+  fitted      2-2 pulses  real   1 | sim   0 [  0,   1]
+  fitted      3-3 pulses  real   1 | sim   0 [  0,   1]
+  fitted      4-6 pulses  real   4 | sim   4 [  0,   6]
+  noise-8.2   1-1 pulses  real   7 | sim   7 [  5,  10]
+  noise-8.2   2-2 pulses  real   1 | sim   0 [  0,   1]
+  noise-8.2   3-3 pulses  real   1 | sim   0 [  0,   2]
+  noise-8.2   4-6 pulses  real   4 | sim   9 [  4,  14]
+
+7. False reports: real off-train pulses | simulated, median [5%, 95%], total over all seeds
+  200ft       A  real   0 | sim 0 [0, 0], 0 in 50 runs
+  200ft       B  real   0 | sim 0 [0, 0], 0 in 50 runs
+  300ft       A  real   0 | sim 0 [0, 0], 0 in 50 runs
+  300ft       B  real   0 | sim 0 [0, 0], 1 in 50 runs
+  400ft       A  real   0 | sim 0 [0, 0], 0 in 50 runs
+  400ft       B  real   0 | sim 0 [0, 0], 0 in 50 runs
+  range-line  A  real   0 | sim 0 [0, 0], 0 in 50 runs
+  range-line  B  real   0 | sim 0 [0, 0], 0 in 50 runs
+  long-range  A  real   1 | sim 0 [0, 0], 0 in 50 runs
+  long-range  B  real   0 | sim 0 [0, 0], 0 in 50 runs

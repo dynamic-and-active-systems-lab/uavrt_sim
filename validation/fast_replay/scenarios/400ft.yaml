@@ -34,6 +34,7 @@ receiver:
   noise_floor_dbm_per_hz: -159.20   # median of this flight's heard pulses, both tags
   cable_loss_db: 0
   detector: {model: uavrt_detection, setting: cumbria_tag_a}
+  report_loss_fraction: 0.00165   # 8 of 4,861 detected pulses lost on the radio link (results/radio_drops.txt; task w5-2)
   antenna:
     pattern: half_wave_dipole
     mount: hanging
